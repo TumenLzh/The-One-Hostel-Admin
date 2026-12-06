@@ -1841,7 +1841,7 @@ function viewManagement(){
             ${icon('link', 16)} Import backup
             <input type="file" accept="application/json" data-import-input hidden>
           </label>
-          <button class="btn primary wide" data-act="seed-demo">${icon('spark', 16)} Load demo crew</button>
+          <button class="btn primary wide" data-act="seed-demo">${icon('spark', 16)} Load demo crew &amp; weekly events</button>
           <button class="btn danger wide" data-act="reset-data">${icon('trash', 16)} Reset everything</button>
         </div>
       </section>
@@ -1864,7 +1864,8 @@ function viewManagement(){
    DEMO DATA
    ========================================================================== */
 async function seedDemo(){
-  if(!confirm('Load a friendly demo crew, events and shifts? This adds sample data.')) return;
+  if(!confirm('Load the demo crew and populate the calendar with the actual weekly events from the posters? This will add sample data.')) return;
+  
   const mk = async (name, username, role) => {
     if(db.users.some(u => u.username === username)) return db.users.find(u => u.username === username);
     const salt = randSalt();
@@ -1876,6 +1877,7 @@ async function seedDemo(){
     db.users.push(u);
     return u;
   };
+  
   const ana   = await mk('Ana Ruiz',       'ana',    'volunteer');
   const milo  = await mk('Milo Petrov',    'milo',   'volunteer');
   const june  = await mk('June Park',      'june',   'volunteer');
@@ -1889,46 +1891,72 @@ async function seedDemo(){
   });
 
   const wKey = iso(mondayOf(new Date()));
-  const push = (day, slot, u) => {
+  const monday = mondayOf(new Date());
+  const pushShift = (day, slot, u) => {
     const def = SLOTS.find(s => s.id === slot);
     if(!def.days.includes(day)) return;
     if(db.shifts.some(s => s.week === wKey && s.day === day && s.slot === slot && s.userId === u.id)) return;
     db.shifts.push({ id: uid('sh'), week: wKey, day, slot, userId: u.id });
   };
-  push(0, 'afternoon', ana); push(0, 'evening', milo); push(0, 'pubcrawl', sofia);
-  push(1, 'afternoon', june); push(1, 'evening', theo);
-  push(2, 'afternoon', kai); push(2, 'evening', ana); push(2, 'pubcrawl', milo);
-  push(3, 'evening', june);
-  push(4, 'afternoon', sofia); push(4, 'evening', theo);
-  push(5, 'evening', kai); push(5, 'pubcrawl', ana); push(5, 'pubcrawl', june);
+  
+  // Assign some shifts
+  pushShift(0, 'afternoon', ana); pushShift(0, 'evening', milo); pushShift(0, 'pubcrawl', sofia);
+  pushShift(1, 'afternoon', june); pushShift(1, 'evening', theo);
+  pushShift(2, 'afternoon', kai); pushShift(2, 'evening', ana); pushShift(2, 'pubcrawl', milo);
+  pushShift(3, 'afternoon', sofia); pushShift(3, 'evening', june);
+  pushShift(4, 'afternoon', theo); pushShift(4, 'evening', kai);
+  pushShift(5, 'evening', milo); pushShift(5, 'pubcrawl', ana); pushShift(5, 'pubcrawl', june);
 
-  const today = new Date();
-  db.events.push(
-    { id: uid('ev'), title:'Vinyl & Vinho', description:'Slow records, warm lights, cheap wine.', date: iso(addDays(today, 2)), start:'21:00', end:'23:00', category:'music', headcount:3, assignees:[milo.id, sofia.id], archived:false, onCalendar:true, createdBy: me.id, createdAt: Date.now() },
-    { id: uid('ev'), title:'Sunset Rooftop Jam', description:'Bring a guitar if you have one.', date: iso(addDays(today, 4)), start:'18:00', end:'21:00', category:'social', headcount:4, assignees:[ana.id], archived:false, onCalendar:true, createdBy: me.id, createdAt: Date.now() },
-    { id: uid('ev'), title:'Old Town Photo Walk', description:'Guests + crew, meet at the front desk.', date: iso(addDays(today, 6)), start:'15:00', end:'18:00', category:'trip', headcount:2, assignees:[], archived:false, onCalendar:true, createdBy: me.id, createdAt: Date.now() }
-  );
+  // Helper to add event
+  const addEvent = (dayOffset, title, start, end, category, desc, headcount = 3, assignees = []) => {
+    const date = iso(addDays(monday, dayOffset));
+    if(db.events.some(e => e.date === date && e.title === title)) return; // prevent duplicates
+    db.events.push({
+      id: uid('ev'), title, description: desc, date, start, end,
+      category, headcount, assignees, archived: false, onCalendar: true,
+      createdBy: me.id, createdAt: Date.now()
+    });
+  };
 
-  db.pins.push({
-    id: uid('pin'), userId: june.id, date: iso(addDays(today, -3)),
-    description: 'Evening shift covered — checked in 14 guests, bar restocked. Review screenshot attached.',
-    link: '', image: null, status: 'pending',
-    payment: { status:'unpaid', amount:null, paidAt:null, paidBy:null },
-    createdAt: Date.now() - 86400000, history: []
-  });
-  db.pins.push({
-    id: uid('pin'), userId: milo.id, date: iso(addDays(today, -9)),
-    description: 'Pub crawl night — 22 guests, everything ran smooth.',
-    link: '', image: null, status: 'approved',
-    payment: { status:'paid', amount: 25, paidAt: Date.now() - 43200000, paidBy: me.id },
-    createdAt: Date.now() - 5 * 86400000,
-    history: [
-      { at: Date.now() - 3 * 86400000, byId: me.id, byName: me.displayName, action:'approved the submission', note:'Great work!', amount: null },
-      { at: Date.now() - 43200000, byId: me.id, byName: me.displayName, action:'confirmed cash payment', note:'Handed over at the bar', amount: 25 }
-    ]
-  });
+  // MONDAY
+  addEvent(0, 'Pub Quiz / Music Quiz', '21:00', '23:00', 'social', 'Max 5/6 per team. 1st place: Free cocktails. 2nd place: Free beers. Sign up by the bar!', 2, [sofia.id]);
+  addEvent(0, 'Pub Crawl', '23:00', '01:00', 'trip', '150K per person. Free shirts, 3 amazing clubs, free shots & entry. Sign up by the bar!', 3, [ana.id, milo.id]);
 
-  commit('Loaded demo crew & sample data');
+  // TUESDAY
+  addEvent(1, 'Music Bingo', '21:00', '23:00', 'social', 'Teams of 6 people. Entry free. Get a bingo line for free shots. Full card for free cocktails.', 2, [june.id]);
+
+  // WEDNESDAY
+  addEvent(2, 'Pool Party', '15:00', '18:00', 'social', 'DJ spinning live. Happy hour the whole time. Jump in and forget it\'s a Wednesday!', 2, [kai.id]);
+  addEvent(2, 'Pub Quiz / Music Quiz', '21:00', '23:00', 'social', 'Max 5/6 per team. 1st place: Free cocktails. 2nd place: Free beers. Sign up by the bar!', 2, [milo.id]);
+  addEvent(2, 'Pub Crawl', '23:00', '01:00', 'trip', '150K per person. Free shirts, 3 amazing clubs, free shots & entry. Sign up by the bar!', 3, [ana.id, theo.id]);
+
+  // THURSDAY
+  addEvent(3, 'Coffee & Cooking Class', '15:00', '18:00', 'workshop', 'Make Hanoi specialty egg coffee or egg cocoa. Cook delicious fried spring rolls and sweet & sour beef noodles. 300K. Aprons included!', 2, [sofia.id]);
+  addEvent(3, 'Challenge Bingo', '21:00', '23:00', 'social', 'Free to join. Max 6 people per team. Get a line = free shot. Full card = free cocktails.', 2, [june.id]);
+
+  // FRIDAY
+  addEvent(4, 'Happy Hour + Bucket Deal', '20:00', '22:00', 'social', '8:00 PM - 10:00 PM. Buy 2 beers, get 1 free! Cocktails 100K each. House mixers 50K each.', 2, [theo.id]);
+  addEvent(4, 'Ladies Night', '21:00', '23:00', 'social', 'Ladies: first cocktail free. Guys: dress up as a lady = free drink too. DJ spinning all night.', 3, [kai.id, ana.id]);
+
+  // SATURDAY
+  addEvent(5, 'Kahoot Night', '21:00', '23:00', 'social', 'Epic night. Epic people. Epic memories. Max 5/6 per team. Sign up by the bar!', 2, [sofia.id]);
+  addEvent(5, 'Pub Crawl', '23:00', '01:00', 'trip', '150K per person. Free shirts, 3 amazing clubs, free shots & entry. Sign up by the bar!', 3, [milo.id, june.id]);
+
+  // SUNDAY
+  addEvent(6, 'Coffee & Cooking Class', '15:00', '18:00', 'workshop', 'Make Hanoi specialty egg coffee or egg cocoa. Cook delicious fried spring rolls and sweet & sour beef noodles. 300K. Aprons included!', 2, [kai.id]);
+
+  // Add a sample pending pin
+  if(!db.pins.some(p => p.userId === june.id)) {
+    db.pins.push({
+      id: uid('pin'), userId: june.id, date: iso(addDays(new Date(), -3)),
+      description: 'Evening shift covered — checked in 14 guests, bar restocked. Review screenshot attached.',
+      link: '', image: null, status: 'pending',
+      payment: { status:'unpaid', amount:null, paidAt:null, paidBy:null },
+      createdAt: Date.now() - 86400000, history: []
+    });
+  }
+
+  commit('Loaded demo crew & actual weekly events');
   renderApp();
   toast('Demo crew loaded — passwords are demo1234', 'ok');
 }
