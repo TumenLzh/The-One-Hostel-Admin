@@ -502,13 +502,13 @@ a{color:var(--amber)}
 <div id="modalRoot" hidden></div>
 <div id="toasts"></div>
 
-<script type="module">
+<script>
 /* ============================================================================
    THE ONE HOSTEL · CREW HUB v3.0
-   Real-Time Firebase Firestore Sync (Dynamic Config) + Roster Registry
+   Dynamic Firebase Firestore Sync + Roster Registry
    ========================================================================== */
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+(function(){
+'use strict';
 
 /* ------------------------------------------------------------------ utils */
 const $  = (s, r = document) => r.querySelector(s);
@@ -644,7 +644,7 @@ let unsubscribeSnapshot = null;
 let syncState = 'local'; // 'live' | 'syncing' | 'local'
 let isApplyingRemote = false;
 
-function initFirebase(configStr){
+async function initFirebase(configStr){
   try {
     if(unsubscribeSnapshot) unsubscribeSnapshot();
     if(!configStr) throw new Error('No config');
@@ -652,6 +652,10 @@ function initFirebase(configStr){
     
     if(!config.apiKey || !config.projectId) throw new Error('Invalid config');
     
+    // Dynamic import ensures the page loads even if offline/file://
+    const { initializeApp } = await import("https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js");
+    const { getFirestore, doc, setDoc, onSnapshot } = await import("https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js");
+
     fbApp = initializeApp(config);
     firestoreDb = getFirestore(fbApp);
     cloudDocRef = doc(firestoreDb, 'theone_crew_hub', 'main_state');
@@ -690,6 +694,9 @@ function initFirebase(configStr){
   } catch (err) {
     console.warn('Firebase init failed:', err.message);
     setSyncBadge('local');
+    if(window.location.protocol === 'file:'){
+      toast('Open via Live Server to enable Cloud Sync', 'info');
+    }
   }
 }
 
@@ -2263,7 +2270,7 @@ function viewManagement(){
    DEMO DATA
    ========================================================================== */
 async function seedDemo(){
-  if(!confirm('Load the demo crew, populate the Event Roster, and schedule them onto this week\\'s calendar?')) return;
+  if(!confirm("Load the demo crew, populate the Event Roster, and schedule them onto this week's calendar?")) return;
   
   const mk = async (name, username, role) => {
     if(db.users.some(u => u.username === username)) return db.users.find(u => u.username === username);
