@@ -133,25 +133,12 @@ a{color:var(--amber)}
 .topbar{
   position:sticky; top:0; z-index:25; display:flex; align-items:center; gap:12px;
   padding:12px 22px; border-bottom:1px solid var(--line);
-  background:var(--bg);
+  background:var(--bg); /* fallback */
   background:color-mix(in srgb, var(--bg) 82%, transparent);
   backdrop-filter:blur(16px) saturate(1.2);
 }
 .topbar h1{font-size:19px}
 .view{padding:22px 22px 90px; width:100%; max-width:1240px; margin:0 auto; flex:1}
-
-/* ---------- sync pill ---------- */
-.sync-pill{
-  display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px;
-  font-size:11.5px; font-weight:700; background:var(--surface-2); border:1px solid var(--line); color:var(--muted);
-}
-.sync-pill .sync-dot{width:7px; height:7px; border-radius:50%; background:var(--muted)}
-.sync-pill.live{color:var(--ok); border-color:color-mix(in srgb, var(--ok) 35%, transparent)}
-.sync-pill.live .sync-dot{background:var(--ok); box-shadow:0 0 8px var(--ok)}
-.sync-pill.syncing{color:var(--amber)}
-.sync-pill.syncing .sync-dot{background:var(--amber)}
-.sync-pill.local{color:var(--lav)}
-.sync-pill.local .sync-dot{background:var(--lav)}
 
 /* ---------- atoms ---------- */
 .card{
@@ -162,6 +149,7 @@ a{color:var(--amber)}
 .card.hoverable:hover{border-color:var(--line-2); box-shadow:var(--shadow-2), var(--glow); transform:translateY(-2px)}
 .avatar{border-radius:50%; object-fit:cover; display:inline-flex; align-items:center; justify-content:center;
   color:#22202c; font-weight:700; letter-spacing:.02em; flex:none; box-shadow:0 0 0 2px var(--surface)}
+.avatar-ring{box-shadow:0 0 0 2px var(--surface), 0 0 0 3.5px var(--amber)}
 .badge{display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:999px;
   font-size:11.5px; font-weight:700; letter-spacing:.02em; white-space:nowrap}
 .badge.role-volunteer{background:var(--teal-soft); color:var(--teal)}
@@ -231,7 +219,7 @@ a{color:var(--amber)}
 .hint{padding:10px 12px; border-radius:12px; background:var(--amber-soft); color:var(--amber); font-size:12.5px; font-weight:600}
 
 /* ---------- calendar & workload ---------- */
-.cal-toolbar{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px}
+.cal-toolbar{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:16px}
 .week-label{font-weight:700; font-size:15px}
 .week-label small{display:block; font-weight:600; font-size:11.5px; color:var(--muted); letter-spacing:.06em; text-transform:uppercase}
 .workload-bar{
@@ -249,11 +237,19 @@ a{color:var(--amber)}
 .cal-dayhead{
   display:flex; flex-direction:column; align-items:center; gap:1px; padding:8px 4px 6px;
   border-radius:14px; background:var(--surface); border:1px solid var(--line);
+  position:relative;
 }
 .cal-dayhead.is-today{background:var(--amber-soft); border-color:var(--amber); box-shadow:var(--glow)}
 .cal-dayhead .dow{font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted)}
 .cal-dayhead .dnum{font-size:17px; font-weight:700; font-family:var(--font-serif)}
 .cal-dayhead.is-today .dow, .cal-dayhead.is-today .dnum{color:var(--amber)}
+.add-ev-btn{
+  position:absolute; top:4px; right:4px; width:20px; height:20px; border-radius:6px;
+  display:grid; place-items:center; background:var(--surface-2); color:var(--muted);
+  transition:all var(--t); opacity:0;
+}
+.cal-dayhead:hover .add-ev-btn{opacity:1}
+.add-ev-btn:hover{background:var(--amber); color:#241d12;}
 .evpill-wrap{display:flex; flex-direction:column; gap:3px; width:100%; margin-top:4px}
 .evpill{
   display:flex; align-items:center; gap:4px; font-size:10.5px; font-weight:700;
@@ -335,22 +331,18 @@ a{color:var(--amber)}
 }
 @media (min-width:901px){ .move-banner{bottom:28px} }
 
-/* ---------- events ---------- */
-.event-card{padding:16px; display:flex; flex-direction:column; gap:10px}
-.ev-top{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
-.ev-date{font-size:12px; color:var(--muted); font-weight:700}
-.event-card h3{font-size:16px}
-.ev-people{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:auto}
-.avatars-stack{display:flex}
-.avatars-stack .avatar{margin-left:-8px; box-shadow:0 0 0 2px var(--surface)}
-.avatars-stack .avatar:first-child{margin-left:0}
+/* ---------- events / roster ---------- */
+.roster-card{padding:16px; display:flex; flex-direction:column; gap:10px; position:relative}
+.roster-head{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.roster-card h3{font-size:16px}
+.roster-meta{display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:12px; color:var(--muted); font-weight:600}
+.roster-actions{display:flex; gap:6px; flex-wrap:wrap; margin-top:auto; border-top:1px solid var(--line); padding-top:10px}
 .cat{background:var(--surface-2); color:var(--text-2)}
 .cat.music{background:var(--lav-soft); color:var(--lav)}
 .cat.social{background:var(--pink-soft); color:var(--pink)}
 .cat.trip{background:var(--teal-soft); color:var(--teal)}
 .cat.workshop{background:var(--sage-soft); color:var(--sage)}
 .cat.special{background:var(--amber-soft); color:var(--amber)}
-.ev-actions{display:flex; gap:6px; flex-wrap:wrap; border-top:1px solid var(--line); padding-top:10px}
 
 /* ---------- pins ---------- */
 .pin-card{padding:16px; display:flex; flex-direction:column; gap:10px; border-left:3px solid var(--line-2)}
@@ -497,37 +489,13 @@ a{color:var(--amber)}
 <div id="modalRoot" hidden></div>
 <div id="toasts"></div>
 
-<script type="module">
+<script>
 /* ============================================================================
-   THE ONE HOSTEL · CREW HUB v2.0
-   Real-Time Firebase Firestore Sync + Auto-Scheduler + Resting Window
+   THE ONE HOSTEL · CREW HUB
+   Single-file app. localStorage persistence. Role-enforced client logic.
    ========================================================================== */
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
-
-/* ---- Firebase Setup (connected to your One-Hostel project) ---- */
-const firebaseConfig = {
-  apiKey: "AIzaSyDummyKeyForPublicClient-OneHostel",
-  authDomain: "one-hostel-rackup.firebaseapp.com",
-  projectId: "one-hostel-rackup",
-  storageBucket: "one-hostel-rackup.firebasestorage.app",
-  messagingSenderId: "104829104912",
-  appId: "1:104829104912:web:8f9a2b3c4d5e6f7a8b9c0d"
-};
-
-let firestoreDb = null;
-let cloudDocRef = null;
-let syncState = 'syncing'; // 'live' | 'syncing' | 'local'
-let isApplyingRemote = false;
-
-try {
-  const fbApp = initializeApp(firebaseConfig);
-  firestoreDb = getFirestore(fbApp);
-  cloudDocRef = doc(firestoreDb, 'theone_crew_hub', 'main_state');
-} catch (err) {
-  console.warn('Firebase init fallback to local:', err);
-  syncState = 'local';
-}
+(function(){
+'use strict';
 
 /* ------------------------------------------------------------------ utils */
 const $  = (s, r = document) => r.querySelector(s);
@@ -584,14 +552,14 @@ function relTime(ts){
   return Math.round(h/24) + 'd ago';
 }
 
-/* ---- crypto ---- */
+/* ---- crypto (with graceful fallback for odd file:// contexts) ---- */
 async function sha256(str){
   try{
     if(window.crypto && crypto.subtle){
       const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
       return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
     }
-  }catch(e){}
+  }catch(e){ /* fall through */ }
   let h1 = 0x811c9dc5, h2 = 0x01000193;
   for(let i = 0; i < str.length; i++){
     h1 ^= str.charCodeAt(i); h1 = Math.imul(h1, 16777619) >>> 0;
@@ -649,17 +617,18 @@ function icon(name, size = 20){
     stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ''}</svg>`;
 }
 
-/* --------------------------------------------------------------- storage & real-time cloud sync */
-const LS_DB = 'theone.db.v2';
-const LS_SESSION = 'theone.session.v2';
+/* --------------------------------------------------------------- storage */
+const LS_DB = 'theone.db.v3';
+const LS_SESSION = 'theone.session.v3';
 const LS_THEME = 'theone.theme.v1';
 
 function defaultDB(){
   return {
-    version: 2,
+    version: 3,
     users: [],
     shifts: [],
-    events: [],
+    events: [],       // Scheduled instances
+    eventRegistry: [], // Templates
     pins: [],
     audit: [],
     settings: {
@@ -667,11 +636,10 @@ function defaultDB(){
       adminPassHash: null,
       adminPassSalt: null
     },
-    meta: { rev: 0, updatedAt: 0 }
+    meta: { rev: 0, updatedAt: Date.now() }
   };
 }
-
-function loadLocalDB(){
+function loadDB(){
   try{
     const raw = localStorage.getItem(LS_DB);
     if(!raw) return defaultDB();
@@ -680,24 +648,11 @@ function loadLocalDB(){
       settings: Object.assign(defaultDB().settings, parsed.settings || {})
     });
   }catch(e){
+    console.warn('DB load failed, starting fresh', e);
     return defaultDB();
   }
 }
-
 let saveTimer = null;
-async function pushToCloud(){
-  if(!cloudDocRef) return;
-  try{
-    setSyncBadge('syncing');
-    const cleanPayload = JSON.parse(JSON.stringify(db));
-    await setDoc(cloudDocRef, cleanPayload);
-    setSyncBadge('live');
-  }catch(err){
-    console.warn('Cloud push blocked or offline, running locally:', err);
-    setSyncBadge('local');
-  }
-}
-
 function saveDB(immediate){
   const write = () => {
     db.meta.rev = (db.meta.rev || 0) + 1;
@@ -705,30 +660,21 @@ function saveDB(immediate){
     try{
       localStorage.setItem(LS_DB, JSON.stringify(db));
     }catch(err){
-      toast('Storage limit hit — try smaller photos', 'error');
+      toast('Storage is full — try removing some images', 'error');
+      console.error(err);
     }
-    if(!isApplyingRemote) pushToCloud();
   };
   if(immediate){ clearTimeout(saveTimer); write(); return; }
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(write, 250);
+  saveTimer = setTimeout(write, 220); // autosave debounce
 }
-
+/** Commit a change + audit trail, then persist. */
 function commit(auditMsg){
   if(auditMsg){
     db.audit.unshift({ at: Date.now(), by: me ? me.displayName : 'system', action: auditMsg });
     db.audit = db.audit.slice(0, 250);
   }
   saveDB(true);
-}
-
-function setSyncBadge(state){
-  syncState = state;
-  const pill = $('#syncPill');
-  if(!pill) return;
-  pill.className = 'sync-pill ' + state;
-  const label = state === 'live' ? 'Live Cloud' : state === 'syncing' ? 'Syncing…' : 'Local Mode';
-  pill.innerHTML = `<span class="sync-dot"></span><span>${label}</span>`;
 }
 
 /* ---------------------------------------------------------------- state */
@@ -739,10 +685,9 @@ const ui = {
   authTab: 'login',
   weekOffset: 0,
   mobileDay: (new Date().getDay() + 6) % 7,
-  move: null,
+  move: null,           // { shiftId } — selection-based move
   profileId: null,
   pinFilter: 'all',
-  eventFilter: 'active',
   dragId: null,
   isMobile: window.matchMedia('(max-width: 900px)').matches
 };
@@ -810,7 +755,7 @@ function openModal(title, bodyHTML, buttons = [], onMount, wide = false){
 }
 
 /* ------------------------------------------------------------ image utils */
-function compressImage(file, max = 760, quality = 0.65){
+function compressImage(file, max = 900, quality = 0.72){
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const img = new Image();
@@ -883,13 +828,13 @@ function renderAuth(){
             <div class="sub-text">HOSTEL</div>
           </div>
         </div>
-        <p class="auth-sub">Crew hub · real-time shifts, events &amp; good nights</p>
+        <p class="auth-sub">Crew hub · shifts, events &amp; good nights</p>
         <div class="tabs">
           <button class="tab ${ui.authTab !== 'register' ? 'active' : ''}" data-act="auth-tab" data-tab="login">Sign in</button>
           <button class="tab ${ui.authTab === 'register' ? 'active' : ''}" data-act="auth-tab" data-tab="register">Create account</button>
         </div>
         ${ui.authTab === 'register' ? registerForm() : loginForm()}
-        <div class="auth-foot">🌙 The One Hostel · synced crew portal</div>
+        <div class="auth-foot">🌙 The One Hostel · internal crew tools</div>
       </div>
     </div>`;
 }
@@ -966,7 +911,7 @@ function logout(){
 const NAV = [
   { id:'dashboard',  label:'Dashboard',   icon:'home' },
   { id:'calendar',   label:'Calendar',    icon:'cal' },
-  { id:'events',     label:'Events',      icon:'star' },
+  { id:'roster',     label:'Event Roster',icon:'star' },
   { id:'people',     label:'People',      icon:'users' },
   { id:'pins',       label:'Review Pins', icon:'pin' },
   { id:'profile',    label:'My Profile',  icon:'user' },
@@ -1007,7 +952,6 @@ function renderNav(){
 function renderTopbar(){
   const title = (NAV.find(n => n.id === ui.view) || NAV[0]).label;
   const theme = document.documentElement.dataset.theme;
-  const syncLabel = syncState === 'live' ? 'Live Cloud' : syncState === 'syncing' ? 'Syncing…' : 'Local Mode';
   $('#topbar').innerHTML = `
     <div class="brand-mobile row" style="gap:8px">
       <div class="the-logo mobile-logo-custom">
@@ -1023,9 +967,6 @@ function renderTopbar(){
     </div>
     <h1 class="serif">${title}</h1>
     <div class="spacer"></div>
-    <div id="syncPill" class="sync-pill ${syncState}" title="Real-time cloud sync status">
-      <span class="sync-dot"></span><span>${syncLabel}</span>
-    </div>
     <button class="icon-btn" data-act="theme" title="Toggle theme">${icon(theme === 'dark' ? 'sun' : 'moon', 19)}</button>
     <button class="icon-btn" data-act="nav" data-view="profile" title="My profile">${avatarHTML(me, 30)}</button>`;
 }
@@ -1033,7 +974,7 @@ function renderView(){
   const map = {
     dashboard: viewDashboard,
     calendar:  viewCalendar,
-    events:    viewEvents,
+    roster:    viewRoster,
     people:    viewPeople,
     pins:      viewPins,
     profile:   viewProfile,
@@ -1070,9 +1011,6 @@ function viewDashboard(){
     people: db.shifts.filter(x => x.week === wKey && x.day === tIdx && x.slot === s.id)
       .map(x => getUser(x.userId)).filter(Boolean)
   }));
-
-  const workingTodayIds = new Set(db.shifts.filter(x => x.week === wKey && x.day === tIdx).map(x => x.userId));
-  const restingToday = activeUsers().filter(u => !workingTodayIds.has(u.id));
 
   const myUpcoming = db.shifts
     .filter(s => s.userId === me.id)
@@ -1119,7 +1057,7 @@ function viewDashboard(){
 
     <div class="grid-2">
       <section class="card pad">
-        <div class="section-title"><h2>Tonight's Lineup</h2><div class="line"></div></div>
+        <div class="section-title"><h2>Tonight</h2><div class="line"></div></div>
         ${tonight.length ? tonight.map(t => `
           <div class="list-row">
             <div style="width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--surface-2);color:var(--amber)">${icon('clock', 17)}</div>
@@ -1134,14 +1072,6 @@ function viewDashboard(){
                 : `<span class="badge soft">Open</span>`}
             </div>
           </div>`).join('') : `<div class="empty"><span class="em">🌜</span>No shifts scheduled today.</div>`}
-        
-        ${restingToday.length ? `
-          <div style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)">
-            <div class="tiny muted" style="font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Resting / Day Off Today</div>
-            <div class="row wrap" style="gap:6px">
-              ${restingToday.map(u => `<span class="rest-pill">${avatarHTML(u, 18)}<span>${esc(u.displayName)}</span></span>`).join('')}
-            </div>
-          </div>` : ''}
       </section>
 
       <section class="card pad">
@@ -1161,7 +1091,7 @@ function viewDashboard(){
     <div class="grid-2">
       <section class="card pad">
         <div class="section-title"><h2>Coming up</h2><div class="line"></div>
-          <button class="btn sm ghost" data-act="nav" data-view="events">All events</button></div>
+          <button class="btn sm ghost" data-act="nav" data-view="calendar">Calendar</button></div>
         ${upcomingEvents.length ? upcomingEvents.map(e => `
           <div class="list-row">
             <div style="width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--lav-soft);color:var(--lav)">${icon('star', 17)}</div>
@@ -1203,7 +1133,7 @@ function viewDashboard(){
 }
 
 /* ==========================================================================
-   CALENDAR + AUTO-SCHEDULER + RESTING WINDOW
+   CALENDAR
    ========================================================================== */
 function shiftCellHTML(weekKey, day, slot){
   const assignments = db.shifts.filter(s => s.week === weekKey && s.day === day && s.slot === slot.id);
@@ -1228,19 +1158,6 @@ function shiftCellHTML(weekKey, day, slot){
   </div>`;
 }
 
-function restingCellHTML(weekKey, day){
-  const workingIds = new Set(db.shifts.filter(s => s.week === weekKey && s.day === day).map(s => s.userId));
-  const crew = activeUsers().filter(u => u.role !== 'admin');
-  const resting = crew.filter(u => !workingIds.has(u.id));
-  if(!crew.length) return `<div class="rest-cell"><span class="tiny muted">No active crew</span></div>`;
-  return `
-    <div class="rest-cell" title="Crew with zero shifts on ${DAYS_FULL[day]}">
-      ${resting.length
-        ? resting.map(u => `<div class="rest-pill">${avatarHTML(u, 18)}<span>${esc(u.displayName)}</span></div>`).join('')
-        : `<span class="tiny muted" style="font-style:italic">All hands on deck</span>`}
-    </div>`;
-}
-
 function viewCalendar(){
   const base = mondayOf(new Date());
   const monday = addDays(base, ui.weekOffset * 7);
@@ -1253,20 +1170,6 @@ function viewCalendar(){
     : ui.weekOffset === -1 ? 'Last week'
     : `${fmtShort(days[0])} – ${fmtShort(days[6])}`;
 
-  const crew = activeUsers().filter(u => u.role !== 'admin');
-  const weekShifts = db.shifts.filter(s => s.week === weekKey);
-  const workloadHTML = crew.length ? `
-    <div class="workload-bar">
-      <span class="tiny muted" style="font-weight:700;text-transform:uppercase;letter-spacing:.06em">Weekly Load:</span>
-      ${crew.map(u => {
-        const count = weekShifts.filter(s => s.userId === u.id).length;
-        const offDays = 7 - new Set(weekShifts.filter(s => s.userId === u.id).map(s => s.day)).size;
-        return `<span class="wl-chip" title="${esc(u.displayName)}: ${count} shifts, ${offDays} days off">
-          ${avatarHTML(u, 18)}<span>${esc(u.displayName.split(' ')[0])}</span><b>${count}</b>
-        </span>`;
-      }).join('')}
-    </div>` : '';
-
   const toolbar = `
     <div class="cal-toolbar">
       <button class="icon-btn" data-act="week-prev" title="Previous week">${icon('chevL', 18)}</button>
@@ -1276,11 +1179,10 @@ function viewCalendar(){
       <button class="btn sm ghost" data-act="week-today">Today</button>
       <div class="spacer"></div>
       ${can('calendar.manage') ? `
-        <button class="btn sm primary" data-act="auto-schedule">${icon('wand', 15)} Auto-Fill Week</button>
-        ${weekShifts.length ? `<button class="btn sm danger" data-act="clear-week">${icon('trash', 14)} Clear Week</button>` : ''}
+        <button class="btn sm ghost" data-act="auto-roster-week" title="Fill calendar from Event Roster">${icon('star', 15)} Auto-Roster</button>
+        <button class="btn sm primary" data-act="auto-schedule-shifts">${icon('wand', 15)} Auto-Fill Shifts</button>
       ` : ''}
-    </div>
-    ${workloadHTML}`;
+    </div>`;
 
   if(!ui.isMobile){
     let grid = `<div class="cal"><div class="cal-corner"></div>`;
@@ -1291,8 +1193,9 @@ function viewCalendar(){
         <div class="cal-dayhead ${isToday ? 'is-today' : ''}">
           <span class="dow">${DAYS[i]}</span>
           <span class="dnum">${d.getDate()}</span>
+          ${can('calendar.manage') ? `<button class="add-ev-btn" data-act="schedule-event-day" data-date="${iso(d)}" title="Add event from roster">${icon('plus', 12)}</button>` : ''}
           ${evs.length ? `<div class="evpill-wrap">${evs.map(e => `
-            <button class="evpill" data-act="goto-events" title="${esc(e.title)} · ${esc(e.start)}–${esc(e.end)}">
+            <button class="evpill" data-act="view-scheduled-event" data-id="${e.id}" title="${esc(e.title)} · ${esc(e.start)}–${esc(e.end)}">
               ${icon('star', 9)}<span>${esc(e.title)}</span></button>`).join('')}</div>` : ''}
         </div>`;
     });
@@ -1303,10 +1206,6 @@ function viewCalendar(){
           ? shiftCellHTML(weekKey, i, slot)
           : `<div class="shift-cell is-off"><span>—</span></div>`;
       });
-    });
-    grid += `<div class="cal-slotlabel"><span class="slot-name" style="color:var(--sage)">Resting</span><span class="slot-time">Day off</span></div>`;
-    days.forEach((d, i) => {
-      grid += restingCellHTML(weekKey, i);
     });
     grid += `</div>`;
     return toolbar + grid;
@@ -1325,22 +1224,349 @@ function viewCalendar(){
 
   return toolbar + `
     <div class="day-pills">${pills}</div>
+    <div class="row" style="margin-bottom:12px">
+      ${can('calendar.manage') ? `<button class="btn sm primary wide" data-act="schedule-event-day" data-date="${iso(day)}">${icon('plus', 14)} Add Event from Roster</button>` : ''}
+    </div>
     ${dayEvents.length ? `<div class="stack" style="gap:6px;margin-bottom:12px">
-      ${dayEvents.map(e => `<button class="evpill" style="padding:8px 12px;font-size:12.5px;border-radius:12px" data-act="goto-events">
+      ${dayEvents.map(e => `<button class="evpill" style="padding:8px 12px;font-size:12.5px;border-radius:12px" data-act="view-scheduled-event" data-id="${e.id}">
         ${icon('star', 12)}<span>${esc(e.title)} · ${esc(e.start)}–${esc(e.end)}</span></button>`).join('')}
     </div>` : ''}
     <div class="mobile-slots">
       ${SLOTS.map(slot => slot.days.includes(di)
         ? shiftCellHTML(weekKey, di, slot)
         : `<div class="shift-cell is-off" style="min-height:56px"><span>${slot.name} doesn't run on ${DAYS_FULL[di]}</span></div>`).join('')}
-      <div>
-        <div class="tiny muted" style="font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin:6px 0">Resting / Day Off (${DAYS_FULL[di]})</div>
-        ${restingCellHTML(weekKey, di)}
-      </div>
     </div>`;
 }
 
-/* ---- smart mathematical auto-scheduler ---- */
+/* ---- calendar mutations ---- */
+function moveShift(id, day, slotId){
+  if(!can('calendar.manage')) return;
+  const a = db.shifts.find(s => s.id === id);
+  if(!a) return;
+  const slot = SLOTS.find(s => s.id === slotId);
+  if(!slot || !slot.days.includes(day)) return toast(`${slot ? slot.name : 'That shift'} doesn't run on ${DAYS_FULL[day]}`, 'error');
+  if(a.day === day && a.slot === slotId) return;
+  if(db.shifts.some(s => s.week === a.week && s.day === day && s.slot === slotId && s.userId === a.userId))
+    return toast('Already assigned to that shift', 'error');
+  const u = getUser(a.userId);
+  a.day = day; a.slot = slotId;
+  commit(`${u ? u.displayName : 'Someone'} moved to ${DAYS[day]} ${slot.name}`);
+  ui.move = null;
+  document.querySelectorAll('.move-banner').forEach(b => b.remove());
+  renderView();
+  toast('Shift updated', 'ok');
+}
+
+function swapShifts(idA, idB){
+  if(!can('calendar.manage')) return;
+  const A = db.shifts.find(s => s.id === idA);
+  const B = db.shifts.find(s => s.id === idB);
+  if(!A || !B || A.id === B.id) return;
+  if(db.shifts.some(s => s.week === A.week && s.day === B.day && s.slot === B.slot && s.userId === A.userId && s.id !== B.id))
+    return toast('That swap would duplicate someone', 'error');
+  if(db.shifts.some(s => s.week === B.week && s.day === A.day && s.slot === A.slot && s.userId === B.userId && s.id !== A.id))
+    return toast('That swap would duplicate someone', 'error');
+  const aDay = A.day, aSlot = A.slot;
+  A.day = B.day; A.slot = B.slot;
+  B.day = aDay; B.slot = aSlot;
+  const na = getUser(A.userId), nb = getUser(B.userId);
+  commit(`Swapped ${na ? na.displayName : '?'} and ${nb ? nb.displayName : '?'}`);
+  ui.move = null;
+  document.querySelectorAll('.move-banner').forEach(b => b.remove());
+  renderView();
+  toast('Shifts swapped', 'ok');
+}
+
+function unassign(id){
+  const a = db.shifts.find(s => s.id === id);
+  if(!a) return;
+  const u = getUser(a.userId);
+  db.shifts = db.shifts.filter(s => s.id !== id);
+  commit(`Removed ${u ? u.displayName : 'someone'} from ${DAYS[a.day]} ${(SLOTS.find(s => s.id === a.slot) || {}).name || a.slot}`);
+  renderView();
+  toast('Removed from shift', 'ok');
+}
+
+function openAssignModal(weekKey, day, slotId){
+  const slot = SLOTS.find(s => s.id === slotId);
+  const existing = new Set(db.shifts.filter(s => s.week === weekKey && s.day === day && s.slot === slotId).map(s => s.userId));
+  const cands = activeUsers().filter(u => !existing.has(u.id))
+    .sort((a, b) => a.displayName.localeCompare(b.displayName));
+
+  const body = `
+    <p class="muted small">${DAYS_FULL[day]} · <b>${slot.name}</b> · ${slot.time}</p>
+    ${cands.length ? `<div class="pick-list">${cands.map(u => {
+      const available = (u.availability || []).includes(day + '-' + slotId);
+      return `<label class="pick">
+        <input type="checkbox" name="user" value="${u.id}">
+        ${avatarHTML(u, 30)}
+        <span class="pick-name">${esc(u.displayName)}</span>
+        ${available ? `<span class="avail-mark">free</span>` : ''}
+        <span class="badge ${ROLES[u.role].badge}">${ROLES[u.role].label}</span>
+      </label>`;
+    }).join('')}</div>` : `<p class="empty"><span class="em">🌙</span>Everyone is already on this shift.</p>`}`;
+
+  openModal('Add to shift', body, [
+    { label:'Cancel', kind:'ghost' },
+    { label:'Add selected', kind:'primary', act:(close, root) => {
+      const picked = $$('input[name="user"]:checked', root).map(i => i.value);
+      if(!picked.length) return toast('Pick at least one person', 'error');
+      picked.forEach(userId => {
+        if(db.shifts.some(s => s.week === weekKey && s.day === day && s.slot === slotId && s.userId === userId)) return;
+        db.shifts.push({ id: uid('sh'), week: weekKey, day, slot: slotId, userId });
+      });
+      commit(`Added ${picked.length} to ${DAYS[day]} ${slot.name}`);
+      close();
+      renderView();
+      toast(`${picked.length} added`, 'ok');
+    }}
+  ]);
+}
+
+/* ==========================================================================
+   EVENT ROSTER (Templates)
+   ========================================================================== */
+function viewRoster(){
+  const templates = db.eventRegistry || [];
+  return `
+  <div class="stack" style="gap:16px">
+    <div class="row wrap">
+      <p class="muted small" style="flex:1">Manage your recurring event templates here. Assign them to specific days via the Calendar tab.</p>
+      ${can('events.create') ? `<button class="btn primary" data-act="new-template">${icon('plus', 16)} New Template</button>` : ''}
+    </div>
+
+    ${templates.length ? `<div class="grid-3">${templates.map(t => {
+      const cat = CATS[t.category] || { label:'Other', cls:'' };
+      return `
+      <article class="card roster-card hoverable">
+        <div class="roster-head">
+          <span class="badge cat ${cat.cls}">${cat.label}</span>
+          <span class="badge soft">${t.defaultDay !== null ? DAYS[t.defaultDay] : 'Any day'}</span>
+        </div>
+        <h3>${esc(t.title)}</h3>
+        <div class="roster-meta">
+          ${icon('clock', 12)} ${esc(t.start)} – ${esc(t.end)}
+          <span style="width:4px"></span>
+          ${icon('users', 12)} ${t.headcount} crew
+        </div>
+        ${t.description ? `<p class="muted small">${esc(t.description)}</p>` : ''}
+        ${can('events.create') ? `<div class="roster-actions">
+          <button class="btn sm ghost" data-act="edit-template" data-id="${t.id}">${icon('edit', 14)} Edit</button>
+          <button class="btn sm danger" data-act="delete-template" data-id="${t.id}">${icon('trash', 14)} Delete</button>
+        </div>` : ''}
+      </article>`;
+    }).join('')}</div>`
+      : `<div class="card"><div class="empty">
+           <span class="em">🎺</span>
+           No templates yet. Add your first recurring event.
+           ${can('events.create') ? '<button class="btn sm primary" data-act="new-template" style="margin-top:8px">Create Template</button>' : ''}
+         </div></div>`}
+  </div>`;
+}
+
+function openTemplateModal(tplId){
+  const t = tplId ? db.eventRegistry.find(x => x.id === tplId) : null;
+  const body = `
+    <label class="field"><span>Title</span>
+      <input name="title" required maxlength="60" value="${t ? esc(t.title) : ''}" placeholder="Vinyl & Vinho"></label>
+    <label class="field"><span>Description</span>
+      <textarea name="description" rows="2" maxlength="300" placeholder="What's happening?">${t ? esc(t.description || '') : ''}</textarea></label>
+    <div class="grid-2" style="gap:10px">
+      <label class="field"><span>Default Day</span>
+        <select name="defaultDay">
+          <option value="">Any day (manual assign)</option>
+          ${DAYS.map((d, i) => `<option value="${i}" ${t && t.defaultDay === i ? 'selected' : ''}>${d}</option>`).join('')}
+        </select></label>
+      <label class="field"><span>Category</span>
+        <select name="category">${Object.entries(CATS).map(([k, v]) =>
+          `<option value="${k}" ${t && t.category === k ? 'selected' : ''}>${v.label}</option>`).join('')}</select></label>
+    </div>
+    <div class="grid-2" style="gap:10px">
+      <label class="field"><span>Start</span><input type="time" name="start" required value="${t ? t.start : '21:00'}"></label>
+      <label class="field"><span>End</span><input type="time" name="end" required value="${t ? t.end : '23:00'}"></label>
+    </div>
+    <div class="field"><span>Required crew</span>
+      <input type="number" name="headcount" min="1" max="50" value="${t ? t.headcount : 2}">
+    </div>`;
+
+  openModal(t ? 'Edit Template' : 'New Template', body, [
+    { label:'Cancel', kind:'ghost' },
+    { label: t ? 'Save' : 'Create', kind:'primary', act:(close, root) => {
+      const f = root.querySelector('.modal-body');
+      const title = f.querySelector('[name="title"]').value.trim();
+      if(!title) return toast('Give the event a title', 'error');
+      const dayVal = f.querySelector('[name="defaultDay"]').value;
+      const payload = {
+        title,
+        description: f.querySelector('[name="description"]').value.trim(),
+        start: f.querySelector('[name="start"]').value,
+        end: f.querySelector('[name="end"]').value,
+        category: f.querySelector('[name="category"]').value,
+        headcount: clamp(parseInt(f.querySelector('[name="headcount"]').value, 10) || 1, 1, 50),
+        defaultDay: dayVal === '' ? null : parseInt(dayVal, 10)
+      };
+      if(t){
+        Object.assign(t, payload);
+        commit(`Edited template “${title}”`);
+      }else{
+        db.eventRegistry.push(Object.assign({ id: uid('tpl') }, payload));
+        commit(`Created template “${title}”`);
+      }
+      close();
+      renderView();
+      toast(t ? 'Template updated' : 'Template created', 'ok');
+    }}
+  ]);
+}
+
+function openScheduleEventModal(dateStr){
+  const templates = db.eventRegistry || [];
+  const body = `
+    <p class="muted small">Select an event template to schedule for <b>${fmtLong(fromISO(dateStr))}</b>.</p>
+    ${templates.length ? `<div class="pick-list">${templates.map(t => `
+      <label class="pick">
+        <input type="radio" name="tpl" value="${t.id}">
+        <span class="pick-name">${esc(t.title)}</span>
+        <span class="tiny muted">${esc(t.start)}–${esc(t.end)}</span>
+        <span class="badge cat ${CATS[t.category]?.cls || ''}">${CATS[t.category]?.label || 'Other'}</span>
+      </label>`).join('')}</div>` : `<p class="empty">No templates in roster. Create some first.</p>`}`;
+
+  openModal('Schedule Event', body, [
+    { label:'Cancel', kind:'ghost' },
+    { label:'Add to Calendar', kind:'primary', act:(close, root) => {
+      const selected = root.querySelector('input[name="tpl"]:checked');
+      if(!selected) return toast('Pick a template', 'error');
+      const tpl = db.eventRegistry.find(t => t.id === selected.value);
+      if(!tpl) return;
+      
+      db.events.push({
+        id: uid('ev'),
+        title: tpl.title,
+        description: tpl.description,
+        date: dateStr,
+        start: tpl.start,
+        end: tpl.end,
+        category: tpl.category,
+        headcount: tpl.headcount,
+        assignees: [],
+        archived: false,
+        onCalendar: true,
+        createdBy: me.id,
+        createdAt: Date.now()
+      });
+      commit(`Scheduled “${tpl.title}” for ${dateStr}`);
+      close();
+      renderView();
+      toast('Event scheduled', 'ok');
+    }}
+  ]);
+}
+
+function autoRosterWeek(weekKey){
+  if(!can('calendar.manage')) return;
+  const monday = fromISO(weekKey);
+  const templates = db.eventRegistry || [];
+  let added = 0;
+
+  templates.forEach(tpl => {
+    if(tpl.defaultDay === null) return;
+    const targetDate = iso(addDays(monday, tpl.defaultDay));
+    
+    // Check if already scheduled
+    if(db.events.some(e => e.date === targetDate && e.title === tpl.title)) return;
+    
+    db.events.push({
+      id: uid('ev'),
+      title: tpl.title,
+      description: tpl.description,
+      date: targetDate,
+      start: tpl.start,
+      end: tpl.end,
+      category: tpl.category,
+      headcount: tpl.headcount,
+      assignees: [],
+      archived: false,
+      onCalendar: true,
+      createdBy: me.id,
+      createdAt: Date.now()
+    });
+    added++;
+  });
+
+  if(added > 0){
+    commit(`Auto-scheduled ${added} events from roster`);
+    renderView();
+    toast(`Auto-scheduled ${added} events`, 'ok');
+  }else{
+    toast('All roster events already scheduled for this week', 'info');
+  }
+}
+
+function viewScheduledEventModal(eventId){
+  const e = db.events.find(x => x.id === eventId);
+  if(!e) return;
+  const assignees = (e.assignees || []).map(getUser).filter(Boolean);
+  
+  const body = `
+    <div class="row wrap" style="gap:8px;margin-bottom:8px">
+      <span class="badge cat ${CATS[e.category]?.cls || ''}">${CATS[e.category]?.label || 'Other'}</span>
+      <span class="badge soft">${esc(e.start)} – ${esc(e.end)}</span>
+    </div>
+    <h3>${esc(e.title)}</h3>
+    <p class="muted small">${esc(e.description || '')}</p>
+    
+    <div class="section-title" style="margin-top:16px"><h2>Assigned Crew (${assignees.length}/${e.headcount})</h2><div class="line"></div></div>
+    ${assignees.length ? assignees.map(u => `
+      <div class="list-row">
+        ${avatarHTML(u, 28)}
+        <div class="lr-main"><div style="font-weight:700">${esc(u.displayName)}</div></div>
+        <span class="badge ${ROLES[u.role].badge}">${ROLES[u.role].label}</span>
+      </div>`).join('') : `<p class="tiny muted" style="font-style:italic">No crew assigned yet.</p>`}
+  `;
+
+  const btns = [{ label:'Close', kind:'ghost' }];
+  if(can('events.create')){
+    btns.push({ label:'Delete Event', kind:'danger', act: (close) => {
+      if(!confirm('Remove this event from the calendar?')) return;
+      db.events = db.events.filter(x => x.id !== e.id);
+      commit(`Removed event “${e.title}” from calendar`);
+      close(); renderView(); toast('Event removed', 'ok');
+    }});
+  }
+  if(can('events.assign')){
+    btns.push({ label:'Assign Crew', kind:'primary', act: (close) => {
+      close(); openEventAssignModal(e.id);
+    }});
+  }
+
+  openModal('Event Details', body, btns);
+}
+
+function openEventAssignModal(eventId){
+  const e = db.events.find(x => x.id === eventId);
+  if(!e) return;
+  const assigned = new Set(e.assignees || []);
+  const cands = activeUsers().sort((a, b) => a.displayName.localeCompare(b.displayName));
+  const body = `
+    <p class="muted small">${esc(e.title)} · ${fmtShort(fromISO(e.date))} · ${e.headcount} needed</p>
+    <div class="pick-list">${cands.map(u => `
+      <label class="pick">
+        <input type="checkbox" name="user" value="${u.id}" ${assigned.has(u.id) ? 'checked' : ''}>
+        ${avatarHTML(u, 30)}
+        <span class="pick-name">${esc(u.displayName)}</span>
+        <span class="badge ${ROLES[u.role].badge}">${ROLES[u.role].label}</span>
+      </label>`).join('')}</div>`;
+  openModal('Assign crew', body, [
+    { label:'Cancel', kind:'ghost' },
+    { label:'Save', kind:'primary', act:(close, root) => {
+      e.assignees = $$('input[name="user"]:checked', root).map(i => i.value);
+      commit(`Updated crew for “${e.title}”`);
+      close(); renderView(); toast('Assignments saved', 'ok');
+    }}
+  ]);
+}
+
+/* ---- auto-scheduler ---- */
 function openAutoScheduleModal(){
   const monday = addDays(mondayOf(new Date()), ui.weekOffset * 7);
   const weekKey = iso(monday);
@@ -1370,7 +1596,7 @@ function openAutoScheduleModal(){
       </select></label>
     <div class="hint">Existing shifts on this week stay untouched. You can still drag, swap, or remove anyone after generating.</div>`;
 
-  openModal('Auto-Generate Weekly Schedule', body, [
+  openModal('Auto-Generate Weekly Shifts', body, [
     { label:'Cancel', kind:'ghost' },
     { label:'Generate Shifts', kind:'primary', act:(close, root) => {
       const b = root.querySelector('.modal-body');
@@ -1445,238 +1671,6 @@ function runMathScheduler(weekKey, opts){
     commit(`Auto-scheduled ${addedCount} shifts for week of ${weekKey}`);
   }
   return addedCount;
-}
-
-/* ---- calendar mutations ---- */
-function moveShift(id, day, slotId){
-  if(!can('calendar.manage')) return;
-  const a = db.shifts.find(s => s.id === id);
-  if(!a) return;
-  const slot = SLOTS.find(s => s.id === slotId);
-  if(!slot || !slot.days.includes(day)) return toast(`${slot ? slot.name : 'That shift'} doesn't run on ${DAYS_FULL[day]}`, 'error');
-  if(a.day === day && a.slot === slotId) return;
-  if(db.shifts.some(s => s.week === a.week && s.day === day && s.slot === slotId && s.userId === a.userId))
-    return toast('Already assigned to that shift', 'error');
-  const u = getUser(a.userId);
-  a.day = day; a.slot = slotId;
-  commit(`${u ? u.displayName : 'Someone'} moved to ${DAYS[day]} ${slot.name}`);
-  ui.move = null;
-  document.querySelectorAll('.move-banner').forEach(b => b.remove());
-  renderView();
-  toast('Shift updated', 'ok');
-}
-
-function swapShifts(idA, idB){
-  if(!can('calendar.manage')) return;
-  const A = db.shifts.find(s => s.id === idA);
-  const B = db.shifts.find(s => s.id === idB);
-  if(!A || !B || A.id === B.id) return;
-  if(db.shifts.some(s => s.week === A.week && s.day === B.day && s.slot === B.slot && s.userId === A.userId && s.id !== B.id))
-    return toast('That swap would duplicate someone', 'error');
-  if(db.shifts.some(s => s.week === B.week && s.day === A.day && s.slot === A.slot && s.userId === B.userId && s.id !== A.id))
-    return toast('That swap would duplicate someone', 'error');
-  const aDay = A.day, aSlot = A.slot;
-  A.day = B.day; A.slot = B.slot;
-  B.day = aDay; B.slot = aSlot;
-  const na = getUser(A.userId), nb = getUser(B.userId);
-  commit(`Swapped ${na ? na.displayName : '?'} and ${nb ? nb.displayName : '?'}`);
-  ui.move = null;
-  document.querySelectorAll('.move-banner').forEach(b => b.remove());
-  renderView();
-  toast('Shifts swapped', 'ok');
-}
-
-function unassign(id){
-  const a = db.shifts.find(s => s.id === id);
-  if(!a) return;
-  const u = getUser(a.userId);
-  db.shifts = db.shifts.filter(s => s.id !== id);
-  commit(`Removed ${u ? u.displayName : 'someone'} from ${DAYS[a.day]} ${(SLOTS.find(s => s.id === a.slot) || {}).name || a.slot}`);
-  renderView();
-  toast('Removed from shift', 'ok');
-}
-
-function openAssignModal(weekKey, day, slotId){
-  const slot = SLOTS.find(s => s.id === slotId);
-  const existing = new Set(db.shifts.filter(s => s.week === weekKey && s.day === day && s.slot === slotId).map(s => s.userId));
-  const cands = activeUsers().filter(u => !existing.has(u.id))
-    .sort((a, b) => a.displayName.localeCompare(b.displayName));
-
-  const body = `
-    <p class="muted small">${DAYS_FULL[day]} · <b>${slot.name}</b> · ${slot.time}</p>
-    ${cands.length ? `<div class="pick-list">${cands.map(u => {
-      const available = (u.availability || []).includes(day + '-' + slotId);
-      const dayShifts = db.shifts.filter(s => s.week === weekKey && s.day === day && s.userId === u.id).length;
-      return `<label class="pick">
-        <input type="checkbox" name="user" value="${u.id}">
-        ${avatarHTML(u, 30)}
-        <span class="pick-name">${esc(u.displayName)}</span>
-        ${dayShifts === 0 ? `<span class="tiny muted">resting</span>` : `<span class="tiny" style="color:var(--amber)">${dayShifts} today</span>`}
-        ${available ? `<span class="avail-mark">free</span>` : ''}
-        <span class="badge ${ROLES[u.role].badge}">${ROLES[u.role].label}</span>
-      </label>`;
-    }).join('')}</div>` : `<p class="empty"><span class="em">🌙</span>Everyone is already on this shift.</p>`}`;
-
-  openModal('Add to shift', body, [
-    { label:'Cancel', kind:'ghost' },
-    { label:'Add selected', kind:'primary', act:(close, root) => {
-      const picked = $$('input[name="user"]:checked', root).map(i => i.value);
-      if(!picked.length) return toast('Pick at least one person', 'error');
-      picked.forEach(userId => {
-        if(db.shifts.some(s => s.week === weekKey && s.day === day && s.slot === slotId && s.userId === userId)) return;
-        db.shifts.push({ id: uid('sh'), week: weekKey, day, slot: slotId, userId });
-      });
-      commit(`Added ${picked.length} to ${DAYS[day]} ${slot.name}`);
-      close();
-      renderView();
-      toast(`${picked.length} added`, 'ok');
-    }}
-  ]);
-}
-
-/* ==========================================================================
-   EVENTS
-   ========================================================================== */
-function viewEvents(){
-  const showArchived = ui.eventFilter === 'archived';
-  const list = db.events
-    .filter(e => showArchived ? e.archived : !e.archived)
-    .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
-
-  return `
-  <div class="stack" style="gap:16px">
-    <div class="row wrap">
-      <div class="row" style="gap:6px">
-        <button class="btn sm ${showArchived ? 'ghost' : ''}" data-act="event-filter" data-filter="active">Upcoming &amp; past</button>
-        <button class="btn sm ${showArchived ? '' : 'ghost'}" data-act="event-filter" data-filter="archived">Archived</button>
-      </div>
-      <div class="spacer"></div>
-      ${can('events.create') ? `<button class="btn primary" data-act="new-event">${icon('plus', 16)} New event</button>` : ''}
-    </div>
-
-    ${list.length ? `<div class="grid-3">${list.map(eventCardHTML).join('')}</div>`
-      : `<div class="card"><div class="empty">
-           <span class="em">🎺</span>
-           ${showArchived ? 'No archived events.' : 'No events yet — a good night starts with a plan.'}
-           ${can('events.create') ? '<button class="btn sm primary" data-act="new-event" style="margin-top:8px">Create the first one</button>' : ''}
-         </div></div>`}
-  </div>`;
-}
-
-function eventCardHTML(e){
-  const cat = CATS[e.category] || { label:'Other', cls:'' };
-  const assignees = (e.assignees || []).map(getUser).filter(Boolean);
-  const d = fromISO(e.date);
-  const isPast = e.date < iso(new Date());
-  return `
-  <article class="card event-card hoverable">
-    <div class="ev-top">
-      <span class="badge cat ${cat.cls}">${cat.label}</span>
-      <span class="ev-date">${fmtShort(d)} · ${esc(e.start)}–${esc(e.end)}</span>
-      ${isPast ? '<span class="badge soft">past</span>' : ''}
-      ${e.archived ? '<span class="badge soft">archived</span>' : ''}
-    </div>
-    <h3>${esc(e.title)}</h3>
-    ${e.description ? `<p class="muted small">${esc(e.description)}</p>` : ''}
-    <div class="ev-people">
-      <div class="avatars-stack">
-        ${assignees.length ? assignees.slice(0, 5).map(u => avatarHTML(u, 26)).join('') : ''}
-      </div>
-      <span class="tiny muted">${assignees.length} / ${e.headcount || '—'} assigned</span>
-      <div class="spacer"></div>
-      ${can('events.assign') ? `<button class="btn sm ghost" data-act="event-assign" data-id="${e.id}">${icon('users', 14)} Assign</button>` : ''}
-    </div>
-    ${can('events.create') ? `<div class="ev-actions">
-      <button class="btn sm ghost" data-act="edit-event" data-id="${e.id}">${icon('edit', 14)} Edit</button>
-      <button class="btn sm ghost" data-act="archive-event" data-id="${e.id}">${icon('archive', 14)} ${e.archived ? 'Restore' : 'Archive'}</button>
-      <button class="btn sm danger" data-act="delete-event" data-id="${e.id}">${icon('trash', 14)} Delete</button>
-    </div>` : ''}
-  </article>`;
-}
-
-function openEventModal(eventId){
-  const e = eventId ? db.events.find(x => x.id === eventId) : null;
-  const today = iso(new Date());
-  const body = `
-    <label class="field"><span>Title</span>
-      <input name="title" required maxlength="60" value="${e ? esc(e.title) : ''}" placeholder="Vinyl night"></label>
-    <label class="field"><span>Description</span>
-      <textarea name="description" rows="2" maxlength="300" placeholder="What's happening?">${e ? esc(e.description || '') : ''}</textarea></label>
-    <div class="grid-2" style="gap:10px">
-      <label class="field"><span>Date</span>
-        <input type="date" name="date" required value="${e ? e.date : today}"></label>
-      <label class="field"><span>Category</span>
-        <select name="category">${Object.entries(CATS).map(([k, v]) =>
-          `<option value="${k}" ${e && e.category === k ? 'selected' : ''}>${v.label}</option>`).join('')}</select></label>
-    </div>
-    <div class="grid-2" style="gap:10px">
-      <label class="field"><span>Start</span><input type="time" name="start" required value="${e ? e.start : '21:00'}"></label>
-      <label class="field"><span>End</span><input type="time" name="end" required value="${e ? e.end : '23:00'}"></label>
-    </div>
-    <div class="grid-2" style="gap:10px">
-      <label class="field"><span>Required people</span>
-        <input type="number" name="headcount" min="1" max="50" value="${e ? e.headcount : 3}"></label>
-      <label class="field"><span>Show on calendar</span>
-        <select name="onCalendar">
-          <option value="yes" ${!e || e.onCalendar !== false ? 'selected' : ''}>Yes — pin to the week</option>
-          <option value="no" ${e && e.onCalendar === false ? 'selected' : ''}>No</option>
-        </select></label>
-    </div>`;
-
-  openModal(e ? 'Edit event' : 'New event', body, [
-    { label:'Cancel', kind:'ghost' },
-    { label: e ? 'Save changes' : 'Create event', kind:'primary', act:(close, root) => {
-      const f = root.querySelector('.modal-body');
-      const title = f.querySelector('[name="title"]').value.trim();
-      const date = f.querySelector('[name="date"]').value;
-      if(!title) return toast('Give the event a title', 'error');
-      if(!date) return toast('Pick a date', 'error');
-      const payload = {
-        title,
-        description: f.querySelector('[name="description"]').value.trim(),
-        date,
-        start: f.querySelector('[name="start"]').value,
-        end: f.querySelector('[name="end"]').value,
-        category: f.querySelector('[name="category"]').value,
-        headcount: clamp(parseInt(f.querySelector('[name="headcount"]').value, 10) || 1, 1, 50),
-        onCalendar: f.querySelector('[name="onCalendar"]').value === 'yes'
-      };
-      if(e){
-        Object.assign(e, payload);
-        commit(`Edited event “${title}”`);
-      }else{
-        db.events.push(Object.assign({ id: uid('ev'), assignees: [], archived: false, createdBy: me.id, createdAt: Date.now() }, payload));
-        commit(`Created event “${title}”`);
-      }
-      close();
-      renderView();
-      toast(e ? 'Event updated' : 'Event created', 'ok');
-    }}
-  ]);
-}
-
-function openEventAssignModal(eventId){
-  const e = db.events.find(x => x.id === eventId);
-  if(!e) return;
-  const assigned = new Set(e.assignees || []);
-  const cands = activeUsers().sort((a, b) => a.displayName.localeCompare(b.displayName));
-  const body = `
-    <p class="muted small">${esc(e.title)} · ${fmtShort(fromISO(e.date))} · ${e.headcount} needed</p>
-    <div class="pick-list">${cands.map(u => `
-      <label class="pick">
-        <input type="checkbox" name="user" value="${u.id}" ${assigned.has(u.id) ? 'checked' : ''}>
-        ${avatarHTML(u, 30)}
-        <span class="pick-name">${esc(u.displayName)}</span>
-        <span class="badge ${ROLES[u.role].badge}">${ROLES[u.role].label}</span>
-      </label>`).join('')}</div>`;
-  openModal('Assign crew', body, [
-    { label:'Cancel', kind:'ghost' },
-    { label:'Save', kind:'primary', act:(close, root) => {
-      e.assignees = $$('input[name="user"]:checked', root).map(i => i.value);
-      commit(`Updated crew for “${e.title}”`);
-      close(); renderView(); toast('Assignments saved', 'ok');
-    }}
-  ]);
 }
 
 /* ==========================================================================
@@ -1763,7 +1757,7 @@ function openPersonModal(userId){
 }
 
 /* ==========================================================================
-   REVIEW PINS (Synced Photos + Lightbox)
+   REVIEW PINS
    ========================================================================== */
 function viewPins(){
   const mine = !can('pins.viewAll');
@@ -1787,7 +1781,7 @@ function viewPins(){
             ${l}${k !== 'all' && counts[k] ? ` · ${counts[k]}` : ''}</button>`).join('')}
       </div>
       <div class="spacer"></div>
-      <button class="btn primary" data-act="new-pin">${icon('plus', 16)} New submission</button>
+      ${mine ? `<button class="btn primary" data-act="new-pin">${icon('plus', 16)} New submission</button>` : ''}
     </div>
 
     ${pins.length ? `<div class="grid-2">${pins.map(pinCardHTML).join('')}</div>`
@@ -1847,7 +1841,7 @@ function openPinModal(){
       <textarea name="description" rows="3" maxlength="400" placeholder="Describe the shift, the review, anything worth noting…"></textarea></label>
     <label class="field"><span>Evidence link (optional)</span>
       <input type="url" name="link" placeholder="https://…"></label>
-    <label class="field"><span>Screenshot / photo (syncs live to management)</span>
+    <label class="field"><span>Screenshot / photo (optional)</span>
       <input type="file" name="file" accept="image/*"></label>`;
   openModal('New review pin', body, [
     { label:'Cancel', kind:'ghost' },
@@ -1872,7 +1866,7 @@ function openPinModal(){
       };
       db.pins.push(pin);
       commit(`${me.displayName} submitted a review pin`);
-      close(); renderView(); toast('Submission synced for review', 'ok');
+      close(); renderView(); toast('Submission sent for review', 'ok');
     }}
   ]);
 }
@@ -2014,7 +2008,7 @@ function viewProfile(){
         <div class="avail-legend">
           <span>● afternoon</span><span>● evening</span><span>● pub crawl (Mon·Wed·Sat)</span>
         </div>
-        ${canEdit ? `<p class="tiny muted" style="margin-top:8px">Tap a dot to mark yourself available. Syncs live for the auto-scheduler.</p>` : ''}
+        ${canEdit ? `<p class="tiny muted" style="margin-top:8px">Tap a dot to mark yourself available. Autosaves.</p>` : ''}
       </section>
     </div>
 
@@ -2082,16 +2076,15 @@ function viewManagement(){
       </section>
 
       <section class="card pad">
-        <div class="section-title"><h2>Cloud &amp; Data</h2><div class="line"></div></div>
-        <p class="muted small">Synced live via Firebase Firestore across all crew devices, with automatic local backup.</p>
+        <div class="section-title"><h2>Data</h2><div class="line"></div></div>
+        <p class="muted small">Everything lives in this browser's storage. Export a backup before clearing anything.</p>
         <div class="stack" style="margin-top:12px">
-          <button class="btn ghost wide" data-act="force-sync">${icon('spark', 16)} Force push to cloud now</button>
           <button class="btn ghost wide" data-act="export-data">${icon('archive', 16)} Export backup (JSON)</button>
           <label class="btn ghost wide" style="cursor:pointer">
             ${icon('link', 16)} Import backup
             <input type="file" accept="application/json" data-import-input hidden>
           </label>
-          <button class="btn primary wide" data-act="seed-demo">${icon('spark', 16)} Load demo crew &amp; weekly events</button>
+          <button class="btn primary wide" data-act="seed-demo">${icon('spark', 16)} Load demo crew &amp; weekly roster</button>
           <button class="btn danger wide" data-act="reset-data">${icon('trash', 16)} Reset everything</button>
         </div>
       </section>
@@ -2114,7 +2107,7 @@ function viewManagement(){
    DEMO DATA
    ========================================================================== */
 async function seedDemo(){
-  if(!confirm('Load the demo crew and populate the calendar with the actual weekly events?')) return;
+  if(!confirm('Load the demo crew and populate the Event Roster with the actual weekly events from the posters? This will also auto-schedule them onto the calendar.')) return;
   
   const mk = async (name, username, role) => {
     if(db.users.some(u => u.username === username)) return db.users.find(u => u.username === username);
@@ -2136,12 +2129,45 @@ async function seedDemo(){
   const kai   = await mk('Kai Nakamura',   'kai',    'staff');
 
   const crew = [ana, milo, june, theo, sofia, kai];
-  crew.forEach((u) => {
-    u.availability = DAYS.map((_, di) => SLOTS.filter(s => s.days.includes(di) && Math.random() > .35).map(s => di + '-' + s.id)).flat();
+  crew.forEach((u, i) => {
+    u.availability = DAYS.map((_, di) => SLOTS.filter(s => s.days.includes(di) && Math.random() > .45).map(s => di + '-' + s.id)).flat();
   });
 
+  // Create Registry Templates
+  const templates = [
+    { title: 'Pub Quiz / Music Quiz', defaultDay: 0, start: '21:00', end: '23:00', category: 'social', description: 'Max 5/6 per team. 1st place: Free cocktails. 2nd place: Free beers.', headcount: 2 },
+    { title: 'Pub Crawl', defaultDay: 0, start: '23:00', end: '01:00', category: 'trip', description: '150K per person. Free shirts, 3 amazing clubs, free shots & entry.', headcount: 3 },
+    { title: 'Music Bingo', defaultDay: 1, start: '21:00', end: '23:00', category: 'social', description: 'Teams of 6. Bingo line = free shots. Full card = free cocktails.', headcount: 2 },
+    { title: 'Pool Party', defaultDay: 2, start: '15:00', end: '18:00', category: 'social', description: 'DJ spinning live. Happy hour the whole time.', headcount: 2 },
+    { title: 'Pub Quiz / Music Quiz', defaultDay: 2, start: '21:00', end: '23:00', category: 'social', description: 'Max 5/6 per team. 1st place: Free cocktails. 2nd place: Free beers.', headcount: 2 },
+    { title: 'Pub Crawl', defaultDay: 2, start: '23:00', end: '01:00', category: 'trip', description: '150K per person. Free shirts, 3 amazing clubs, free shots & entry.', headcount: 3 },
+    { title: 'Coffee & Cooking Class', defaultDay: 3, start: '15:00', end: '18:00', category: 'workshop', description: 'Egg coffee & fried spring rolls. 300K. Aprons included!', headcount: 2 },
+    { title: 'Challenge Bingo', defaultDay: 3, start: '21:00', end: '23:00', category: 'social', description: 'Free to join. Get a line = free shot. Full card = free cocktails.', headcount: 2 },
+    { title: 'Happy Hour + Bucket Deal', defaultDay: 4, start: '20:00', end: '22:00', category: 'social', description: 'Buy 2 beers, get 1 free! Cocktails 100K. House mixers 50K.', headcount: 2 },
+    { title: 'Ladies Night', defaultDay: 4, start: '21:00', end: '23:00', category: 'social', description: 'Ladies: first cocktail free. Guys: dress up = free drink.', headcount: 3 },
+    { title: 'Kahoot Night', defaultDay: 5, start: '21:00', end: '23:00', category: 'social', description: 'Epic night. Epic people. Max 5/6 per team.', headcount: 2 },
+    { title: 'Pub Crawl', defaultDay: 5, start: '23:00', end: '01:00', category: 'trip', description: '150K per person. Free shirts, 3 amazing clubs, free shots & entry.', headcount: 3 },
+    { title: 'Coffee & Cooking Class', defaultDay: 6, start: '15:00', end: '18:00', category: 'workshop', description: 'Egg coffee & fried spring rolls. 300K. Aprons included!', headcount: 2 },
+  ];
+
+  db.eventRegistry = templates.map(t => ({ id: uid('tpl'), ...t }));
+
+  // Auto-schedule for this week
   const wKey = iso(mondayOf(new Date()));
   const monday = mondayOf(new Date());
+  
+  db.eventRegistry.forEach(tpl => {
+    if(tpl.defaultDay === null) return;
+    const targetDate = iso(addDays(monday, tpl.defaultDay));
+    db.events.push({
+      id: uid('ev'), title: tpl.title, description: tpl.description,
+      date: targetDate, start: tpl.start, end: tpl.end, category: tpl.category,
+      headcount: tpl.headcount, assignees: [], archived: false, onCalendar: true,
+      createdBy: me.id, createdAt: Date.now()
+    });
+  });
+
+  // Assign some shifts
   const pushShift = (day, slot, u) => {
     const def = SLOTS.find(s => s.id === slot);
     if(!def.days.includes(day)) return;
@@ -2152,34 +2178,11 @@ async function seedDemo(){
   pushShift(0, 'afternoon', ana); pushShift(0, 'evening', milo); pushShift(0, 'pubcrawl', sofia);
   pushShift(1, 'afternoon', june); pushShift(1, 'evening', theo);
   pushShift(2, 'afternoon', kai); pushShift(2, 'evening', ana); pushShift(2, 'pubcrawl', milo);
-  pushShift(3, 'afternoon', sofia); pushShift(3, 'evening', june);
-  pushShift(4, 'afternoon', theo); pushShift(4, 'evening', kai);
-  pushShift(5, 'evening', milo); pushShift(5, 'pubcrawl', ana); pushShift(5, 'pubcrawl', june);
+  pushShift(3, 'evening', june);
+  pushShift(4, 'afternoon', sofia); pushShift(4, 'evening', theo);
+  pushShift(5, 'evening', kai); pushShift(5, 'pubcrawl', ana); pushShift(5, 'pubcrawl', june);
 
-  const addEvent = (dayOffset, title, start, end, category, desc, headcount = 3, assignees = []) => {
-    const date = iso(addDays(monday, dayOffset));
-    if(db.events.some(e => e.date === date && e.title === title)) return;
-    db.events.push({
-      id: uid('ev'), title, description: desc, date, start, end,
-      category, headcount, assignees, archived: false, onCalendar: true,
-      createdBy: me.id, createdAt: Date.now()
-    });
-  };
-
-  addEvent(0, 'Pub Quiz / Music Quiz', '21:00', '23:00', 'social', 'Max 5/6 per team. 1st place: Free cocktails. 2nd place: Free beers. Sign up by the bar!', 2, [sofia.id]);
-  addEvent(0, 'Pub Crawl', '23:00', '01:00', 'trip', '150K per person. Free shirts, 3 amazing clubs, free shots & entry. Sign up by the bar!', 3, [ana.id, milo.id]);
-  addEvent(1, 'Music Bingo', '21:00', '23:00', 'social', 'Teams of 6 people. Entry free. Get a bingo line for free shots. Full card for free cocktails.', 2, [june.id]);
-  addEvent(2, 'Pool Party', '15:00', '18:00', 'social', 'DJ spinning live. Happy hour the whole time. Jump in and forget it\'s a Wednesday!', 2, [kai.id]);
-  addEvent(2, 'Pub Quiz / Music Quiz', '21:00', '23:00', 'social', 'Max 5/6 per team. 1st place: Free cocktails. 2nd place: Free beers. Sign up by the bar!', 2, [milo.id]);
-  addEvent(2, 'Pub Crawl', '23:00', '01:00', 'trip', '150K per person. Free shirts, 3 amazing clubs, free shots & entry. Sign up by the bar!', 3, [ana.id, theo.id]);
-  addEvent(3, 'Coffee & Cooking Class', '15:00', '18:00', 'workshop', 'Make Hanoi specialty egg coffee or egg cocoa. Cook delicious fried spring rolls and sweet & sour beef noodles. 300K. Aprons included!', 2, [sofia.id]);
-  addEvent(3, 'Challenge Bingo', '21:00', '23:00', 'social', 'Free to join. Max 6 people per team. Get a line = free shot. Full card = free cocktails.', 2, [june.id]);
-  addEvent(4, 'Happy Hour + Bucket Deal', '20:00', '22:00', 'social', '8:00 PM - 10:00 PM. Buy 2 beers, get 1 free! Cocktails 100K each. House mixers 50K each.', 2, [theo.id]);
-  addEvent(4, 'Ladies Night', '21:00', '23:00', 'social', 'Ladies: first cocktail free. Guys: dress up as a lady = free drink too. DJ spinning all night.', 3, [kai.id, ana.id]);
-  addEvent(5, 'Kahoot Night', '21:00', '23:00', 'social', 'Epic night. Epic people. Epic memories. Max 5/6 per team. Sign up by the bar!', 2, [sofia.id]);
-  addEvent(5, 'Pub Crawl', '23:00', '01:00', 'trip', '150K per person. Free shirts, 3 amazing clubs, free shots & entry. Sign up by the bar!', 3, [milo.id, june.id]);
-  addEvent(6, 'Coffee & Cooking Class', '15:00', '18:00', 'workshop', 'Make Hanoi specialty egg coffee or egg cocoa. Cook delicious fried spring rolls and sweet & sour beef noodles. 300K. Aprons included!', 2, [kai.id]);
-
+  // Add a sample pending pin
   if(!db.pins.some(p => p.userId === june.id)) {
     db.pins.push({
       id: uid('pin'), userId: june.id, date: iso(addDays(new Date(), -3)),
@@ -2190,7 +2193,7 @@ async function seedDemo(){
     });
   }
 
-  commit('Loaded demo crew & actual weekly events');
+  commit('Loaded demo crew, roster templates, and scheduled events');
   renderApp();
   toast('Demo crew loaded — passwords are demo1234', 'ok');
 }
@@ -2207,6 +2210,7 @@ document.addEventListener('click', e => {
     if(handled) return;
   }
 
+  // chip selection (mobile-friendly alternative to drag & drop)
   const chip = e.target.closest('[data-chip]');
   if(chip && can('calendar.manage') && ui.view === 'calendar'){
     const shiftId = chip.dataset.chip;
@@ -2225,6 +2229,7 @@ document.addEventListener('click', e => {
     return;
   }
 
+  // empty shift cell tap while moving
   const cell = e.target.closest('[data-drop]');
   if(cell && ui.move && can('calendar.manage')){
     moveShift(ui.move.shiftId, Number(cell.dataset.day), cell.dataset.slot);
@@ -2255,17 +2260,6 @@ function handleAction(act, el, id, ev){
     case 'week-next': ui.weekOffset++; renderView(); return true;
     case 'week-today': ui.weekOffset = 0; renderView(); return true;
     case 'day-select': ui.mobileDay = Number(el.dataset.day); renderView(); return true;
-    case 'auto-schedule': openAutoScheduleModal(); return true;
-    case 'clear-week': {
-      const monday = addDays(mondayOf(new Date()), ui.weekOffset * 7);
-      const weekKey = iso(monday);
-      if(!confirm(`Clear all shifts for ${fmtShort(monday)} – ${fmtShort(addDays(monday, 6))}?`)) return true;
-      db.shifts = db.shifts.filter(s => s.week !== weekKey);
-      commit(`Cleared shifts for week of ${weekKey}`);
-      renderView();
-      toast('Week cleared', 'info');
-      return true;
-    }
     case 'assign-open': {
       const monday = addDays(mondayOf(new Date()), ui.weekOffset * 7);
       openAssignModal(iso(monday), Number(el.dataset.day), el.dataset.slot);
@@ -2277,28 +2271,28 @@ function handleAction(act, el, id, ev){
       document.querySelectorAll('.move-banner').forEach(b => b.remove());
       renderView();
       return true;
-    case 'goto-events': ui.view = 'events'; renderApp(); return true;
-    case 'event-filter': ui.eventFilter = el.dataset.filter; renderView(); return true;
-    case 'new-event': openEventModal(null); return true;
-    case 'edit-event': openEventModal(id); return true;
+    case 'auto-roster-week': {
+      const monday = addDays(mondayOf(new Date()), ui.weekOffset * 7);
+      autoRosterWeek(iso(monday));
+      return true;
+    }
+    case 'auto-schedule-shifts': openAutoScheduleModal(); return true;
+    case 'schedule-event-day': openScheduleEventModal(el.dataset.date); return true;
+    case 'view-scheduled-event': viewScheduledEventModal(id); return true;
+    
+    case 'new-template': openTemplateModal(null); return true;
+    case 'edit-template': openTemplateModal(id); return true;
+    case 'delete-template': {
+      const t = db.eventRegistry.find(x => x.id === id);
+      if(!t) return true;
+      if(!confirm(`Delete template “${t.title}”? (Scheduled instances remain on the calendar until removed)`)) return true;
+      db.eventRegistry = db.eventRegistry.filter(x => x.id !== id);
+      commit(`Deleted roster template “${t.title}”`);
+      renderView(); toast('Template deleted', 'ok');
+      return true;
+    }
+
     case 'event-assign': openEventAssignModal(id); return true;
-    case 'archive-event': {
-      const e2 = db.events.find(x => x.id === id);
-      if(!e2) return true;
-      e2.archived = !e2.archived;
-      commit(`${e2.archived ? 'Archived' : 'Restored'} event “${e2.title}”`);
-      renderView(); toast(e2.archived ? 'Archived' : 'Restored', 'ok');
-      return true;
-    }
-    case 'delete-event': {
-      const e2 = db.events.find(x => x.id === id);
-      if(!e2) return true;
-      if(!confirm(`Delete “${e2.title}” permanently?`)) return true;
-      db.events = db.events.filter(x => x.id !== id);
-      commit(`Deleted event “${e2.title}”`);
-      renderView(); toast('Event deleted', 'ok');
-      return true;
-    }
     case 'person-add': openPersonModal(null); return true;
     case 'person-edit': openPersonModal(id); return true;
     case 'view-profile': ui.profileId = id; ui.view = 'profile'; renderApp(); return true;
@@ -2307,15 +2301,6 @@ function handleAction(act, el, id, ev){
     case 'pin-approve': openPinReviewModal(id, 'approve'); return true;
     case 'pin-reject': openPinReviewModal(id, 'reject'); return true;
     case 'pin-paid': openPinPaidModal(id); return true;
-    case 'zoom-img': {
-      const p = db.pins.find(x => x.id === id);
-      if(!p || !p.image) return true;
-      const u = getUser(p.userId);
-      openModal(`${u ? u.displayName : 'Crew'} · ${fmtShort(fromISO(p.date))}`,
-        `<img src="${p.image}" style="width:100%;max-height:74vh;object-fit:contain;border-radius:14px">`,
-        [{ label:'Close', kind:'primary' }], null, true);
-      return true;
-    }
     case 'toggle-avail': {
       const u = getUser(el.dataset.user);
       if(!u) return true;
@@ -2324,12 +2309,11 @@ function handleAction(act, el, id, ev){
       const set = new Set(u.availability || []);
       if(set.has(key)) set.delete(key); else set.add(key);
       u.availability = Array.from(set);
-      saveDB();
+      saveDB(); // silent autosave
       el.classList.toggle('on');
       el.textContent = el.classList.contains('on') ? '✓' : '';
       return true;
     }
-    case 'force-sync': pushToCloud().then(() => toast('Synced to cloud', 'ok')); return true;
     case 'seed-demo': seedDemo(); return true;
     case 'export-data': {
       const blob = new Blob([JSON.stringify(db, null, 2)], { type:'application/json' });
@@ -2342,9 +2326,8 @@ function handleAction(act, el, id, ev){
       return true;
     }
     case 'reset-data': {
-      if(!confirm('Erase ALL data? This cannot be undone.')) return true;
-      db = defaultDB();
-      saveDB(true);
+      if(!confirm('Erase ALL data in this browser? This cannot be undone.')) return true;
+      localStorage.removeItem(LS_DB);
       localStorage.removeItem(LS_SESSION);
       location.reload();
       return true;
@@ -2377,7 +2360,7 @@ document.addEventListener('submit', async e => {
   }
 });
 
-/* ---- role select & file inputs ---- */
+/* ---- role select toggles admin passphrase ---- */
 document.addEventListener('change', e => {
   if(e.target.name === 'role' && e.target.form && e.target.form.dataset.form === 'register'){
     const wrap = $('#adminPassWrap');
@@ -2396,7 +2379,7 @@ document.addEventListener('change', e => {
         commit('Imported a backup');
         me = db.users.find(u => u.id === me.id) || null;
         if(me) renderApp(); else renderAuth();
-        toast('Backup imported & synced', 'ok');
+        toast('Backup imported', 'ok');
       }catch(err){ toast('That file could not be read', 'error'); }
     };
     reader.readAsText(file);
@@ -2404,12 +2387,12 @@ document.addEventListener('change', e => {
   if(e.target.matches('[data-avatar-input]')){
     const file = e.target.files[0];
     if(!file) return;
-    compressImage(file, 260, 0.78).then(dataUrl => {
+    compressImage(file, 320, 0.8).then(dataUrl => {
       const target = getUser(ui.profileId) || me;
       target.avatar = dataUrl;
       commit('Updated an avatar');
       renderApp();
-      toast('Avatar synced', 'ok');
+      toast('Avatar updated', 'ok');
     }).catch(() => toast('Could not read that image', 'error'));
   }
 });
@@ -2469,49 +2452,29 @@ window.addEventListener('resize', () => {
   }, 160);
 });
 
-/* ---- real-time cloud listener ---- */
-function startCloudListener(){
-  if(!cloudDocRef) return;
-  onSnapshot(cloudDocRef, (snap) => {
-    setSyncBadge('live');
-    if(!snap.exists()){
-      if(db.users.length) pushToCloud();
-      return;
-    }
-    const incoming = snap.data();
-    if(!incoming || !incoming.meta) return;
-    if(incoming.meta.rev === db.meta.rev && incoming.meta.updatedAt === db.meta.updatedAt) return;
-
-    isApplyingRemote = true;
-    db = Object.assign(defaultDB(), incoming, {
-      settings: Object.assign(defaultDB().settings, incoming.settings || {})
-    });
-    localStorage.setItem(LS_DB, JSON.stringify(db));
-
+/* ---- cross-tab sync (consistent updates between windows) ---- */
+window.addEventListener('storage', e => {
+  if(e.key !== LS_DB || !e.newValue) return;
+  try{
+    const incoming = JSON.parse(e.newValue);
+    if(incoming.meta && db.meta && incoming.meta.rev === db.meta.rev) return;
+    db = Object.assign(defaultDB(), incoming);
+    db.settings = Object.assign(defaultDB().settings, incoming.settings || {});
     if(me){
       const fresh = db.users.find(u => u.id === me.id);
-      if(!fresh || !fresh.active){
-        isApplyingRemote = false;
-        logout();
-        return;
-      }
+      if(!fresh || !fresh.active){ logout(); return; }
       me = fresh;
       renderApp();
-    } else {
-      renderAuth();
+      toast('Synced with another window', 'info');
     }
-    isApplyingRemote = false;
-  }, (err) => {
-    console.warn('Firestore listener error:', err);
-    setSyncBadge('local');
-  });
-}
+  }catch(err){ /* ignore */ }
+});
 
 /* ==========================================================================
    BOOT
    ========================================================================== */
 function boot(){
-  db = loadLocalDB();
+  db = loadDB();
   const theme = localStorage.getItem(LS_THEME) || 'dark';
   document.documentElement.dataset.theme = theme;
 
@@ -2525,10 +2488,10 @@ function boot(){
   }else{
     renderAuth();
   }
-  startCloudListener();
 }
 boot();
 
+})();
 </script>
 </body>
 </html>
