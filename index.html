@@ -502,13 +502,38 @@ a{color:var(--amber)}
 <div id="modalRoot" hidden></div>
 <div id="toasts"></div>
 
-<script>
+<script type="module">
 /* ============================================================================
-   THE ONE HOSTEL · CREW HUB v3.0
-   Dynamic Firebase Firestore Sync + Roster Registry
+   THE ONE HOSTEL · CREW HUB v4.0
+   Hardcoded Firebase Firestore Sync
    ========================================================================== */
-(function(){
-'use strict';
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+/* ------------------------------------------------------------------ Firebase Config */
+const firebaseConfig = {
+  apiKey: "AIzaSyBLHK1VFQU_wJOyo34un4UmCouiXk1XCq4",
+  authDomain: "the-one-hostel.firebaseapp.com",
+  projectId: "the-one-hostel",
+  storageBucket: "the-one-hostel.firebasestorage.app",
+  messagingSenderId: "119262963379",
+  appId: "1:119262963379:web:339444d476f52cc560f2c6"
+};
+
+let fbApp = null;
+let firestoreDb = null;
+let cloudDocRef = null;
+let unsubscribeSnapshot = null;
+let syncState = 'local'; // 'live' | 'syncing' | 'local'
+let isApplyingRemote = false;
+
+try {
+  fbApp = initializeApp(firebaseConfig);
+  firestoreDb = getFirestore(fbApp);
+  cloudDocRef = doc(firestoreDb, 'theone_crew_hub', 'main_state');
+} catch (err) {
+  console.warn('Firebase init failed:', err.message);
+}
 
 /* ------------------------------------------------------------------ utils */
 const $  = (s, r = document) => r.querySelector(s);
@@ -632,34 +657,13 @@ function icon(name, size = 20){
 }
 
 /* --------------------------------------------------------------- storage & sync */
-const LS_DB = 'theone.db.v4';
-const LS_SESSION = 'theone.session.v4';
+const LS_DB = 'theone.db.v5';
+const LS_SESSION = 'theone.session.v5';
 const LS_THEME = 'theone.theme.v1';
-const LS_FB_CONFIG = 'theone.fbconfig';
 
-let fbApp = null;
-let firestoreDb = null;
-let cloudDocRef = null;
-let unsubscribeSnapshot = null;
-let syncState = 'local'; // 'live' | 'syncing' | 'local'
-let isApplyingRemote = false;
-
-async function initFirebase(configStr){
+function initFirebaseSync(){
+  if(!cloudDocRef) return;
   try {
-    if(unsubscribeSnapshot) unsubscribeSnapshot();
-    if(!configStr) throw new Error('No config');
-    const config = JSON.parse(configStr);
-    
-    if(!config.apiKey || !config.projectId) throw new Error('Invalid config');
-    
-    // Dynamic import ensures the page loads even if offline/file://
-    const { initializeApp } = await import("https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js");
-    const { getFirestore, doc, setDoc, onSnapshot } = await import("https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js");
-
-    fbApp = initializeApp(config);
-    firestoreDb = getFirestore(fbApp);
-    cloudDocRef = doc(firestoreDb, 'theone_crew_hub', 'main_state');
-    
     setSyncBadge('syncing');
     
     // Listen for real-time changes
@@ -692,11 +696,8 @@ async function initFirebase(configStr){
     });
     
   } catch (err) {
-    console.warn('Firebase init failed:', err.message);
+    console.warn('Firebase sync failed:', err.message);
     setSyncBadge('local');
-    if(window.location.protocol === 'file:'){
-      toast('Open via Live Server to enable Cloud Sync', 'info');
-    }
   }
 }
 
@@ -724,7 +725,7 @@ function setSyncBadge(state){
 
 function defaultDB(){
   return {
-    version: 4,
+    version: 5,
     users: [],
     shifts: [],
     events: [],       // Scheduled instances
@@ -2206,7 +2207,6 @@ function viewProfile(){
 function viewManagement(){
   if(!can('management')) return `<div class="card"><div class="empty">You don't have access to this area.</div></div>`;
   const audit = db.audit.slice(0, 25);
-  const fbConfig = localStorage.getItem(LS_FB_CONFIG);
   
   return `
   <div class="stack" style="gap:16px">
@@ -2224,21 +2224,6 @@ function viewManagement(){
       </section>
 
       <section class="card pad">
-        <div class="section-title"><h2>Cloud Sync (Firebase)</h2><div class="line"></div></div>
-        <p class="muted small">To sync across devices, paste your Firebase Web App config below. If empty, the app runs in Local Mode.</p>
-        <form data-form="fb-config" class="stack" style="margin-top:12px">
-          <label class="field"><span>Firebase Config JSON</span>
-            <textarea name="config" rows="3" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","storageBucket":"...","messagingSenderId":"...","appId":"..."}'>${fbConfig || ''}</textarea></label>
-          <div class="row">
-            <button class="btn primary sm" type="submit">Connect</button>
-            ${fbConfig ? `<button class="btn danger sm" type="button" data-act="clear-fb-config">Disconnect</button>` : ''}
-          </div>
-        </form>
-      </section>
-    </div>
-
-    <div class="grid-2">
-      <section class="card pad">
         <div class="section-title"><h2>Data Management</h2><div class="line"></div></div>
         <p class="muted small">Export a JSON backup before clearing anything.</p>
         <div class="stack" style="margin-top:12px">
@@ -2251,18 +2236,18 @@ function viewManagement(){
           <button class="btn danger wide" data-act="reset-data">${icon('trash', 16)} Reset everything</button>
         </div>
       </section>
-
-      <section class="card pad">
-        <div class="section-title"><h2>Activity log</h2><div class="line"></div></div>
-        ${audit.length ? audit.map(a => `
-          <div class="list-row">
-            <div class="lr-main">
-              <div style="font-weight:600">${esc(a.action)}</div>
-              <div class="lr-sub">${esc(a.by)} · ${relTime(a.at)}</div>
-            </div>
-          </div>`).join('') : `<div class="empty">No activity yet.</div>`}
-      </section>
     </div>
+
+    <section class="card pad">
+      <div class="section-title"><h2>Activity log</h2><div class="line"></div></div>
+      ${audit.length ? audit.map(a => `
+        <div class="list-row">
+          <div class="lr-main">
+            <div style="font-weight:600">${esc(a.action)}</div>
+            <div class="lr-sub">${esc(a.by)} · ${relTime(a.at)}</div>
+          </div>
+        </div>`).join('') : `<div class="empty">No activity yet.</div>`}
+    </section>
   </div>`;
 }
 
@@ -2478,10 +2463,6 @@ function handleAction(act, el, id, ev){
       toast('Backup downloaded', 'ok');
       return true;
     }
-    case 'clear-fb-config':
-      localStorage.removeItem(LS_FB_CONFIG);
-      location.reload();
-      return true;
     case 'reset-data': {
       if(!confirm('Erase ALL data in this browser? This cannot be undone.')) return true;
       localStorage.removeItem(LS_DB);
@@ -2513,21 +2494,6 @@ document.addEventListener('submit', async e => {
     commit('Admin passphrase changed');
     form.reset();
     toast('Passphrase updated', 'ok');
-    return;
-  }
-
-  if(kind === 'fb-config'){
-    const configStr = form.config.value.trim();
-    if(!configStr) return toast('Paste a Firebase config JSON', 'error');
-    try {
-      const parsed = JSON.parse(configStr);
-      if(!parsed.apiKey || !parsed.projectId) throw new Error('Missing apiKey or projectId');
-      localStorage.setItem(LS_FB_CONFIG, configStr);
-      toast('Connecting to Firebase...', 'info');
-      setTimeout(() => location.reload(), 1000);
-    } catch(err) {
-      toast('Invalid JSON or missing keys', 'error');
-    }
     return;
   }
 });
@@ -2650,13 +2616,7 @@ function boot(){
   const theme = localStorage.getItem(LS_THEME) || 'dark';
   document.documentElement.dataset.theme = theme;
 
-  // Try to initialize Firebase if config exists
-  const fbConfig = localStorage.getItem(LS_FB_CONFIG);
-  if(fbConfig) {
-    initFirebase(fbConfig);
-  } else {
-    setSyncBadge('local');
-  }
+  initFirebaseSync();
 
   const sid = localStorage.getItem(LS_SESSION);
   const user = sid ? db.users.find(u => u.id === sid && u.active) : null;
