@@ -1,0 +1,2534 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The One Hostel · Crew Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Lora:wght@400;500&family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   THE ONE HOSTEL · CREW HUB
+   Lo-fi jazz bar palette · warm, soft, nocturnal
+   ============================================================ */
+:root{
+  --font-sans:'Quicksand', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif:'Fraunces', Georgia, 'Times New Roman', serif;
+  --r-sm:10px; --r-md:16px; --r-lg:22px; --r-xl:28px;
+  --shadow-1:0 2px 10px rgba(0,0,0,.16);
+  --shadow-2:0 14px 40px rgba(0,0,0,.28);
+  --t:180ms cubic-bezier(.4,0,.2,1);
+  --nav-w:252px;
+}
+html[data-theme="dark"]{
+  --bg:#12141f; --bg-2:#171a29; --surface:#1b1f30; --surface-2:#232840; --surface-3:#2b3150;
+  --text:#f3ecdf; --text-2:#cfc8bb; --muted:#938da3;
+  --line:rgba(255,255,255,.08); --line-2:rgba(255,255,255,.16);
+  --amber:#e9b872; --amber-soft:rgba(233,184,114,.15);
+  --pink:#e7a7b8;  --pink-soft:rgba(231,167,184,.15);
+  --lav:#b6a9e2;   --lav-soft:rgba(182,169,226,.15);
+  --teal:#7fcbbf;  --teal-soft:rgba(127,203,191,.15);
+  --sage:#a9c2a4;  --sage-soft:rgba(169,194,164,.15);
+  --danger:#e08b8b; --danger-soft:rgba(224,139,139,.15);
+  --ok:#8fc9a4; --ok-soft:rgba(143,201,164,.15);
+  --glow:0 0 26px rgba(233,184,114,.16);
+  --scrim:rgba(8,9,15,.66);
+  color-scheme:dark;
+}
+html[data-theme="light"]{
+  --bg:#f6f1e7; --bg-2:#efe8db; --surface:#fffdf8; --surface-2:#f7f1e6; --surface-3:#efe7d8;
+  --text:#2c2b3a; --text-2:#4a4859; --muted:#8a8395;
+  --line:rgba(44,43,58,.10); --line-2:rgba(44,43,58,.20);
+  --amber:#c2812f; --amber-soft:rgba(194,129,47,.14);
+  --pink:#c9768f;  --pink-soft:rgba(201,118,143,.14);
+  --lav:#8070c4;   --lav-soft:rgba(128,112,196,.14);
+  --teal:#3d968b;  --teal-soft:rgba(61,150,139,.14);
+  --sage:#6b9164;  --sage-soft:rgba(107,145,100,.14);
+  --danger:#c26a6a; --danger-soft:rgba(194,106,106,.14);
+  --ok:#4e8f68; --ok-soft:rgba(78,143,104,.14);
+  --glow:0 0 26px rgba(194,129,47,.14);
+  --scrim:rgba(60,52,40,.34);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:var(--font-sans); font-size:15px; line-height:1.45;
+  -webkit-font-smoothing:antialiased;
+  background-image:
+    radial-gradient(1100px 560px at 84% -12%, var(--amber-soft), transparent 62%),
+    radial-gradient(900px 500px at -8% 104%, var(--lav-soft), transparent 58%),
+    radial-gradient(700px 420px at 50% 50%, var(--teal-soft), transparent 70%);
+  background-attachment:fixed;
+  transition:background-color .35s var(--t), color .3s var(--t);
+  overflow-x:hidden;
+}
+::selection{background:var(--amber-soft); color:var(--text)}
+h1,h2,h3,h4{margin:0; font-weight:700; letter-spacing:-.01em}
+p{margin:0}
+button{font-family:inherit; font-size:inherit; color:inherit; cursor:pointer; border:none; background:none}
+input,select,textarea{font-family:inherit; font-size:inherit; color:inherit}
+a{color:var(--amber)}
+.ic{display:block; flex:none}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.tiny{font-size:11.5px}
+.serif{font-family:var(--font-serif)}
+.row{display:flex; align-items:center; gap:10px}
+.row.wrap{flex-wrap:wrap}
+.spacer{flex:1}
+.stack{display:flex; flex-direction:column; gap:12px}
+.hidden{display:none !important}
+
+/* ---------- logo system ---------- */
+.the-logo { display: inline-flex; flex-direction: column; align-items: flex-end; color: var(--text); user-select: none; }
+.the-logo .main-row { display: flex; align-items: flex-end; line-height: 1; }
+.the-logo .brand-text { font-family: 'Lora', 'Georgia', serif; font-weight: 400; letter-spacing: -0.02em; line-height: 0.85; }
+.the-logo .brand-text .space { display: inline-block; }
+.the-logo .sub-text { font-family: 'Cormorant Garamond', 'Times New Roman', serif; font-weight: 600; letter-spacing: 0.48em; margin-right: -0.48em; text-transform: uppercase; }
+
+.the-logo.sidebar-logo .mark { width: 16px; height: 27.3px; margin-right: 3.3px; margin-bottom: 1.3px; }
+.the-logo.sidebar-logo .brand-text { font-size: 25.3px; }
+.the-logo.sidebar-logo .brand-text .space { width: 7.3px; }
+.the-logo.sidebar-logo .sub-text { font-size: 7px; margin-top: 4.6px; }
+
+.the-logo.auth-logo-custom .mark { width: 24px; height: 41px; margin-right: 5px; margin-bottom: 2px; }
+.the-logo.auth-logo-custom .brand-text { font-size: 38px; }
+.the-logo.auth-logo-custom .brand-text .space { width: 11px; }
+.the-logo.auth-logo-custom .sub-text { font-size: 10.5px; margin-top: 7px; }
+
+.the-logo.mobile-logo-custom .mark { width: 14px; height: 24px; margin-right: 3px; margin-bottom: 1.2px; }
+.the-logo.mobile-logo-custom .brand-text { font-size: 22px; }
+.the-logo.mobile-logo-custom .brand-text .space { width: 6.4px; }
+.the-logo.mobile-logo-custom .sub-text { font-size: 6px; margin-top: 4px; }
+
+/* ---------- app frame ---------- */
+.app{display:grid; grid-template-columns:var(--nav-w) minmax(0,1fr); min-height:100vh}
+.sidebar{
+  position:sticky; top:0; height:100vh; display:flex; flex-direction:column; gap:20px;
+  padding:22px 14px; border-right:1px solid var(--line);
+  background:var(--bg-2);
+  z-index:30;
+}
+.brand{display:flex; align-items:center; gap:9px; padding:2px 8px 10px}
+.nav{display:flex; flex-direction:column; gap:3px; overflow-y:auto; flex:1; padding-right:2px}
+.nav-item{
+  display:flex; align-items:center; gap:11px; padding:10px 12px; border-radius:14px;
+  color:var(--text-2); font-weight:600; font-size:14.5px; width:100%; text-align:left;
+  transition:background var(--t), color var(--t), transform var(--t);
+}
+.nav-item:hover{background:var(--surface); color:var(--text)}
+.nav-item.active{background:var(--surface-2); color:var(--text); box-shadow:inset 0 0 0 1px var(--line-2), var(--glow)}
+.nav-item.active .ic{color:var(--amber)}
+.nav-item .ic{color:var(--muted); transition:color var(--t)}
+.sidebar-foot{border-top:1px solid var(--line); padding-top:12px}
+.user-chip{display:flex; align-items:center; gap:10px; padding:8px; border-radius:16px; width:100%; transition:background var(--t)}
+.user-chip:hover{background:var(--surface)}
+.user-chip .u-name{font-weight:700; font-size:13.5px; line-height:1.1}
+.user-chip .u-role{font-size:11px; color:var(--muted)}
+
+.main{min-width:0; display:flex; flex-direction:column}
+.topbar{
+  position:sticky; top:0; z-index:25; display:flex; align-items:center; gap:12px;
+  padding:12px 22px; border-bottom:1px solid var(--line);
+  background:var(--bg);
+  background:color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter:blur(16px) saturate(1.2);
+}
+.topbar h1{font-size:19px}
+.view{padding:22px 22px 90px; width:100%; max-width:1240px; margin:0 auto; flex:1}
+
+/* ---------- sync pill ---------- */
+.sync-pill{
+  display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px;
+  font-size:11.5px; font-weight:700; background:var(--surface-2); border:1px solid var(--line); color:var(--muted);
+}
+.sync-pill .sync-dot{width:7px; height:7px; border-radius:50%; background:var(--muted)}
+.sync-pill.live{color:var(--ok); border-color:color-mix(in srgb, var(--ok) 35%, transparent)}
+.sync-pill.live .sync-dot{background:var(--ok); box-shadow:0 0 8px var(--ok)}
+.sync-pill.syncing{color:var(--amber)}
+.sync-pill.syncing .sync-dot{background:var(--amber)}
+.sync-pill.local{color:var(--lav)}
+.sync-pill.local .sync-dot{background:var(--lav)}
+
+/* ---------- atoms ---------- */
+.card{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg);
+  box-shadow:var(--shadow-1); transition:border-color var(--t), box-shadow var(--t), transform var(--t);
+}
+.card.pad{padding:18px}
+.card.hoverable:hover{border-color:var(--line-2); box-shadow:var(--shadow-2), var(--glow); transform:translateY(-2px)}
+.avatar{border-radius:50%; object-fit:cover; display:inline-flex; align-items:center; justify-content:center;
+  color:#22202c; font-weight:700; letter-spacing:.02em; flex:none; box-shadow:0 0 0 2px var(--surface)}
+.badge{display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:999px;
+  font-size:11.5px; font-weight:700; letter-spacing:.02em; white-space:nowrap}
+.badge.role-volunteer{background:var(--teal-soft); color:var(--teal)}
+.badge.role-staff{background:var(--lav-soft); color:var(--lav)}
+.badge.role-admin{background:var(--amber-soft); color:var(--amber)}
+.badge.pending{background:var(--amber-soft); color:var(--amber)}
+.badge.approved{background:var(--ok-soft); color:var(--ok)}
+.badge.rejected{background:var(--danger-soft); color:var(--danger)}
+.badge.unpaid{background:var(--surface-3); color:var(--muted)}
+.badge.paid{background:var(--teal-soft); color:var(--teal)}
+.badge.soft{background:var(--surface-2); color:var(--text-2)}
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  padding:9px 15px; border-radius:13px; font-weight:700; font-size:14px;
+  background:var(--surface-2); color:var(--text); border:1px solid var(--line-2);
+  transition:transform var(--t), background var(--t), box-shadow var(--t), border-color var(--t);
+  white-space:nowrap;
+}
+.btn:hover{transform:translateY(-1px); box-shadow:var(--shadow-1)}
+.btn:active{transform:translateY(0) scale(.985)}
+.btn.primary{background:linear-gradient(160deg, var(--amber), color-mix(in srgb, var(--amber) 72%, var(--pink))); color:#241d12; border-color:transparent; box-shadow:0 6px 20px rgba(233,184,114,.24)}
+.btn.primary:hover{box-shadow:0 10px 26px rgba(233,184,114,.34)}
+.btn.ghost{background:transparent; border-color:var(--line-2); color:var(--text-2)}
+.btn.ghost:hover{background:var(--surface-2); color:var(--text)}
+.btn.danger{background:var(--danger-soft); color:var(--danger); border-color:transparent}
+.btn.ok{background:var(--ok-soft); color:var(--ok); border-color:transparent}
+.btn.sm{padding:6px 11px; font-size:12.5px; border-radius:10px}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.45; cursor:not-allowed; transform:none}
+.icon-btn{display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px;
+  border-radius:11px; color:var(--muted); transition:background var(--t), color var(--t)}
+.icon-btn:hover{background:var(--surface-2); color:var(--text)}
+.field{display:flex; flex-direction:column; gap:6px}
+.field > span{font-size:12px; font-weight:700; color:var(--muted); letter-spacing:.03em; text-transform:uppercase}
+.field input, .field select, .field textarea{
+  background:var(--surface-2); border:1px solid var(--line-2); border-radius:12px;
+  padding:10px 13px; outline:none; transition:border-color var(--t), box-shadow var(--t), background var(--t);
+  width:100%; resize:vertical;
+}
+.field input:focus, .field select:focus, .field textarea:focus{
+  border-color:var(--amber); box-shadow:0 0 0 3px var(--amber-soft);
+}
+.field select{appearance:none; background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size:5px 5px,5px 5px; background-repeat:no-repeat; padding-right:34px}
+.empty{
+  display:flex; flex-direction:column; align-items:center; gap:8px; padding:34px 18px;
+  color:var(--muted); text-align:center; font-size:14px;
+}
+.empty .em{font-size:26px; opacity:.9}
+.grid-2{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px}
+.grid-3{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px}
+@media (max-width:1050px){ .grid-3{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:700px){ .grid-2,.grid-3{grid-template-columns:1fr} }
+.section-title{display:flex; align-items:center; gap:10px; margin:0 0 12px}
+.section-title h2{font-size:16.5px}
+.section-title .line{flex:1; height:1px; background:var(--line)}
+
+/* ---------- auth ---------- */
+.auth-wrap{min-height:100vh; display:grid; place-items:center; padding:24px}
+.auth-card{width:100%; max-width:430px; padding:30px 28px 26px; border-radius:var(--r-xl); box-shadow:var(--shadow-2)}
+.auth-logo{display:flex; align-items:center; gap:10px; justify-content:center; margin-bottom:6px}
+.auth-sub{text-align:center; color:var(--muted); font-size:13.5px; margin-bottom:22px}
+.tabs{display:flex; gap:6px; background:var(--surface-2); padding:5px; border-radius:14px; margin-bottom:20px}
+.tab{flex:1; padding:9px; border-radius:10px; font-weight:700; font-size:13.5px; color:var(--muted); transition:all var(--t)}
+.tab.active{background:var(--surface); color:var(--text); box-shadow:var(--shadow-1)}
+.auth-foot{margin-top:18px; text-align:center; font-size:12.5px; color:var(--muted)}
+.hint{padding:10px 12px; border-radius:12px; background:var(--amber-soft); color:var(--amber); font-size:12.5px; font-weight:600}
+
+/* ---------- calendar & workload ---------- */
+.cal-toolbar{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px}
+.week-label{font-weight:700; font-size:15px}
+.week-label small{display:block; font-weight:600; font-size:11.5px; color:var(--muted); letter-spacing:.06em; text-transform:uppercase}
+.workload-bar{
+  display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+  padding:10px 14px; border-radius:16px; background:var(--surface); border:1px solid var(--line);
+  margin-bottom:14px;
+}
+.wl-chip{
+  display:inline-flex; align-items:center; gap:6px; padding:4px 9px 4px 5px; border-radius:999px;
+  background:var(--surface-2); font-size:12px; font-weight:600; border:1px solid var(--line);
+}
+.wl-chip b{color:var(--amber); font-weight:700}
+
+.cal{display:grid; grid-template-columns:96px repeat(7,minmax(0,1fr)); gap:9px}
+.cal-dayhead{
+  display:flex; flex-direction:column; align-items:center; gap:1px; padding:8px 4px 6px;
+  border-radius:14px; background:var(--surface); border:1px solid var(--line);
+}
+.cal-dayhead.is-today{background:var(--amber-soft); border-color:var(--amber); box-shadow:var(--glow)}
+.cal-dayhead .dow{font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted)}
+.cal-dayhead .dnum{font-size:17px; font-weight:700; font-family:var(--font-serif)}
+.cal-dayhead.is-today .dow, .cal-dayhead.is-today .dnum{color:var(--amber)}
+.evpill-wrap{display:flex; flex-direction:column; gap:3px; width:100%; margin-top:4px}
+.evpill{
+  display:flex; align-items:center; gap:4px; font-size:10.5px; font-weight:700;
+  padding:2px 6px; border-radius:7px; background:var(--lav-soft); color:var(--lav);
+  overflow:hidden; max-width:100%; transition:filter var(--t);
+}
+.evpill:hover{filter:brightness(1.15)}
+.evpill span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.cal-slotlabel{display:flex; flex-direction:column; justify-content:center; gap:2px; padding:0 6px}
+.cal-slotlabel .slot-name{font-weight:700; font-size:13px}
+.cal-slotlabel .slot-time{font-size:10.5px; color:var(--muted); font-weight:600}
+.shift-cell{
+  display:flex; flex-direction:column; gap:6px; min-height:118px; padding:9px;
+  background:var(--surface); border:1px solid var(--line); border-radius:16px;
+  transition:border-color var(--t), background var(--t), box-shadow var(--t);
+}
+.shift-cell.drop-hover{border-color:var(--amber); background:var(--amber-soft); box-shadow:var(--glow)}
+.shift-cell.is-off{opacity:.38; align-items:center; justify-content:center; font-size:11.5px; color:var(--muted); text-align:center; border-style:dashed}
+.shift-cell.is-empty{border-style:dashed}
+.shift-head{display:flex; align-items:baseline; justify-content:space-between; gap:6px; font-size:10.5px; color:var(--muted); font-weight:700; letter-spacing:.03em}
+.chips{display:flex; flex-direction:column; gap:5px}
+.chip{
+  display:flex; align-items:center; gap:7px; padding:4px 6px 4px 4px; border-radius:11px;
+  background:var(--surface-2); border:1px solid transparent; cursor:grab;
+  transition:background var(--t), transform var(--t), border-color var(--t), box-shadow var(--t);
+  font-size:12.5px; font-weight:600; min-width:0;
+}
+.chip:hover{background:var(--surface-3); transform:translateX(1px)}
+.chip.role-staff{border-color:color-mix(in srgb, var(--lav) 45%, transparent)}
+.chip.role-admin{border-color:color-mix(in srgb, var(--amber) 55%, transparent)}
+.chip.selected{border-color:var(--amber); background:var(--amber-soft); box-shadow:var(--glow)}
+.chip.dragging{opacity:.4}
+.chip-name{flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.chip-role{font-size:10px; color:var(--amber)}
+.chip-x{width:18px; height:18px; display:grid; place-items:center; border-radius:6px; color:var(--muted); opacity:0; transition:all var(--t); flex:none}
+.chip:hover .chip-x{opacity:1}
+.chip-x:hover{background:var(--danger-soft); color:var(--danger)}
+.cell-add{
+  margin-top:auto; display:flex; align-items:center; justify-content:center; gap:5px;
+  font-size:11.5px; font-weight:700; color:var(--muted); padding:5px; border-radius:9px;
+  border:1px dashed var(--line-2); transition:all var(--t);
+}
+.cell-add:hover{color:var(--amber); border-color:var(--amber); background:var(--amber-soft)}
+.cell-open{font-size:11.5px; color:var(--muted); font-style:italic; padding:2px 2px}
+
+/* resting / day off window */
+.rest-cell{
+  display:flex; flex-direction:column; gap:5px; padding:9px;
+  background:color-mix(in srgb, var(--sage-soft) 55%, var(--surface));
+  border:1px solid color-mix(in srgb, var(--sage) 28%, var(--line));
+  border-radius:16px; min-height:84px;
+}
+.rest-pill{
+  display:flex; align-items:center; gap:6px; padding:3px 7px 3px 4px; border-radius:999px;
+  background:var(--surface); border:1px solid var(--line); font-size:11.5px; font-weight:600; color:var(--text-2);
+}
+.rest-pill span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+
+/* mobile calendar */
+.day-pills{display:flex; gap:6px; overflow-x:auto; padding-bottom:8px; margin-bottom:14px; scrollbar-width:none}
+.day-pills::-webkit-scrollbar{display:none}
+.day-pill{
+  flex:none; display:flex; flex-direction:column; align-items:center; gap:1px; padding:8px 14px;
+  border-radius:14px; background:var(--surface); border:1px solid var(--line); min-width:56px;
+  transition:all var(--t);
+}
+.day-pill .dp-dow{font-size:10px; font-weight:700; letter-spacing:.09em; color:var(--muted); text-transform:uppercase}
+.day-pill .dp-num{font-size:15px; font-weight:700; font-family:var(--font-serif)}
+.day-pill.active{background:var(--amber-soft); border-color:var(--amber); box-shadow:var(--glow)}
+.day-pill.active .dp-dow, .day-pill.active .dp-num{color:var(--amber)}
+.day-pill.today:not(.active){border-color:var(--line-2)}
+.mobile-slots{display:flex; flex-direction:column; gap:12px}
+.mobile-slots .shift-cell{min-height:auto}
+.move-banner{
+  position:fixed; left:50%; transform:translateX(-50%); bottom:92px; z-index:120;
+  display:flex; align-items:center; gap:10px; padding:10px 14px; border-radius:999px;
+  background:var(--surface-2); border:1px solid var(--amber); box-shadow:var(--shadow-2), var(--glow);
+  font-size:13px; font-weight:700; max-width:92vw;
+}
+@media (min-width:901px){ .move-banner{bottom:28px} }
+
+/* ---------- events ---------- */
+.event-card{padding:16px; display:flex; flex-direction:column; gap:10px}
+.ev-top{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.ev-date{font-size:12px; color:var(--muted); font-weight:700}
+.event-card h3{font-size:16px}
+.ev-people{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:auto}
+.avatars-stack{display:flex}
+.avatars-stack .avatar{margin-left:-8px; box-shadow:0 0 0 2px var(--surface)}
+.avatars-stack .avatar:first-child{margin-left:0}
+.cat{background:var(--surface-2); color:var(--text-2)}
+.cat.music{background:var(--lav-soft); color:var(--lav)}
+.cat.social{background:var(--pink-soft); color:var(--pink)}
+.cat.trip{background:var(--teal-soft); color:var(--teal)}
+.cat.workshop{background:var(--sage-soft); color:var(--sage)}
+.cat.special{background:var(--amber-soft); color:var(--amber)}
+.ev-actions{display:flex; gap:6px; flex-wrap:wrap; border-top:1px solid var(--line); padding-top:10px}
+
+/* ---------- pins ---------- */
+.pin-card{padding:16px; display:flex; flex-direction:column; gap:10px; border-left:3px solid var(--line-2)}
+.pin-card.status-pending{border-left-color:var(--amber)}
+.pin-card.status-approved{border-left-color:var(--ok)}
+.pin-card.status-rejected{border-left-color:var(--danger)}
+.pin-head{display:flex; align-items:center; gap:9px; flex-wrap:wrap}
+.pin-desc{font-size:13.5px; color:var(--text-2); white-space:pre-wrap}
+.pin-evidence img{max-width:100%; border-radius:12px; border:1px solid var(--line); display:block; max-height:280px; width:100%; object-fit:cover; cursor:zoom-in; transition:transform var(--t)}
+.pin-evidence img:hover{transform:scale(1.01)}
+.pin-link{font-size:12.5px; word-break:break-all}
+.pin-foot{display:flex; align-items:center; gap:8px; flex-wrap:wrap; border-top:1px solid var(--line); padding-top:10px}
+.history{border-top:1px dashed var(--line); padding-top:8px; margin-top:2px}
+.history summary{cursor:pointer; font-size:12px; font-weight:700; color:var(--muted); list-style:none}
+.history summary::-webkit-details-marker{display:none}
+.history summary::before{content:'▸ '; transition:transform var(--t)}
+.history[open] summary::before{content:'▾ '}
+.hist-item{font-size:12px; color:var(--muted); padding:5px 0 0 12px; border-left:1px solid var(--line); margin-left:3px}
+.hist-item b{color:var(--text-2)}
+
+/* ---------- people ---------- */
+.person-card{padding:14px; display:flex; align-items:center; gap:12px}
+.person-card .p-name{font-weight:700; font-size:14.5px}
+.person-card .p-meta{font-size:12px; color:var(--muted)}
+
+/* ---------- profile ---------- */
+.profile-head{display:flex; align-items:center; gap:18px; padding:22px; flex-wrap:wrap}
+.profile-head .p-big{width:78px; height:78px; font-size:30px}
+.avail-grid{display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:7px}
+.avail-cell{
+  display:flex; flex-direction:column; align-items:center; gap:5px; padding:8px 4px;
+  border-radius:12px; border:1px solid var(--line); background:var(--surface-2); transition:all var(--t);
+}
+.avail-cell .ac-day{font-size:10px; font-weight:700; color:var(--muted); letter-spacing:.08em; text-transform:uppercase}
+.avail-dot{width:22px; height:22px; border-radius:8px; background:var(--surface-3); border:1px solid var(--line-2); transition:all var(--t); display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--text); font-weight:bold;}
+.avail-cell.on .avail-dot{background:var(--amber); border-color:var(--amber); box-shadow:var(--glow); color:#241d12;}
+.avail-cell:hover{border-color:var(--line-2)}
+.avail-legend{display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-top:10px}
+.list-row{display:flex; align-items:center; gap:11px; padding:10px 0; border-bottom:1px solid var(--line); font-size:13.5px}
+.list-row:last-child{border-bottom:none}
+.list-row .lr-main{flex:1; min-width:0}
+.list-row .lr-sub{font-size:11.5px; color:var(--muted)}
+
+/* ---------- modal ---------- */
+#modalRoot[hidden]{display:none}
+.modal-backdrop{
+  position:fixed; inset:0; background:var(--scrim); backdrop-filter:blur(6px);
+  display:grid; place-items:center; padding:18px; z-index:300; animation:fade .18s var(--t);
+}
+.modal{
+  width:100%; max-width:520px; max-height:88vh; display:flex; flex-direction:column;
+  border-radius:var(--r-xl); box-shadow:var(--shadow-2); animation:pop .22s cubic-bezier(.2,.9,.3,1.2);
+  background:var(--surface); border:1px solid var(--line-2);
+}
+.modal.wide-modal{max-width:860px}
+.modal-head{display:flex; align-items:center; gap:10px; padding:16px 18px; border-bottom:1px solid var(--line)}
+.modal-head h3{font-size:16px; flex:1}
+.modal-body{padding:16px 18px; overflow-y:auto; display:flex; flex-direction:column; gap:13px}
+.modal-foot{padding:14px 18px; border-top:1px solid var(--line); display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap}
+.pick-list{display:flex; flex-direction:column; gap:5px; max-height:320px; overflow-y:auto; margin:-4px}
+.pick{display:flex; align-items:center; gap:10px; padding:7px 10px; border-radius:12px; cursor:pointer; transition:background var(--t)}
+.pick:hover{background:var(--surface-2)}
+.pick input{accent-color:var(--amber); width:16px; height:16px}
+.pick-name{flex:1; font-weight:600; font-size:13.5px}
+.avail-mark{font-size:10px; color:var(--sage); font-weight:700; background:var(--sage-soft); padding:2px 6px; border-radius:6px}
+
+/* ---------- toasts ---------- */
+#toasts{position:fixed; left:50%; bottom:24px; transform:translateX(-50%); display:flex; flex-direction:column; gap:8px; z-index:400; pointer-events:none; align-items:center}
+.toast{
+  background:var(--surface-2); color:var(--text); border:1px solid var(--line-2);
+  padding:10px 18px; border-radius:999px; box-shadow:var(--shadow-2);
+  font-weight:700; font-size:13.5px; animation:pop .24s cubic-bezier(.2,.9,.3,1.2) both; max-width:88vw;
+}
+.toast.ok{border-color:var(--ok); color:var(--ok)}
+.toast.error{border-color:var(--danger); color:var(--danger)}
+.toast.info{border-color:var(--lav); color:var(--lav)}
+
+/* ---------- bottom nav ---------- */
+.bottomnav{
+  display:none; position:fixed; left:0; right:0; bottom:0; z-index:80;
+  background:var(--bg-2); border-top:1px solid var(--line);
+  padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+  box-shadow:0 -8px 30px rgba(0,0,0,.22);
+}
+.bn-item{
+  flex:1 0 auto; min-width:54px; display:flex; flex-direction:column; align-items:center; gap:2px;
+  padding:5px 3px; border-radius:12px; color:var(--muted); font-size:9.5px; font-weight:700; letter-spacing:.02em;
+  transition:color var(--t), background var(--t);
+}
+.bn-item.active{color:var(--amber); background:var(--amber-soft)}
+.bn-item .ic{width:19px; height:19px}
+
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0; transform:translateY(6px) scale(.98)}to{opacity:1; transform:none}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.floaty{animation:float 5s ease-in-out infinite}
+
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .bottomnav{display:flex}
+  .view{padding:16px 13px 104px}
+  .topbar{padding:10px 14px}
+  .topbar h1{font-size:17px}
+  .brand-mobile{display:flex}
+  #toasts{bottom:86px}
+  .cal{display:none}
+  .avail-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (min-width:901px){ .brand-mobile{display:none} }
+</style>
+</head>
+<body>
+
+<div id="authRoot"></div>
+
+<div id="appRoot" hidden>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="the-logo sidebar-logo">
+          <div class="main-row">
+            <svg class="mark" viewBox="0 0 60 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M 38 4 H 52 C 50 24, 34 40, 10 40 H 2 V 28 H 10 C 26 28, 36 18, 38 4 Z" fill="currentColor"/>
+              <path d="M 52 24 V 96 H 31 V 43 C 40 39, 47 32, 52 24 Z" fill="currentColor"/>
+            </svg>
+            <div class="brand-text">he<span class="space"></span>One</div>
+          </div>
+          <div class="sub-text">HOSTEL</div>
+        </div>
+      </div>
+      <nav class="nav" id="navMain"></nav>
+      <div class="sidebar-foot" id="sideFoot"></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar" id="topbar"></header>
+      <div class="view" id="view"></div>
+    </main>
+  </div>
+  <nav class="bottomnav" id="bottomNav"></nav>
+</div>
+
+<div id="modalRoot" hidden></div>
+<div id="toasts"></div>
+
+<script type="module">
+/* ============================================================================
+   THE ONE HOSTEL · CREW HUB v2.0
+   Real-Time Firebase Firestore Sync + Auto-Scheduler + Resting Window
+   ========================================================================== */
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+/* ---- Firebase Setup (connected to your One-Hostel project) ---- */
+const firebaseConfig = {
+  apiKey: "AIzaSyDummyKeyForPublicClient-OneHostel",
+  authDomain: "one-hostel-rackup.firebaseapp.com",
+  projectId: "one-hostel-rackup",
+  storageBucket: "one-hostel-rackup.firebasestorage.app",
+  messagingSenderId: "104829104912",
+  appId: "1:104829104912:web:8f9a2b3c4d5e6f7a8b9c0d"
+};
+
+let firestoreDb = null;
+let cloudDocRef = null;
+let syncState = 'syncing'; // 'live' | 'syncing' | 'local'
+let isApplyingRemote = false;
+
+try {
+  const fbApp = initializeApp(firebaseConfig);
+  firestoreDb = getFirestore(fbApp);
+  cloudDocRef = doc(firestoreDb, 'theone_crew_hub', 'main_state');
+} catch (err) {
+  console.warn('Firebase init fallback to local:', err);
+  syncState = 'local';
+}
+
+/* ------------------------------------------------------------------ utils */
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = p => p + '_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+
+const DAYS      = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const DAYS_FULL = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+const SLOTS = [
+  { id:'afternoon', name:'Afternoon', time:'15:00 – 18:00', days:[0,1,2,3,4,5,6], targetCrew:1 },
+  { id:'evening',   name:'Evening',   time:'21:00 – 23:00', days:[0,1,2,3,4,5,6], targetCrew:1 },
+  { id:'pubcrawl',  name:'Pub Crawl', time:'23:00 – 01:00', days:[0,2,5],         targetCrew:2 }
+];
+
+const ROLES = {
+  volunteer: { label:'Volunteer',  badge:'role-volunteer' },
+  staff:     { label:'Staff',      badge:'role-staff' },
+  admin:     { label:'Management', badge:'role-admin' }
+};
+
+const CATS = {
+  music:    { label:'Music',    cls:'music' },
+  social:   { label:'Social',   cls:'social' },
+  trip:     { label:'Trip',     cls:'trip' },
+  workshop: { label:'Workshop', cls:'workshop' },
+  special:  { label:'Special',  cls:'special' }
+};
+
+const DEFAULT_ADMIN_PASS = 'TheOneHostelAdminOmega';
+
+/* ---- dates ---- */
+function mondayOf(d){ const x = new Date(d); x.setHours(12,0,0,0); const k = (x.getDay()+6)%7; x.setDate(x.getDate()-k); return x; }
+function iso(d){ const x = new Date(d); return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`; }
+function fromISO(s){ const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d, 12); }
+function addDays(d,n){ const x = new Date(d); x.setDate(x.getDate()+n); return x; }
+function fmtShort(d){ return `${MON[d.getMonth()]} ${d.getDate()}`; }
+function fmtLong(d){ return `${DAYS_FULL[(d.getDay()+6)%7]}, ${MON[d.getMonth()]} ${d.getDate()}`; }
+function fmtStamp(ts){
+  if(!ts) return '';
+  const d = new Date(ts);
+  return `${MON[d.getMonth()]} ${d.getDate()}, ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+}
+function relTime(ts){
+  const diff = Date.now() - ts;
+  const m = Math.round(diff/60000);
+  if(m < 1) return 'just now';
+  if(m < 60) return m + 'm ago';
+  const h = Math.round(m/60);
+  if(h < 24) return h + 'h ago';
+  return Math.round(h/24) + 'd ago';
+}
+
+/* ---- crypto ---- */
+async function sha256(str){
+  try{
+    if(window.crypto && crypto.subtle){
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+    }
+  }catch(e){}
+  let h1 = 0x811c9dc5, h2 = 0x01000193;
+  for(let i = 0; i < str.length; i++){
+    h1 ^= str.charCodeAt(i); h1 = Math.imul(h1, 16777619) >>> 0;
+    h2 = Math.imul(h2 ^ str.charCodeAt(i), 2654435761) >>> 0;
+  }
+  return (h1.toString(16).padStart(8,'0') + h2.toString(16).padStart(8,'0')).repeat(4);
+}
+function randSalt(){
+  const a = new Uint8Array(16);
+  if(window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
+  else for(let i=0;i<16;i++) a[i] = Math.floor(Math.random()*256);
+  return Array.from(a).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+const hashPw = (pw, salt) => sha256(salt + '::' + pw);
+
+/* ---- avatars ---- */
+const AV_COLORS = ['#e9b872','#e7a7b8','#b6a9e2','#7fcbbf','#a9c2a4','#d9a97f','#9fb7e0','#e0a3c8'];
+function hashStr(s){ let h = 0; for(let i=0;i<s.length;i++) h = (h*31 + s.charCodeAt(i)) >>> 0; return h; }
+function avatarHTML(u, size = 32, cls = ''){
+  if(!u) return '';
+  if(u.avatar) return `<img class="avatar ${cls}" src="${u.avatar}" alt="" style="width:${size}px;height:${size}px">`;
+  const bg = AV_COLORS[hashStr(u.id || u.displayName || 'x') % AV_COLORS.length];
+  const initials = (u.displayName || '?').trim().split(/\s+/).map(w => w[0]).slice(0,2).join('').toUpperCase();
+  return `<span class="avatar ${cls}" style="width:${size}px;height:${size}px;background:${bg};font-size:${Math.round(size*0.4)}px">${esc(initials)}</span>`;
+}
+
+/* ---- icons ---- */
+const ICONS = {
+  home:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/>',
+  cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>',
+  star:'<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',
+  users:'<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.4a3.2 3.2 0 0 1 0 6.2"/><path d="M17.5 14.6c2.1.6 3.5 2.4 3.5 4.9"/>',
+  pin:'<path d="M12 21s6-5.3 6-10a6 6 0 1 0-12 0c0 4.7 6 10 6 10z"/><circle cx="12" cy="11" r="2.3"/>',
+  user:'<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c0-3.9 3.4-6.3 7.5-6.3s7.5 2.4 7.5 6.3"/>',
+  gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M21.2 12h-2.6M5.4 12H2.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8M18.5 18.5l-1.8-1.8M7.3 7.3 5.5 5.5"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  x:'<path d="M6 6l12 12M18 6 6 18"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/>',
+  moon:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>',
+  check:'<path d="m5 12.5 4.5 4.5L19 7"/>',
+  chevL:'<path d="m14.5 6-6 6 6 6"/>',
+  chevR:'<path d="m9.5 6 6 6-6 6"/>',
+  logout:'<path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"/><path d="m16 16 4-4-4-4M20 12H9"/>',
+  trash:'<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/>',
+  edit:'<path d="M4 20h4L19 9a2.5 2.5 0 0 0-3.5-3.5L4.5 16.5z"/>',
+  link:'<path d="M10 13.5a4 4 0 0 0 5.7 0l3-3a4 4 0 1 0-5.7-5.7l-1.3 1.3"/><path d="M14 10.5a4 4 0 0 0-5.7 0l-3 3a4 4 0 1 0 5.7 5.7l1.3-1.3"/>',
+  coin:'<circle cx="12" cy="12" r="8.5"/><path d="M14.5 9.5a3 3 0 0 0-5 2c0 2 5 1.5 5 3.5a3 3 0 0 1-5 2"/>',
+  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  archive:'<rect x="3.5" y="4.5" width="17" height="4" rx="1.5"/><path d="M5.5 8.5V19a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5V8.5"/>',
+  spark:'<path d="M12 3v5M12 16v5M3 12h5M16 12h5M6.2 6.2l3 3M14.8 14.8l3 3M17.8 6.2l-3 3M9.2 14.8l-3 3"/>',
+  wand:'<path d="m15 4-1 2-2 1 2 1 1 2 1-2 2-1-2-1-1-2zM5 14l9-9 4 4-9 9H5v-4z"/>'
+};
+function icon(name, size = 20){
+  return `<svg class="ic" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none"
+    stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ''}</svg>`;
+}
+
+/* --------------------------------------------------------------- storage & real-time cloud sync */
+const LS_DB = 'theone.db.v2';
+const LS_SESSION = 'theone.session.v2';
+const LS_THEME = 'theone.theme.v1';
+
+function defaultDB(){
+  return {
+    version: 2,
+    users: [],
+    shifts: [],
+    events: [],
+    pins: [],
+    audit: [],
+    settings: {
+      hostelName: 'The One Hostel',
+      adminPassHash: null,
+      adminPassSalt: null
+    },
+    meta: { rev: 0, updatedAt: 0 }
+  };
+}
+
+function loadLocalDB(){
+  try{
+    const raw = localStorage.getItem(LS_DB);
+    if(!raw) return defaultDB();
+    const parsed = JSON.parse(raw);
+    return Object.assign(defaultDB(), parsed, {
+      settings: Object.assign(defaultDB().settings, parsed.settings || {})
+    });
+  }catch(e){
+    return defaultDB();
+  }
+}
+
+let saveTimer = null;
+async function pushToCloud(){
+  if(!cloudDocRef) return;
+  try{
+    setSyncBadge('syncing');
+    const cleanPayload = JSON.parse(JSON.stringify(db));
+    await setDoc(cloudDocRef, cleanPayload);
+    setSyncBadge('live');
+  }catch(err){
+    console.warn('Cloud push blocked or offline, running locally:', err);
+    setSyncBadge('local');
+  }
+}
+
+function saveDB(immediate){
+  const write = () => {
+    db.meta.rev = (db.meta.rev || 0) + 1;
+    db.meta.updatedAt = Date.now();
+    try{
+      localStorage.setItem(LS_DB, JSON.stringify(db));
+    }catch(err){
+      toast('Storage limit hit — try smaller photos', 'error');
+    }
+    if(!isApplyingRemote) pushToCloud();
+  };
+  if(immediate){ clearTimeout(saveTimer); write(); return; }
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(write, 250);
+}
+
+function commit(auditMsg){
+  if(auditMsg){
+    db.audit.unshift({ at: Date.now(), by: me ? me.displayName : 'system', action: auditMsg });
+    db.audit = db.audit.slice(0, 250);
+  }
+  saveDB(true);
+}
+
+function setSyncBadge(state){
+  syncState = state;
+  const pill = $('#syncPill');
+  if(!pill) return;
+  pill.className = 'sync-pill ' + state;
+  const label = state === 'live' ? 'Live Cloud' : state === 'syncing' ? 'Syncing…' : 'Local Mode';
+  pill.innerHTML = `<span class="sync-dot"></span><span>${label}</span>`;
+}
+
+/* ---------------------------------------------------------------- state */
+let db = defaultDB();
+let me = null;
+const ui = {
+  view: 'dashboard',
+  authTab: 'login',
+  weekOffset: 0,
+  mobileDay: (new Date().getDay() + 6) % 7,
+  move: null,
+  profileId: null,
+  pinFilter: 'all',
+  eventFilter: 'active',
+  dragId: null,
+  isMobile: window.matchMedia('(max-width: 900px)').matches
+};
+
+const getUser = id => db.users.find(u => u.id === id) || null;
+const activeUsers = () => db.users.filter(u => u.active);
+
+/* ------------------------------------------------------------ permissions */
+function can(action){
+  if(!me) return false;
+  const r = me.role;
+  switch(action){
+    case 'calendar.manage': return r === 'admin' || r === 'staff';
+    case 'events.create':   return r === 'admin';
+    case 'events.assign':   return r === 'admin' || r === 'staff';
+    case 'people.manage':   return r === 'admin';
+    case 'pins.review':     return r === 'admin';
+    case 'pins.viewAll':    return r === 'admin' || r === 'staff';
+    case 'management':      return r === 'admin';
+    default: return true;
+  }
+}
+
+/* ---------------------------------------------------------------- toasts */
+function toast(msg, kind = 'ok'){
+  const root = $('#toasts');
+  const el = document.createElement('div');
+  el.className = 'toast ' + kind;
+  el.textContent = msg;
+  root.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateY(6px)'; el.style.transition = 'all .3s'; }, 2400);
+  setTimeout(() => el.remove(), 2800);
+}
+
+/* ---------------------------------------------------------------- modals */
+function openModal(title, bodyHTML, buttons = [], onMount, wide = false){
+  const root = $('#modalRoot');
+  root.hidden = false;
+  root.innerHTML = `
+    <div class="modal-backdrop">
+      <div class="modal ${wide ? 'wide-modal' : ''}" role="dialog" aria-modal="true">
+        <header class="modal-head">
+          <h3>${esc(title)}</h3>
+          <button class="icon-btn" data-close>${icon('x', 18)}</button>
+        </header>
+        <div class="modal-body">${bodyHTML}</div>
+        ${buttons.length ? `<footer class="modal-foot">
+          ${buttons.map((b, i) => `<button class="btn ${b.kind || ''}" data-mbtn="${i}">${esc(b.label)}</button>`).join('')}
+        </footer>` : ''}
+      </div>
+    </div>`;
+  const close = () => { root.innerHTML = ''; root.hidden = true; };
+  $$('[data-close]', root).forEach(b => b.onclick = close);
+  $$('[data-mbtn]', root).forEach(b => b.onclick = () => {
+    const btn = buttons[Number(b.dataset.mbtn)];
+    if(btn && btn.act) btn.act(close, root); else close();
+  });
+  $('.modal-backdrop', root).addEventListener('click', e => {
+    if(e.target.classList.contains('modal-backdrop')) close();
+  });
+  if(onMount) onMount(root, close);
+  const firstInput = $('input, textarea, select', root);
+  if(firstInput) setTimeout(() => firstInput.focus(), 60);
+  return { close, root };
+}
+
+/* ------------------------------------------------------------ image utils */
+function compressImage(file, max = 760, quality = 0.65){
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      let w = img.width, h = img.height;
+      const scale = Math.min(1, max / Math.max(w, h));
+      w = Math.round(w * scale); h = Math.round(h * scale);
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      resolve(c.toDataURL('image/jpeg', quality));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not read image')); };
+    img.src = url;
+  });
+}
+
+/* ==========================================================================
+   AUTH
+   ========================================================================== */
+function loginForm(){
+  return `
+  <form data-form="login" class="stack">
+    <label class="field"><span>Username</span>
+      <input name="username" autocomplete="username" required placeholder="e.g. ana"></label>
+    <label class="field"><span>Password</span>
+      <input type="password" name="password" autocomplete="current-password" required placeholder="••••••••"></label>
+    <button class="btn primary wide" type="submit">Sign in</button>
+  </form>`;
+}
+function registerForm(){
+  return `
+  <form data-form="register" class="stack">
+    <label class="field"><span>Display name</span>
+      <input name="displayName" required maxlength="40" placeholder="Ana Ruiz"></label>
+    <label class="field"><span>Username</span>
+      <input name="username" required maxlength="24" pattern="[a-zA-Z0-9_.-]{3,24}" placeholder="ana"></label>
+    <label class="field"><span>Password</span>
+      <input type="password" name="password" required minlength="6" placeholder="At least 6 characters"></label>
+    <label class="field"><span>Role</span>
+      <select name="role">
+        <option value="volunteer">Volunteer</option>
+        <option value="staff">Staff</option>
+        <option value="admin">Management (admin)</option>
+      </select></label>
+    <div id="adminPassWrap" class="field hidden">
+      <span>Admin passphrase</span>
+      <input type="password" name="adminPass" placeholder="Ask management for the passphrase">
+      <div class="hint">Default passphrase is <b>${DEFAULT_ADMIN_PASS}</b> — change it in Management after setup.</div>
+    </div>
+    <button class="btn primary wide" type="submit">Create account</button>
+  </form>`;
+}
+function renderAuth(){
+  const authRoot = $('#authRoot'), appRoot = $('#appRoot');
+  authRoot.hidden = false; appRoot.hidden = true;
+  authRoot.innerHTML = `
+    <div class="auth-wrap">
+      <div class="auth-card card">
+        <div class="auth-logo">
+          <div class="the-logo auth-logo-custom">
+            <div class="main-row">
+              <svg class="mark" viewBox="0 0 60 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M 38 4 H 52 C 50 24, 34 40, 10 40 H 2 V 28 H 10 C 26 28, 36 18, 38 4 Z" fill="currentColor"/>
+                <path d="M 52 24 V 96 H 31 V 43 C 40 39, 47 32, 52 24 Z" fill="currentColor"/>
+              </svg>
+              <div class="brand-text">he<span class="space"></span>One</div>
+            </div>
+            <div class="sub-text">HOSTEL</div>
+          </div>
+        </div>
+        <p class="auth-sub">Crew hub · real-time shifts, events &amp; good nights</p>
+        <div class="tabs">
+          <button class="tab ${ui.authTab !== 'register' ? 'active' : ''}" data-act="auth-tab" data-tab="login">Sign in</button>
+          <button class="tab ${ui.authTab === 'register' ? 'active' : ''}" data-act="auth-tab" data-tab="register">Create account</button>
+        </div>
+        ${ui.authTab === 'register' ? registerForm() : loginForm()}
+        <div class="auth-foot">🌙 The One Hostel · synced crew portal</div>
+      </div>
+    </div>`;
+}
+
+async function handleLogin(form){
+  const username = form.username.value.trim().toLowerCase();
+  const password = form.password.value;
+  const user = db.users.find(u => u.username === username);
+  if(!user) return toast('No account with that username', 'error');
+  if(!user.active) return toast('This account has been deactivated', 'error');
+  const hash = await hashPw(password, user.salt);
+  if(hash !== user.passHash) return toast('Wrong password', 'error');
+  localStorage.setItem(LS_SESSION, user.id);
+  me = user;
+  ui.view = 'dashboard';
+  renderApp();
+  toast(`Welcome back, ${user.displayName.split(' ')[0]} ☕`, 'ok');
+}
+
+async function handleRegister(form){
+  const displayName = form.displayName.value.trim();
+  const username = form.username.value.trim().toLowerCase();
+  const password = form.password.value;
+  const role = form.role.value;
+
+  if(displayName.length < 2) return toast('Please enter a display name', 'error');
+  if(password.length < 6) return toast('Password must be at least 6 characters', 'error');
+  if(db.users.some(u => u.username === username)) return toast('That username is taken', 'error');
+
+  if(role === 'admin'){
+    const ok = await verifyAdminPass(form.adminPass ? form.adminPass.value : '');
+    if(!ok) return toast('Wrong admin passphrase', 'error');
+  }
+
+  const salt = randSalt();
+  const user = {
+    id: uid('u'),
+    username,
+    displayName,
+    role,
+    salt,
+    passHash: await hashPw(password, salt),
+    avatar: null,
+    availability: [],
+    createdAt: Date.now(),
+    active: true
+  };
+  db.users.push(user);
+  commit(`New ${ROLES[role].label.toLowerCase()} account: ${displayName}`);
+  localStorage.setItem(LS_SESSION, user.id);
+  me = user;
+  ui.view = 'dashboard';
+  renderApp();
+  toast(`Welcome to the crew, ${displayName.split(' ')[0]} ✨`, 'ok');
+}
+
+async function verifyAdminPass(pw){
+  const s = db.settings;
+  if(!s.adminPassHash) return pw === DEFAULT_ADMIN_PASS;
+  return (await hashPw(pw, s.adminPassSalt)) === s.adminPassHash;
+}
+
+function logout(){
+  localStorage.removeItem(LS_SESSION);
+  me = null;
+  ui.view = 'dashboard';
+  ui.move = null;
+  renderAuth();
+}
+
+/* ==========================================================================
+   SHELL
+   ========================================================================== */
+const NAV = [
+  { id:'dashboard',  label:'Dashboard',   icon:'home' },
+  { id:'calendar',   label:'Calendar',    icon:'cal' },
+  { id:'events',     label:'Events',      icon:'star' },
+  { id:'people',     label:'People',      icon:'users' },
+  { id:'pins',       label:'Review Pins', icon:'pin' },
+  { id:'profile',    label:'My Profile',  icon:'user' },
+  { id:'management', label:'Management',  icon:'gear', adminOnly:true }
+];
+function navItems(){ return NAV.filter(n => !n.adminOnly || (me && me.role === 'admin')); }
+
+function renderApp(){
+  if(!me){ renderAuth(); return; }
+  $('#authRoot').hidden = true;
+  $('#appRoot').hidden = false;
+  renderNav();
+  renderTopbar();
+  renderView();
+}
+function renderNav(){
+  const items = navItems();
+  $('#navMain').innerHTML = items.map(n => `
+    <button class="nav-item ${ui.view === n.id ? 'active' : ''}" data-act="nav" data-view="${n.id}">
+      ${icon(n.icon, 19)}<span>${n.label}</span>
+    </button>`).join('');
+
+  $('#bottomNav').innerHTML = items.map(n => `
+    <button class="bn-item ${ui.view === n.id ? 'active' : ''}" data-act="nav" data-view="${n.id}">
+      ${icon(n.icon, 19)}<span>${n.label.split(' ')[0]}</span>
+    </button>`).join('');
+
+  $('#sideFoot').innerHTML = `
+    <button class="user-chip" data-act="nav" data-view="profile">
+      ${avatarHTML(me, 36)}
+      <div style="flex:1;min-width:0;text-align:left">
+        <div class="u-name">${esc(me.displayName)}</div>
+        <div class="u-role">${ROLES[me.role].label}</div>
+      </div>
+    </button>
+    <button class="nav-item" data-act="logout" style="margin-top:4px">${icon('logout', 18)}<span>Sign out</span></button>`;
+}
+function renderTopbar(){
+  const title = (NAV.find(n => n.id === ui.view) || NAV[0]).label;
+  const theme = document.documentElement.dataset.theme;
+  const syncLabel = syncState === 'live' ? 'Live Cloud' : syncState === 'syncing' ? 'Syncing…' : 'Local Mode';
+  $('#topbar').innerHTML = `
+    <div class="brand-mobile row" style="gap:8px">
+      <div class="the-logo mobile-logo-custom">
+        <div class="main-row">
+          <svg class="mark" viewBox="0 0 60 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M 38 4 H 52 C 50 24, 34 40, 10 40 H 2 V 28 H 10 C 26 28, 36 18, 38 4 Z" fill="currentColor"/>
+            <path d="M 52 24 V 96 H 31 V 43 C 40 39, 47 32, 52 24 Z" fill="currentColor"/>
+          </svg>
+          <div class="brand-text">he<span class="space"></span>One</div>
+        </div>
+        <div class="sub-text">HOSTEL</div>
+      </div>
+    </div>
+    <h1 class="serif">${title}</h1>
+    <div class="spacer"></div>
+    <div id="syncPill" class="sync-pill ${syncState}" title="Real-time cloud sync status">
+      <span class="sync-dot"></span><span>${syncLabel}</span>
+    </div>
+    <button class="icon-btn" data-act="theme" title="Toggle theme">${icon(theme === 'dark' ? 'sun' : 'moon', 19)}</button>
+    <button class="icon-btn" data-act="nav" data-view="profile" title="My profile">${avatarHTML(me, 30)}</button>`;
+}
+function renderView(){
+  const map = {
+    dashboard: viewDashboard,
+    calendar:  viewCalendar,
+    events:    viewEvents,
+    people:    viewPeople,
+    pins:      viewPins,
+    profile:   viewProfile,
+    management:viewManagement
+  };
+  const fn = map[ui.view] || viewDashboard;
+  $('#view').innerHTML = fn();
+  if(ui.move) injectMoveBanner();
+}
+function injectMoveBanner(){
+  const a = db.shifts.find(s => s.id === ui.move.shiftId);
+  const u = a ? getUser(a.userId) : null;
+  if(!u){ ui.move = null; return; }
+  document.querySelectorAll('.move-banner').forEach(b => b.remove());
+  const banner = document.createElement('div');
+  banner.className = 'move-banner';
+  banner.innerHTML = `Moving <b>${esc(u.displayName)}</b> — tap a shift, or
+    <button class="btn sm ghost" data-act="cancel-move">Cancel</button>`;
+  document.body.appendChild(banner);
+}
+
+/* ==========================================================================
+   DASHBOARD
+   ========================================================================== */
+function viewDashboard(){
+  const now = new Date();
+  const hour = now.getHours();
+  const greet = hour < 5 ? 'Still up' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+  const wKey = iso(mondayOf(now));
+  const tIdx = (now.getDay() + 6) % 7;
+
+  const tonight = SLOTS.filter(s => s.days.includes(tIdx)).map(s => ({
+    slot: s,
+    people: db.shifts.filter(x => x.week === wKey && x.day === tIdx && x.slot === s.id)
+      .map(x => getUser(x.userId)).filter(Boolean)
+  }));
+
+  const workingTodayIds = new Set(db.shifts.filter(x => x.week === wKey && x.day === tIdx).map(x => x.userId));
+  const restingToday = activeUsers().filter(u => !workingTodayIds.has(u.id));
+
+  const myUpcoming = db.shifts
+    .filter(s => s.userId === me.id)
+    .map(s => ({ s, date: addDays(fromISO(s.week), s.day) }))
+    .filter(x => iso(x.date) >= iso(now))
+    .sort((a, b) => a.date - b.date)
+    .slice(0, 3);
+
+  const upcomingEvents = db.events
+    .filter(e => !e.archived && e.date >= iso(now))
+    .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start))
+    .slice(0, 3);
+
+  const myPendingPins = db.pins.filter(p => p.userId === me.id && p.status === 'pending').length;
+  const openSlots = SLOTS.reduce((acc, s) =>
+    acc + s.days.filter(d => db.shifts.filter(x => x.week === wKey && x.day === d && x.slot === s.id).length === 0).length, 0);
+  const pendingReviews = db.pins.filter(p => p.status === 'pending').length;
+  const noCrewYet = db.users.length <= 1;
+
+  return `
+  <div class="stack" style="gap:18px">
+
+    <section class="card pad" style="background:linear-gradient(140deg, var(--surface), var(--surface-2)); border-color:var(--line-2)">
+      <div class="row wrap" style="gap:16px">
+        <div style="flex:1;min-width:220px">
+          <div class="tiny muted" style="letter-spacing:.12em;text-transform:uppercase;font-weight:700">${fmtLong(now)}</div>
+          <h2 class="serif" style="font-size:26px;margin:6px 0 4px">${greet}, ${esc(me.displayName.split(' ')[0])} 🌙</h2>
+          <p class="muted small">${tonight.some(t => t.people.length) ? 'The bar is warming up — here is who is on tonight.' : 'A quiet night at The One. Perfect for a slow coffee.'}</p>
+        </div>
+        <div class="floaty" style="font-size:44px;opacity:.85">☕</div>
+      </div>
+    </section>
+
+    ${noCrewYet ? `
+    <section class="card pad">
+      <div class="row wrap">
+        <div style="flex:1;min-width:200px">
+          <h3 style="font-size:15px">You're the first one here ✨</h3>
+          <p class="muted small">Add your crew in <b>People</b>, or load a friendly demo crew to see how the hub works.</p>
+        </div>
+        <button class="btn primary" data-act="seed-demo">${icon('spark', 16)} Load demo crew</button>
+      </div>
+    </section>` : ''}
+
+    <div class="grid-2">
+      <section class="card pad">
+        <div class="section-title"><h2>Tonight's Lineup</h2><div class="line"></div></div>
+        ${tonight.length ? tonight.map(t => `
+          <div class="list-row">
+            <div style="width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--surface-2);color:var(--amber)">${icon('clock', 17)}</div>
+            <div class="lr-main">
+              <div style="font-weight:700">${t.slot.name}</div>
+              <div class="lr-sub">${t.slot.time}</div>
+            </div>
+            <div class="avatars-stack">
+              ${t.people.length
+                ? t.people.slice(0, 4).map(u => avatarHTML(u, 26)).join('') +
+                  (t.people.length > 4 ? `<span class="avatar" style="width:26px;height:26px;background:var(--surface-3);font-size:10px">+${t.people.length - 4}</span>` : '')
+                : `<span class="badge soft">Open</span>`}
+            </div>
+          </div>`).join('') : `<div class="empty"><span class="em">🌜</span>No shifts scheduled today.</div>`}
+        
+        ${restingToday.length ? `
+          <div style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)">
+            <div class="tiny muted" style="font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Resting / Day Off Today</div>
+            <div class="row wrap" style="gap:6px">
+              ${restingToday.map(u => `<span class="rest-pill">${avatarHTML(u, 18)}<span>${esc(u.displayName)}</span></span>`).join('')}
+            </div>
+          </div>` : ''}
+      </section>
+
+      <section class="card pad">
+        <div class="section-title"><h2>Your next shifts</h2><div class="line"></div></div>
+        ${myUpcoming.length ? myUpcoming.map(x => `
+          <div class="list-row">
+            <div style="width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal)">${icon('cal', 17)}</div>
+            <div class="lr-main">
+              <div style="font-weight:700">${DAYS_FULL[x.s.day]} · ${SLOTS.find(s => s.id === x.s.slot).name}</div>
+              <div class="lr-sub">${fmtShort(x.date)} · ${SLOTS.find(s => s.id === x.s.slot).time}</div>
+            </div>
+            <span class="badge approved">Upcoming</span>
+          </div>`).join('') : `<div class="empty"><span class="em">🎷</span>You have no shifts lined up yet.</div>`}
+      </section>
+    </div>
+
+    <div class="grid-2">
+      <section class="card pad">
+        <div class="section-title"><h2>Coming up</h2><div class="line"></div>
+          <button class="btn sm ghost" data-act="nav" data-view="events">All events</button></div>
+        ${upcomingEvents.length ? upcomingEvents.map(e => `
+          <div class="list-row">
+            <div style="width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--lav-soft);color:var(--lav)">${icon('star', 17)}</div>
+            <div class="lr-main">
+              <div style="font-weight:700">${esc(e.title)}</div>
+              <div class="lr-sub">${fmtShort(fromISO(e.date))} · ${esc(e.start)}–${esc(e.end)}</div>
+            </div>
+            <span class="badge cat ${CATS[e.category] ? CATS[e.category].cls : ''}">${CATS[e.category] ? CATS[e.category].label : 'Other'}</span>
+          </div>`).join('') : `<div class="empty"><span class="em">🎶</span>Nothing on the calendar yet.</div>`}
+      </section>
+
+      <section class="card pad">
+        <div class="section-title"><h2>At a glance</h2><div class="line"></div></div>
+        <div class="grid-2" style="gap:10px">
+          <div class="card pad" style="box-shadow:none;background:var(--surface-2)">
+            <div class="tiny muted" style="text-transform:uppercase;letter-spacing:.1em;font-weight:700">Open shifts</div>
+            <div style="font-size:26px;font-weight:700;font-family:var(--font-serif);color:var(--amber)">${openSlots}</div>
+            <div class="tiny muted">this week</div>
+          </div>
+          <div class="card pad" style="box-shadow:none;background:var(--surface-2)">
+            <div class="tiny muted" style="text-transform:uppercase;letter-spacing:.1em;font-weight:700">Your pins</div>
+            <div style="font-size:26px;font-weight:700;font-family:var(--font-serif);color:var(--teal)">${db.pins.filter(p => p.userId === me.id).length}</div>
+            <div class="tiny muted">${myPendingPins} pending review</div>
+          </div>
+          ${can('pins.review') ? `
+          <div class="card pad" style="box-shadow:none;background:var(--surface-2);grid-column:span 2">
+            <div class="row">
+              <div style="flex:1">
+                <div class="tiny muted" style="text-transform:uppercase;letter-spacing:.1em;font-weight:700">Reviews to check</div>
+                <div class="small" style="margin-top:2px">${pendingReviews ? `<b>${pendingReviews}</b> submission${pendingReviews > 1 ? 's' : ''} waiting for you.` : 'All caught up. Nice.'}</div>
+              </div>
+              <button class="btn sm" data-act="nav" data-view="pins">Open</button>
+            </div>
+          </div>` : ''}
+        </div>
+      </section>
+    </div>
+  </div>`;
+}
+
+/* ==========================================================================
+   CALENDAR + AUTO-SCHEDULER + RESTING WINDOW
+   ========================================================================== */
+function shiftCellHTML(weekKey, day, slot){
+  const assignments = db.shifts.filter(s => s.week === weekKey && s.day === day && s.slot === slot.id);
+  const people = assignments.map(a => ({ a, u: getUser(a.userId) })).filter(x => x.u);
+
+  const chips = people.map(({ a, u }) => `
+    <div class="chip role-${u.role} ${ui.move && ui.move.shiftId === a.id ? 'selected' : ''}"
+         ${can('calendar.manage') ? 'draggable="true"' : ''}
+         data-chip="${a.id}" title="${esc(u.displayName)} · ${ROLES[u.role].label}">
+      ${avatarHTML(u, 22)}
+      <span class="chip-name">${esc(u.displayName)}</span>
+      ${u.role !== 'volunteer' ? `<span class="chip-role">${u.role === 'admin' ? '★' : '✦'}</span>` : ''}
+      ${can('calendar.manage') ? `<button class="chip-x" data-act="unassign" data-id="${a.id}" title="Remove">${icon('x', 11)}</button>` : ''}
+    </div>`).join('');
+
+  return `
+  <div class="shift-cell ${people.length ? '' : 'is-empty'}" data-drop data-day="${day}" data-slot="${slot.id}">
+    <div class="shift-head"><span>${people.length} on</span><span>${people.length ? '' : 'open'}</span></div>
+    <div class="chips">${chips}</div>
+    ${!people.length ? `<div class="cell-open">No one yet</div>` : ''}
+    ${can('calendar.manage') ? `<button class="cell-add" data-act="assign-open" data-day="${day}" data-slot="${slot.id}">${icon('plus', 13)} Add</button>` : ''}
+  </div>`;
+}
+
+function restingCellHTML(weekKey, day){
+  const workingIds = new Set(db.shifts.filter(s => s.week === weekKey && s.day === day).map(s => s.userId));
+  const crew = activeUsers().filter(u => u.role !== 'admin');
+  const resting = crew.filter(u => !workingIds.has(u.id));
+  if(!crew.length) return `<div class="rest-cell"><span class="tiny muted">No active crew</span></div>`;
+  return `
+    <div class="rest-cell" title="Crew with zero shifts on ${DAYS_FULL[day]}">
+      ${resting.length
+        ? resting.map(u => `<div class="rest-pill">${avatarHTML(u, 18)}<span>${esc(u.displayName)}</span></div>`).join('')
+        : `<span class="tiny muted" style="font-style:italic">All hands on deck</span>`}
+    </div>`;
+}
+
+function viewCalendar(){
+  const base = mondayOf(new Date());
+  const monday = addDays(base, ui.weekOffset * 7);
+  const weekKey = iso(monday);
+  const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
+  const todayIso = iso(new Date());
+
+  const label = ui.weekOffset === 0 ? 'This week'
+    : ui.weekOffset === 1 ? 'Next week'
+    : ui.weekOffset === -1 ? 'Last week'
+    : `${fmtShort(days[0])} – ${fmtShort(days[6])}`;
+
+  const crew = activeUsers().filter(u => u.role !== 'admin');
+  const weekShifts = db.shifts.filter(s => s.week === weekKey);
+  const workloadHTML = crew.length ? `
+    <div class="workload-bar">
+      <span class="tiny muted" style="font-weight:700;text-transform:uppercase;letter-spacing:.06em">Weekly Load:</span>
+      ${crew.map(u => {
+        const count = weekShifts.filter(s => s.userId === u.id).length;
+        const offDays = 7 - new Set(weekShifts.filter(s => s.userId === u.id).map(s => s.day)).size;
+        return `<span class="wl-chip" title="${esc(u.displayName)}: ${count} shifts, ${offDays} days off">
+          ${avatarHTML(u, 18)}<span>${esc(u.displayName.split(' ')[0])}</span><b>${count}</b>
+        </span>`;
+      }).join('')}
+    </div>` : '';
+
+  const toolbar = `
+    <div class="cal-toolbar">
+      <button class="icon-btn" data-act="week-prev" title="Previous week">${icon('chevL', 18)}</button>
+      <div class="week-label">${fmtShort(days[0])} – ${fmtShort(days[6])}, ${days[6].getFullYear()}
+        <small>${label}</small></div>
+      <button class="icon-btn" data-act="week-next" title="Next week">${icon('chevR', 18)}</button>
+      <button class="btn sm ghost" data-act="week-today">Today</button>
+      <div class="spacer"></div>
+      ${can('calendar.manage') ? `
+        <button class="btn sm primary" data-act="auto-schedule">${icon('wand', 15)} Auto-Fill Week</button>
+        ${weekShifts.length ? `<button class="btn sm danger" data-act="clear-week">${icon('trash', 14)} Clear Week</button>` : ''}
+      ` : ''}
+    </div>
+    ${workloadHTML}`;
+
+  if(!ui.isMobile){
+    let grid = `<div class="cal"><div class="cal-corner"></div>`;
+    days.forEach((d, i) => {
+      const isToday = iso(d) === todayIso;
+      const evs = db.events.filter(e => e.date === iso(d) && !e.archived && e.onCalendar !== false);
+      grid += `
+        <div class="cal-dayhead ${isToday ? 'is-today' : ''}">
+          <span class="dow">${DAYS[i]}</span>
+          <span class="dnum">${d.getDate()}</span>
+          ${evs.length ? `<div class="evpill-wrap">${evs.map(e => `
+            <button class="evpill" data-act="goto-events" title="${esc(e.title)} · ${esc(e.start)}–${esc(e.end)}">
+              ${icon('star', 9)}<span>${esc(e.title)}</span></button>`).join('')}</div>` : ''}
+        </div>`;
+    });
+    SLOTS.forEach(slot => {
+      grid += `<div class="cal-slotlabel"><span class="slot-name">${slot.name}</span><span class="slot-time">${slot.time}</span></div>`;
+      days.forEach((d, i) => {
+        grid += slot.days.includes(i)
+          ? shiftCellHTML(weekKey, i, slot)
+          : `<div class="shift-cell is-off"><span>—</span></div>`;
+      });
+    });
+    grid += `<div class="cal-slotlabel"><span class="slot-name" style="color:var(--sage)">Resting</span><span class="slot-time">Day off</span></div>`;
+    days.forEach((d, i) => {
+      grid += restingCellHTML(weekKey, i);
+    });
+    grid += `</div>`;
+    return toolbar + grid;
+  }
+
+  /* ---- mobile: day-by-day ---- */
+  const di = ui.mobileDay;
+  const day = days[di];
+  const pills = days.map((d, i) => `
+    <button class="day-pill ${i === di ? 'active' : ''} ${iso(d) === todayIso ? 'today' : ''}" data-act="day-select" data-day="${i}">
+      <span class="dp-dow">${DAYS[i]}</span>
+      <span class="dp-num">${d.getDate()}</span>
+    </button>`).join('');
+
+  const dayEvents = db.events.filter(e => e.date === iso(day) && !e.archived && e.onCalendar !== false);
+
+  return toolbar + `
+    <div class="day-pills">${pills}</div>
+    ${dayEvents.length ? `<div class="stack" style="gap:6px;margin-bottom:12px">
+      ${dayEvents.map(e => `<button class="evpill" style="padding:8px 12px;font-size:12.5px;border-radius:12px" data-act="goto-events">
+        ${icon('star', 12)}<span>${esc(e.title)} · ${esc(e.start)}–${esc(e.end)}</span></button>`).join('')}
+    </div>` : ''}
+    <div class="mobile-slots">
+      ${SLOTS.map(slot => slot.days.includes(di)
+        ? shiftCellHTML(weekKey, di, slot)
+        : `<div class="shift-cell is-off" style="min-height:56px"><span>${slot.name} doesn't run on ${DAYS_FULL[di]}</span></div>`).join('')}
+      <div>
+        <div class="tiny muted" style="font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin:6px 0">Resting / Day Off (${DAYS_FULL[di]})</div>
+        ${restingCellHTML(weekKey, di)}
+      </div>
+    </div>`;
+}
+
+/* ---- smart mathematical auto-scheduler ---- */
+function openAutoScheduleModal(){
+  const monday = addDays(mondayOf(new Date()), ui.weekOffset * 7);
+  const weekKey = iso(monday);
+  const crew = activeUsers().filter(u => u.role !== 'admin');
+  if(!crew.length) return toast('Add active volunteers or staff first', 'error');
+
+  const body = `
+    <p class="muted small">Automatically fills open slots for <b>${fmtShort(monday)} – ${fmtShort(addDays(monday, 6))}</b> while balancing total shifts and guaranteeing rest days.</p>
+    <div class="grid-2" style="gap:10px">
+      <label class="field"><span>Minimum days off / person</span>
+        <select name="minDaysOff">
+          <option value="2" selected>2 days off per week</option>
+          <option value="1">1 day off per week</option>
+          <option value="3">3 days off per week</option>
+        </select></label>
+      <label class="field"><span>Max shifts per day</span>
+        <select name="maxPerDay">
+          <option value="1" selected>1 shift / day (recommended)</option>
+          <option value="2">Up to 2 shifts / day</option>
+        </select></label>
+    </div>
+    <label class="field"><span>Respect crew availability dots?</span>
+      <select name="respectAvail">
+        <option value="prefer" selected>Prefer marked availability (fallback if needed)</option>
+        <option value="strict">Strict — only assign if marked available</option>
+        <option value="ignore">Ignore — distribute evenly across everyone</option>
+      </select></label>
+    <div class="hint">Existing shifts on this week stay untouched. You can still drag, swap, or remove anyone after generating.</div>`;
+
+  openModal('Auto-Generate Weekly Schedule', body, [
+    { label:'Cancel', kind:'ghost' },
+    { label:'Generate Shifts', kind:'primary', act:(close, root) => {
+      const b = root.querySelector('.modal-body');
+      const minDaysOff = parseInt(b.querySelector('[name="minDaysOff"]').value, 10);
+      const maxPerDay = parseInt(b.querySelector('[name="maxPerDay"]').value, 10);
+      const respectAvail = b.querySelector('[name="respectAvail"]').value;
+
+      const added = runMathScheduler(weekKey, { minDaysOff, maxPerDay, respectAvail });
+      close();
+      renderView();
+      toast(added ? `Auto-assigned ${added} shifts ✨` : 'No open slots could be filled with these rules', added ? 'ok' : 'info');
+    }}
+  ]);
+}
+
+function runMathScheduler(weekKey, opts){
+  const crew = activeUsers().filter(u => u.role !== 'admin');
+  if(!crew.length) return 0;
+
+  const maxWorkDays = Math.max(1, 7 - opts.minDaysOff);
+  let addedCount = 0;
+
+  const tasks = [];
+  for(let d = 0; d < 7; d++){
+    for(const slot of SLOTS){
+      if(!slot.days.includes(d)) continue;
+      tasks.push({ day: d, slot });
+    }
+  }
+  tasks.sort((a, b) => (b.slot.targetCrew - a.slot.targetCrew));
+
+  for(const { day, slot } of tasks){
+    const current = db.shifts.filter(s => s.week === weekKey && s.day === day && s.slot === slot.id);
+    const needed = slot.targetCrew - current.length;
+    if(needed <= 0) continue;
+
+    for(let n = 0; n < needed; n++){
+      const weekShifts = db.shifts.filter(s => s.week === weekKey);
+
+      const scored = crew.map(u => {
+        const uShifts = weekShifts.filter(s => s.userId === u.id);
+        const alreadyOnThisSlot = uShifts.some(s => s.day === day && s.slot === slot.id);
+        if(alreadyOnThisSlot) return null;
+
+        const shiftsToday = uShifts.filter(s => s.day === day).length;
+        if(shiftsToday >= opts.maxPerDay) return null;
+
+        const distinctDaysWorked = new Set(uShifts.map(s => s.day));
+        if(!distinctDaysWorked.has(day) && distinctDaysWorked.size >= maxWorkDays) return null;
+
+        const isAvail = (u.availability || []).includes(day + '-' + slot.id);
+        if(opts.respectAvail === 'strict' && !isAvail) return null;
+
+        let penalty = uShifts.length * 10;
+        if(opts.respectAvail === 'prefer' && !isAvail) penalty += 6;
+        const workedPrevPubCrawl = weekShifts.some(s => s.userId === u.id && s.day === day - 1 && s.slot === 'pubcrawl');
+        if(workedPrevPubCrawl && slot.id === 'afternoon') penalty += 8;
+        penalty += Math.random() * 1.5;
+
+        return { u, penalty };
+      }).filter(Boolean).sort((a, b) => a.penalty - b.penalty);
+
+      if(scored.length){
+        const chosen = scored[0].u;
+        db.shifts.push({ id: uid('sh'), week: weekKey, day, slot: slot.id, userId: chosen.id });
+        addedCount++;
+      }
+    }
+  }
+
+  if(addedCount > 0){
+    commit(`Auto-scheduled ${addedCount} shifts for week of ${weekKey}`);
+  }
+  return addedCount;
+}
+
+/* ---- calendar mutations ---- */
+function moveShift(id, day, slotId){
+  if(!can('calendar.manage')) return;
+  const a = db.shifts.find(s => s.id === id);
+  if(!a) return;
+  const slot = SLOTS.find(s => s.id === slotId);
+  if(!slot || !slot.days.includes(day)) return toast(`${slot ? slot.name : 'That shift'} doesn't run on ${DAYS_FULL[day]}`, 'error');
+  if(a.day === day && a.slot === slotId) return;
+  if(db.shifts.some(s => s.week === a.week && s.day === day && s.slot === slotId && s.userId === a.userId))
+    return toast('Already assigned to that shift', 'error');
+  const u = getUser(a.userId);
+  a.day = day; a.slot = slotId;
+  commit(`${u ? u.displayName : 'Someone'} moved to ${DAYS[day]} ${slot.name}`);
+  ui.move = null;
+  document.querySelectorAll('.move-banner').forEach(b => b.remove());
+  renderView();
+  toast('Shift updated', 'ok');
+}
+
+function swapShifts(idA, idB){
+  if(!can('calendar.manage')) return;
+  const A = db.shifts.find(s => s.id === idA);
+  const B = db.shifts.find(s => s.id === idB);
+  if(!A || !B || A.id === B.id) return;
+  if(db.shifts.some(s => s.week === A.week && s.day === B.day && s.slot === B.slot && s.userId === A.userId && s.id !== B.id))
+    return toast('That swap would duplicate someone', 'error');
+  if(db.shifts.some(s => s.week === B.week && s.day === A.day && s.slot === A.slot && s.userId === B.userId && s.id !== A.id))
+    return toast('That swap would duplicate someone', 'error');
+  const aDay = A.day, aSlot = A.slot;
+  A.day = B.day; A.slot = B.slot;
+  B.day = aDay; B.slot = aSlot;
+  const na = getUser(A.userId), nb = getUser(B.userId);
+  commit(`Swapped ${na ? na.displayName : '?'} and ${nb ? nb.displayName : '?'}`);
+  ui.move = null;
+  document.querySelectorAll('.move-banner').forEach(b => b.remove());
+  renderView();
+  toast('Shifts swapped', 'ok');
+}
+
+function unassign(id){
+  const a = db.shifts.find(s => s.id === id);
+  if(!a) return;
+  const u = getUser(a.userId);
+  db.shifts = db.shifts.filter(s => s.id !== id);
+  commit(`Removed ${u ? u.displayName : 'someone'} from ${DAYS[a.day]} ${(SLOTS.find(s => s.id === a.slot) || {}).name || a.slot}`);
+  renderView();
+  toast('Removed from shift', 'ok');
+}
+
+function openAssignModal(weekKey, day, slotId){
+  const slot = SLOTS.find(s => s.id === slotId);
+  const existing = new Set(db.shifts.filter(s => s.week === weekKey && s.day === day && s.slot === slotId).map(s => s.userId));
+  const cands = activeUsers().filter(u => !existing.has(u.id))
+    .sort((a, b) => a.displayName.localeCompare(b.displayName));
+
+  const body = `
+    <p class="muted small">${DAYS_FULL[day]} · <b>${slot.name}</b> · ${slot.time}</p>
+    ${cands.length ? `<div class="pick-list">${cands.map(u => {
+      const available = (u.availability || []).includes(day + '-' + slotId);
+      const dayShifts = db.shifts.filter(s => s.week === weekKey && s.day === day && s.userId === u.id).length;
+      return `<label class="pick">
+        <input type="checkbox" name="user" value="${u.id}">
+        ${avatarHTML(u, 30)}
+        <span class="pick-name">${esc(u.displayName)}</span>
+        ${dayShifts === 0 ? `<span class="tiny muted">resting</span>` : `<span class="tiny" style="color:var(--amber)">${dayShifts} today</span>`}
+        ${available ? `<span class="avail-mark">free</span>` : ''}
+        <span class="badge ${ROLES[u.role].badge}">${ROLES[u.role].label}</span>
+      </label>`;
+    }).join('')}</div>` : `<p class="empty"><span class="em">🌙</span>Everyone is already on this shift.</p>`}`;
+
+  openModal('Add to shift', body, [
+    { label:'Cancel', kind:'ghost' },
+    { label:'Add selected', kind:'primary', act:(close, root) => {
+      const picked = $$('input[name="user"]:checked', root).map(i => i.value);
+      if(!picked.length) return toast('Pick at least one person', 'error');
+      picked.forEach(userId => {
+        if(db.shifts.some(s => s.week === weekKey && s.day === day && s.slot === slotId && s.userId === userId)) return;
+        db.shifts.push({ id: uid('sh'), week: weekKey, day, slot: slotId, userId });
+      });
+      commit(`Added ${picked.length} to ${DAYS[day]} ${slot.name}`);
+      close();
+      renderView();
+      toast(`${picked.length} added`, 'ok');
+    }}
+  ]);
+}
+
+/* ==========================================================================
+   EVENTS
+   ========================================================================== */
+function viewEvents(){
+  const showArchived = ui.eventFilter === 'archived';
+  const list = db.events
+    .filter(e => showArchived ? e.archived : !e.archived)
+    .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+
+  return `
+  <div class="stack" style="gap:16px">
+    <div class="row wrap">
+      <div class="row" style="gap:6px">
+        <button class="btn sm ${showArchived ? 'ghost' : ''}" data-act="event-filter" data-filter="active">Upcoming &amp; past</button>
+        <button class="btn sm ${showArchived ? '' : 'ghost'}" data-act="event-filter" data-filter="archived">Archived</button>
+      </div>
+      <div class="spacer"></div>
+      ${can('events.create') ? `<button class="btn primary" data-act="new-event">${icon('plus', 16)} New event</button>` : ''}
+    </div>
+
+    ${list.length ? `<div class="grid-3">${list.map(eventCardHTML).join('')}</div>`
+      : `<div class="card"><div class="empty">
+           <span class="em">🎺</span>
+           ${showArchived ? 'No archived events.' : 'No events yet — a good night starts with a plan.'}
+           ${can('events.create') ? '<button class="btn sm primary" data-act="new-event" style="margin-top:8px">Create the first one</button>' : ''}
+         </div></div>`}
+  </div>`;
+}
+
+function eventCardHTML(e){
+  const cat = CATS[e.category] || { label:'Other', cls:'' };
+  const assignees = (e.assignees || []).map(getUser).filter(Boolean);
+  const d = fromISO(e.date);
+  const isPast = e.date < iso(new Date());
+  return `
+  <article class="card event-card hoverable">
+    <div class="ev-top">
+      <span class="badge cat ${cat.cls}">${cat.label}</span>
+      <span class="ev-date">${fmtShort(d)} · ${esc(e.start)}–${esc(e.end)}</span>
+      ${isPast ? '<span class="badge soft">past</span>' : ''}
+      ${e.archived ? '<span class="badge soft">archived</span>' : ''}
+    </div>
+    <h3>${esc(e.title)}</h3>
+    ${e.description ? `<p class="muted small">${esc(e.description)}</p>` : ''}
+    <div class="ev-people">
+      <div class="avatars-stack">
+        ${assignees.length ? assignees.slice(0, 5).map(u => avatarHTML(u, 26)).join('') : ''}
+      </div>
+      <span class="tiny muted">${assignees.length} / ${e.headcount || '—'} assigned</span>
+      <div class="spacer"></div>
+      ${can('events.assign') ? `<button class="btn sm ghost" data-act="event-assign" data-id="${e.id}">${icon('users', 14)} Assign</button>` : ''}
+    </div>
+    ${can('events.create') ? `<div class="ev-actions">
+      <button class="btn sm ghost" data-act="edit-event" data-id="${e.id}">${icon('edit', 14)} Edit</button>
+      <button class="btn sm ghost" data-act="archive-event" data-id="${e.id}">${icon('archive', 14)} ${e.archived ? 'Restore' : 'Archive'}</button>
+      <button class="btn sm danger" data-act="delete-event" data-id="${e.id}">${icon('trash', 14)} Delete</button>
+    </div>` : ''}
+  </article>`;
+}
+
+function openEventModal(eventId){
+  const e = eventId ? db.events.find(x => x.id === eventId) : null;
+  const today = iso(new Date());
+  const body = `
+    <label class="field"><span>Title</span>
+      <input name="title" required maxlength="60" value="${e ? esc(e.title) : ''}" placeholder="Vinyl night"></label>
+    <label class="field"><span>Description</span>
+      <textarea name="description" rows="2" maxlength="300" placeholder="What's happening?">${e ? esc(e.description || '') : ''}</textarea></label>
+    <div class="grid-2" style="gap:10px">
+      <label class="field"><span>Date</span>
+        <input type="date" name="date" required value="${e ? e.date : today}"></label>
+      <label class="field"><span>Category</span>
+        <select name="category">${Object.entries(CATS).map(([k, v]) =>
+          `<option value="${k}" ${e && e.category === k ? 'selected' : ''}>${v.label}</option>`).join('')}</select></label>
+    </div>
+    <div class="grid-2" style="gap:10px">
+      <label class="field"><span>Start</span><input type="time" name="start" required value="${e ? e.start : '21:00'}"></label>
+      <label class="field"><span>End</span><input type="time" name="end" required value="${e ? e.end : '23:00'}"></label>
+    </div>
+    <div class="grid-2" style="gap:10px">
+      <label class="field"><span>Required people</span>
+        <input type="number" name="headcount" min="1" max="50" value="${e ? e.headcount : 3}"></label>
+      <label class="field"><span>Show on calendar</span>
+        <select name="onCalendar">
+          <option value="yes" ${!e || e.onCalendar !== false ? 'selected' : ''}>Yes — pin to the week</option>
+          <option value="no" ${e && e.onCalendar === false ? 'selected' : ''}>No</option>
+        </select></label>
+    </div>`;
+
+  openModal(e ? 'Edit event' : 'New event', body, [
+    { label:'Cancel', kind:'ghost' },
+    { label: e ? 'Save changes' : 'Create event', kind:'primary', act:(close, root) => {
+      const f = root.querySelector('.modal-body');
+      const title = f.querySelector('[name="title"]').value.trim();
+      const date = f.querySelector('[name="date"]').value;
+      if(!title) return toast('Give the event a title', 'error');
+      if(!date) return toast('Pick a date', 'error');
+      const payload = {
+        title,
+        description: f.querySelector('[name="description"]').value.trim(),
+        date,
+        start: f.querySelector('[name="start"]').value,
+        end: f.querySelector('[name="end"]').value,
+        category: f.querySelector('[name="category"]').value,
+        headcount: clamp(parseInt(f.querySelector('[name="headcount"]').value, 10) || 1, 1, 50),
+        onCalendar: f.querySelector('[name="onCalendar"]').value === 'yes'
+      };
+      if(e){
+        Object.assign(e, payload);
+        commit(`Edited event “${title}”`);
+      }else{
+        db.events.push(Object.assign({ id: uid('ev'), assignees: [], archived: false, createdBy: me.id, createdAt: Date.now() }, payload));
+        commit(`Created event “${title}”`);
+      }
+      close();
+      renderView();
+      toast(e ? 'Event updated' : 'Event created', 'ok');
+    }}
+  ]);
+}
+
+function openEventAssignModal(eventId){
+  const e = db.events.find(x => x.id === eventId);
+  if(!e) return;
+  const assigned = new Set(e.assignees || []);
+  const cands = activeUsers().sort((a, b) => a.displayName.localeCompare(b.displayName));
+  const body = `
+    <p class="muted small">${esc(e.title)} · ${fmtShort(fromISO(e.date))} · ${e.headcount} needed</p>
+    <div class="pick-list">${cands.map(u => `
+      <label class="pick">
+        <input type="checkbox" name="user" value="${u.id}" ${assigned.has(u.id) ? 'checked' : ''}>
+        ${avatarHTML(u, 30)}
+        <span class="pick-name">${esc(u.displayName)}</span>
+        <span class="badge ${ROLES[u.role].badge}">${ROLES[u.role].label}</span>
+      </label>`).join('')}</div>`;
+  openModal('Assign crew', body, [
+    { label:'Cancel', kind:'ghost' },
+    { label:'Save', kind:'primary', act:(close, root) => {
+      e.assignees = $$('input[name="user"]:checked', root).map(i => i.value);
+      commit(`Updated crew for “${e.title}”`);
+      close(); renderView(); toast('Assignments saved', 'ok');
+    }}
+  ]);
+}
+
+/* ==========================================================================
+   PEOPLE
+   ========================================================================== */
+function viewPeople(){
+  const users = db.users.slice().sort((a, b) => {
+    const order = { admin:0, staff:1, volunteer:2 };
+    return (order[a.role] - order[b.role]) || a.displayName.localeCompare(b.displayName);
+  });
+  return `
+  <div class="stack" style="gap:16px">
+    ${can('people.manage') ? `<div class="row wrap">
+      <p class="muted small" style="flex:1">Add crew members, change roles or deactivate accounts.</p>
+      <button class="btn primary" data-act="person-add">${icon('plus', 16)} Add person</button>
+    </div>` : ''}
+    <div class="grid-2">
+      ${users.map(u => {
+        const upcoming = db.shifts.filter(s => s.userId === u.id).length;
+        return `
+        <div class="card person-card hoverable">
+          ${avatarHTML(u, 44)}
+          <div style="flex:1;min-width:0">
+            <div class="p-name">${esc(u.displayName)} ${u.active ? '' : '<span class="badge soft">inactive</span>'}</div>
+            <div class="p-meta">@${esc(u.username)} · ${upcoming} shift${upcoming === 1 ? '' : 's'}</div>
+          </div>
+          <span class="badge ${ROLES[u.role].badge}">${ROLES[u.role].label}</span>
+          <button class="icon-btn" data-act="view-profile" data-id="${u.id}" title="View profile">${icon('user', 17)}</button>
+          ${can('people.manage') ? `<button class="icon-btn" data-act="person-edit" data-id="${u.id}" title="Edit">${icon('edit', 16)}</button>` : ''}
+        </div>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+
+function openPersonModal(userId){
+  const u = userId ? getUser(userId) : null;
+  const body = `
+    <label class="field"><span>Display name</span>
+      <input name="displayName" required maxlength="40" value="${u ? esc(u.displayName) : ''}" placeholder="Ana Ruiz"></label>
+    <label class="field"><span>Username</span>
+      <input name="username" required maxlength="24" pattern="[a-zA-Z0-9_.-]{3,24}" value="${u ? esc(u.username) : ''}" placeholder="ana" ${u ? 'readonly' : ''}></label>
+    ${u ? '' : `<label class="field"><span>Temporary password</span>
+      <input name="password" required minlength="6" value="welcome123" placeholder="At least 6 characters"></label>`}
+    <label class="field"><span>Role</span>
+      <select name="role">${Object.entries(ROLES).map(([k, v]) =>
+        `<option value="${k}" ${u && u.role === k ? 'selected' : ''}>${v.label}</option>`).join('')}</select></label>
+    ${u ? `<label class="field"><span>Account status</span>
+      <select name="active">
+        <option value="yes" ${u.active ? 'selected' : ''}>Active</option>
+        <option value="no" ${!u.active ? 'selected' : ''}>Deactivated</option>
+      </select></label>` : ''}`;
+
+  openModal(u ? 'Edit person' : 'Add person', body, [
+    { label:'Cancel', kind:'ghost' },
+    { label: u ? 'Save' : 'Create account', kind:'primary', act: async (close, root) => {
+      const b = root.querySelector('.modal-body');
+      const displayName = b.querySelector('[name="displayName"]').value.trim();
+      const role = b.querySelector('[name="role"]').value;
+      if(!displayName) return toast('Name is required', 'error');
+      if(u){
+        u.displayName = displayName;
+        u.role = role;
+        u.active = b.querySelector('[name="active"]').value === 'yes';
+        if(u.id === me.id){ me = u; }
+        commit(`Updated ${displayName} (${ROLES[role].label})`);
+      }else{
+        const username = b.querySelector('[name="username"]').value.trim().toLowerCase();
+        const password = b.querySelector('[name="password"]').value;
+        if(!/^[a-zA-Z0-9_.-]{3,24}$/.test(username)) return toast('Username must be 3–24 characters', 'error');
+        if(db.users.some(x => x.username === username)) return toast('That username is taken', 'error');
+        if(password.length < 6) return toast('Password too short', 'error');
+        const salt = randSalt();
+        db.users.push({
+          id: uid('u'), username, displayName, role,
+          salt, passHash: await hashPw(password, salt),
+          avatar: null, availability: [], createdAt: Date.now(), active: true
+        });
+        commit(`Added ${displayName} as ${ROLES[role].label}`);
+      }
+      close(); renderApp(); toast('Saved', 'ok');
+    }}
+  ]);
+}
+
+/* ==========================================================================
+   REVIEW PINS (Synced Photos + Lightbox)
+   ========================================================================== */
+function viewPins(){
+  const mine = !can('pins.viewAll');
+  let pins = db.pins.slice();
+  if(mine) pins = pins.filter(p => p.userId === me.id);
+  if(ui.pinFilter !== 'all') pins = pins.filter(p => p.status === ui.pinFilter);
+  pins.sort((a, b) => b.createdAt - a.createdAt);
+
+  const counts = {
+    pending: db.pins.filter(p => p.status === 'pending' && (!mine || p.userId === me.id)).length,
+    approved: db.pins.filter(p => p.status === 'approved' && (!mine || p.userId === me.id)).length,
+    rejected: db.pins.filter(p => p.status === 'rejected' && (!mine || p.userId === me.id)).length
+  };
+
+  return `
+  <div class="stack" style="gap:16px">
+    <div class="row wrap">
+      <div class="row" style="gap:6px;flex-wrap:wrap">
+        ${[['all','All'], ['pending','Pending'], ['approved','Approved'], ['rejected','Needs fix']].map(([k, l]) => `
+          <button class="btn sm ${ui.pinFilter === k ? '' : 'ghost'}" data-act="pin-filter" data-filter="${k}">
+            ${l}${k !== 'all' && counts[k] ? ` · ${counts[k]}` : ''}</button>`).join('')}
+      </div>
+      <div class="spacer"></div>
+      <button class="btn primary" data-act="new-pin">${icon('plus', 16)} New submission</button>
+    </div>
+
+    ${pins.length ? `<div class="grid-2">${pins.map(pinCardHTML).join('')}</div>`
+      : `<div class="card"><div class="empty"><span class="em">📌</span>
+          ${mine ? "You haven't submitted any review pins yet. Finished a shift? Drop your evidence here."
+                : 'No pins in this filter.'}
+         </div></div>`}
+  </div>`;
+}
+
+function pinCardHTML(p){
+  const u = getUser(p.userId);
+  const statusLabel = { pending:'Pending', approved:'Approved', rejected:'Needs correction' }[p.status];
+  const paid = p.payment && p.payment.status === 'paid';
+  return `
+  <article class="card pin-card status-${p.status}">
+    <div class="pin-head">
+      ${avatarHTML(u, 34)}
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:700;font-size:14px">${esc(u ? u.displayName : 'Unknown')}</div>
+        <div class="tiny muted">${fmtShort(fromISO(p.date))} · submitted ${relTime(p.createdAt)}</div>
+      </div>
+      <span class="badge ${p.status}">${statusLabel}</span>
+    </div>
+    ${p.description ? `<p class="pin-desc">${esc(p.description)}</p>` : ''}
+    ${p.image ? `<div class="pin-evidence"><img src="${p.image}" data-act="zoom-img" data-id="${p.id}" alt="Evidence" title="Tap to view full photo"></div>` : ''}
+    ${p.link ? `<div class="pin-link">${icon('link', 13)} <a href="${esc(p.link)}" target="_blank" rel="noopener noreferrer">${esc(p.link)}</a></div>` : ''}
+
+    <div class="pin-foot">
+      <span class="badge ${paid ? 'paid' : 'unpaid'}">${icon('coin', 12)} ${paid ? 'Cash paid' : 'Unpaid'}</span>
+      ${paid && p.payment.amount ? `<span class="tiny muted">${p.payment.amount} in cash${p.payment.paidAt ? ' · ' + fmtStamp(p.payment.paidAt) : ''}</span>` : ''}
+      <div class="spacer"></div>
+      ${can('pins.review') && !paid ? `
+        <button class="btn sm ok" data-act="pin-approve" data-id="${p.id}">${icon('check', 14)} Approve</button>
+        <button class="btn sm danger" data-act="pin-reject" data-id="${p.id}">${icon('x', 14)} Reject</button>
+        ${p.status === 'approved' ? `<button class="btn sm" data-act="pin-paid" data-id="${p.id}">${icon('coin', 14)} Mark cash paid</button>` : ''}
+      ` : ''}
+    </div>
+
+    <details class="history">
+      <summary>Audit trail (${(p.history || []).length})</summary>
+      <div class="hist-item">Submitted by <b>${esc(u ? u.displayName : '?')}</b> · ${fmtStamp(p.createdAt)}</div>
+      ${(p.history || []).map(h => `
+        <div class="hist-item">
+          <b>${esc(h.byName)}</b> ${esc(h.action)}${h.note ? ` — “${esc(h.note)}”` : ''}${h.amount ? ` · ${h.amount} cash` : ''}
+          <span class="tiny"> · ${fmtStamp(h.at)}</span>
+        </div>`).join('')}
+    </details>
+  </article>`;
+}
+
+function openPinModal(){
+  const body = `
+    <label class="field"><span>Shift / date</span>
+      <input type="date" name="date" value="${iso(new Date())}" required></label>
+    <label class="field"><span>What happened?</span>
+      <textarea name="description" rows="3" maxlength="400" placeholder="Describe the shift, the review, anything worth noting…"></textarea></label>
+    <label class="field"><span>Evidence link (optional)</span>
+      <input type="url" name="link" placeholder="https://…"></label>
+    <label class="field"><span>Screenshot / photo (syncs live to management)</span>
+      <input type="file" name="file" accept="image/*"></label>`;
+  openModal('New review pin', body, [
+    { label:'Cancel', kind:'ghost' },
+    { label:'Submit', kind:'primary', act: async (close, root) => {
+      const b = root.querySelector('.modal-body');
+      const date = b.querySelector('[name="date"]').value;
+      const description = b.querySelector('[name="description"]').value.trim();
+      const link = b.querySelector('[name="link"]').value.trim();
+      const file = b.querySelector('[name="file"]').files[0];
+      if(!description && !link && !file) return toast('Add a description, link or image', 'error');
+      let image = null;
+      if(file){
+        try{ image = await compressImage(file); }
+        catch(err){ return toast('Could not read that image', 'error'); }
+      }
+      const pin = {
+        id: uid('pin'), userId: me.id, date, description, link, image,
+        status: 'pending',
+        payment: { status: 'unpaid', amount: null, paidAt: null, paidBy: null },
+        createdAt: Date.now(),
+        history: []
+      };
+      db.pins.push(pin);
+      commit(`${me.displayName} submitted a review pin`);
+      close(); renderView(); toast('Submission synced for review', 'ok');
+    }}
+  ]);
+}
+
+function openPinReviewModal(pinId, mode){
+  const p = db.pins.find(x => x.id === pinId);
+  if(!p) return;
+  const u = getUser(p.userId);
+  const isApprove = mode === 'approve';
+  const body = `
+    <p class="muted small">${esc(u ? u.displayName : '?')} · ${fmtShort(fromISO(p.date))}</p>
+    <label class="field"><span>${isApprove ? 'Note (optional)' : 'What needs fixing?'}</span>
+      <textarea name="note" rows="3" placeholder="${isApprove ? 'Nice work, approved!' : 'Please re-upload a clearer screenshot.'}"></textarea></label>
+    ${isApprove ? `<label class="field"><span>Cash amount (optional, for the record)</span>
+      <input type="number" name="amount" min="0" step="0.5" placeholder="0"></label>` : ''}`;
+  openModal(isApprove ? 'Approve submission' : 'Request correction', body, [
+    { label:'Cancel', kind:'ghost' },
+    { label: isApprove ? 'Approve' : 'Reject', kind: isApprove ? 'primary' : 'danger', act:(close, root) => {
+      const b = root.querySelector('.modal-body');
+      const note = b.querySelector('[name="note"]').value.trim();
+      const amountEl = b.querySelector('[name="amount"]');
+      const amount = amountEl ? parseFloat(amountEl.value) : null;
+      p.status = isApprove ? 'approved' : 'rejected';
+      p.history = p.history || [];
+      p.history.push({
+        at: Date.now(), byId: me.id, byName: me.displayName,
+        action: isApprove ? 'approved the submission' : 'requested a correction',
+        note: note || null,
+        amount: (isApprove && amount) ? amount : null
+      });
+      commit(`${me.displayName} ${isApprove ? 'approved' : 'rejected'} a review pin`);
+      close(); renderView();
+      toast(isApprove ? 'Approved ✓' : 'Sent back for correction', isApprove ? 'ok' : 'info');
+    }}
+  ]);
+}
+
+function openPinPaidModal(pinId){
+  const p = db.pins.find(x => x.id === pinId);
+  if(!p) return;
+  const u = getUser(p.userId);
+  const body = `
+    <p class="muted small">Recording a <b>cash</b> payment to ${esc(u ? u.displayName : '?')}. Only management can do this.</p>
+    <label class="field"><span>Amount handed over</span>
+      <input type="number" name="amount" min="0" step="0.5" placeholder="0" required></label>
+    <label class="field"><span>Note (optional)</span>
+      <input name="note" placeholder="Paid at the bar after closing"></label>`;
+  openModal('Mark as paid (cash)', body, [
+    { label:'Cancel', kind:'ghost' },
+    { label:'Confirm payment', kind:'primary', act:(close, root) => {
+      const b = root.querySelector('.modal-body');
+      const amount = parseFloat(b.querySelector('[name="amount"]').value);
+      const note = b.querySelector('[name="note"]').value.trim();
+      if(isNaN(amount) || amount < 0) return toast('Enter a valid amount', 'error');
+      p.payment = { status:'paid', amount, paidAt: Date.now(), paidBy: me.id };
+      p.history = p.history || [];
+      p.history.push({ at: Date.now(), byId: me.id, byName: me.displayName, action:'confirmed cash payment', note: note || null, amount });
+      commit(`${me.displayName} marked a pin as paid (${amount} cash)`);
+      close(); renderView(); toast('Payment recorded', 'ok');
+    }}
+  ]);
+}
+
+/* ==========================================================================
+   PROFILE
+   ========================================================================== */
+function viewProfile(){
+  const target = getUser(ui.profileId) || me;
+  const isSelf = target.id === me.id;
+  const canEdit = isSelf || can('people.manage');
+
+  const myShifts = db.shifts.filter(s => s.userId === target.id);
+  const nowIso = iso(new Date());
+  const upcoming = myShifts.map(s => ({ s, date: addDays(fromISO(s.week), s.day) }))
+    .filter(x => iso(x.date) >= nowIso).sort((a, b) => a.date - b.date);
+  const past = myShifts.map(s => ({ s, date: addDays(fromISO(s.week), s.day) }))
+    .filter(x => iso(x.date) < nowIso).sort((a, b) => b.date - a.date).slice(0, 8);
+
+  const myPins = db.pins.filter(p => p.userId === target.id).sort((a, b) => b.createdAt - a.createdAt);
+  const paidPins = myPins.filter(p => p.payment && p.payment.status === 'paid');
+  const totalCash = paidPins.reduce((sum, p) => sum + (p.payment.amount || 0), 0);
+
+  const availability = new Set(target.availability || []);
+
+  return `
+  <div class="stack" style="gap:16px">
+    <section class="card profile-head">
+      <div style="position:relative">
+        ${avatarHTML(target, 78, 'p-big')}
+        ${isSelf ? `<label class="icon-btn" style="position:absolute;bottom:-4px;right:-6px;background:var(--surface-2);border:1px solid var(--line-2);cursor:pointer" title="Change avatar">
+          ${icon('edit', 15)}<input type="file" accept="image/*" data-avatar-input hidden></label>` : ''}
+      </div>
+      <div style="flex:1;min-width:190px">
+        <div class="row wrap" style="gap:8px">
+          <h2 class="serif" style="font-size:23px">${esc(target.displayName)}</h2>
+          <span class="badge ${ROLES[target.role].badge}">${ROLES[target.role].label}</span>
+        </div>
+        <div class="muted small">@${esc(target.username)} · joined ${fmtShort(new Date(target.createdAt))}</div>
+        <div class="row wrap" style="gap:14px;margin-top:8px">
+          <span class="tiny muted">${upcoming.length} upcoming</span>
+          <span class="tiny muted">${past.length} past</span>
+          <span class="tiny muted">${myPins.length} pins</span>
+          <span class="tiny muted">${totalCash ? totalCash + ' cash received' : 'no cash yet'}</span>
+        </div>
+      </div>
+      ${can('people.manage') && !isSelf ? `<button class="btn sm ghost" data-act="person-edit" data-id="${target.id}">${icon('edit', 14)} Edit</button>` : ''}
+    </section>
+
+    <div class="grid-2">
+      <section class="card pad">
+        <div class="section-title"><h2>Upcoming</h2><div class="line"></div></div>
+        ${upcoming.length ? upcoming.slice(0, 6).map(x => `
+          <div class="list-row">
+            <div style="width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal)">${icon('cal', 16)}</div>
+            <div class="lr-main">
+              <div style="font-weight:700">${DAYS_FULL[x.s.day]} · ${SLOTS.find(s => s.id === x.s.slot).name}</div>
+              <div class="lr-sub">${fmtShort(x.date)} · ${SLOTS.find(s => s.id === x.s.slot).time}</div>
+            </div>
+          </div>`).join('') : `<div class="empty"><span class="em">🌙</span>No upcoming shifts.</div>`}
+      </section>
+
+      <section class="card pad">
+        <div class="section-title"><h2>Availability</h2><div class="line"></div></div>
+        <div class="avail-grid">
+          ${DAYS.map((d, di) => `
+            <div class="avail-cell ${(target.availability || []).some(a => a.startsWith(di + '-')) ? 'on' : ''}" style="grid-column:span 1">
+              <span class="ac-day">${d}</span>
+              ${SLOTS.map(slot => {
+                const key = di + '-' + slot.id;
+                const on = availability.has(key);
+                const disabled = !slot.days.includes(di);
+                return `<button class="avail-dot ${on ? 'on' : ''}" style="${disabled ? 'opacity:.25;cursor:not-allowed' : 'cursor:pointer'}"
+                  data-act="toggle-avail" data-user="${target.id}" data-key="${key}"
+                  ${disabled ? 'disabled' : ''} ${canEdit ? '' : 'disabled'}
+                  title="${DAYS_FULL[di]} · ${slot.name}">${on ? '✓' : ''}</button>`;
+              }).join('')}
+            </div>`).join('')}
+        </div>
+        <div class="avail-legend">
+          <span>● afternoon</span><span>● evening</span><span>● pub crawl (Mon·Wed·Sat)</span>
+        </div>
+        ${canEdit ? `<p class="tiny muted" style="margin-top:8px">Tap a dot to mark yourself available. Syncs live for the auto-scheduler.</p>` : ''}
+      </section>
+    </div>
+
+    <div class="grid-2">
+      <section class="card pad">
+        <div class="section-title"><h2>Payment history</h2><div class="line"></div></div>
+        ${paidPins.length ? paidPins.map(p => `
+          <div class="list-row">
+            <div style="width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal)">${icon('coin', 16)}</div>
+            <div class="lr-main">
+              <div style="font-weight:700">Cash payment</div>
+              <div class="lr-sub">${fmtShort(fromISO(p.date))} · recorded ${fmtStamp(p.payment.paidAt)}</div>
+            </div>
+            <span class="badge paid">${p.payment.amount || '—'}</span>
+          </div>`).join('') : `<div class="empty"><span class="em">🪙</span>No cash payments recorded yet.</div>`}
+      </section>
+
+      <section class="card pad">
+        <div class="section-title"><h2>Past shifts</h2><div class="line"></div></div>
+        ${past.length ? past.map(x => `
+          <div class="list-row">
+            <div class="lr-main">
+              <div style="font-weight:700">${DAYS_FULL[x.s.day]} · ${SLOTS.find(s => s.id === x.s.slot).name}</div>
+              <div class="lr-sub">${fmtShort(x.date)}</div>
+            </div>
+            <span class="badge soft">done</span>
+          </div>`).join('') : `<div class="empty"><span class="em">🎶</span>No past shifts yet.</div>`}
+      </section>
+    </div>
+
+    <section class="card pad">
+      <div class="section-title"><h2>Review pins</h2><div class="line"></div>
+        ${isSelf ? `<button class="btn sm ghost" data-act="new-pin">${icon('plus', 14)} New</button>` : ''}</div>
+      ${myPins.length ? myPins.slice(0, 5).map(p => `
+        <div class="list-row">
+          <div class="lr-main">
+            <div style="font-weight:700">${fmtShort(fromISO(p.date))} ${p.description ? '· ' + esc(p.description.slice(0, 48)) : ''}</div>
+            <div class="lr-sub">${p.payment && p.payment.status === 'paid' ? 'Cash paid' : 'Unpaid'}</div>
+          </div>
+          <span class="badge ${p.status}">${{pending:'Pending', approved:'Approved', rejected:'Needs fix'}[p.status]}</span>
+        </div>`).join('') : `<div class="empty"><span class="em">📌</span>No submissions yet.</div>`}
+    </section>
+  </div>`;
+}
+
+/* ==========================================================================
+   MANAGEMENT
+   ========================================================================== */
+function viewManagement(){
+  if(!can('management')) return `<div class="card"><div class="empty">You don't have access to this area.</div></div>`;
+  const audit = db.audit.slice(0, 25);
+  return `
+  <div class="stack" style="gap:16px">
+    <div class="grid-2">
+      <section class="card pad">
+        <div class="section-title"><h2>Admin passphrase</h2><div class="line"></div></div>
+        <p class="muted small">Used when someone registers as Management. Default is <b>${DEFAULT_ADMIN_PASS}</b>.</p>
+        <form data-form="admin-pass" class="stack" style="margin-top:12px">
+          <label class="field"><span>New passphrase</span>
+            <input type="password" name="p1" minlength="6" required placeholder="At least 6 characters"></label>
+          <label class="field"><span>Repeat</span>
+            <input type="password" name="p2" minlength="6" required></label>
+          <button class="btn primary" type="submit">Update passphrase</button>
+        </form>
+      </section>
+
+      <section class="card pad">
+        <div class="section-title"><h2>Cloud &amp; Data</h2><div class="line"></div></div>
+        <p class="muted small">Synced live via Firebase Firestore across all crew devices, with automatic local backup.</p>
+        <div class="stack" style="margin-top:12px">
+          <button class="btn ghost wide" data-act="force-sync">${icon('spark', 16)} Force push to cloud now</button>
+          <button class="btn ghost wide" data-act="export-data">${icon('archive', 16)} Export backup (JSON)</button>
+          <label class="btn ghost wide" style="cursor:pointer">
+            ${icon('link', 16)} Import backup
+            <input type="file" accept="application/json" data-import-input hidden>
+          </label>
+          <button class="btn primary wide" data-act="seed-demo">${icon('spark', 16)} Load demo crew &amp; weekly events</button>
+          <button class="btn danger wide" data-act="reset-data">${icon('trash', 16)} Reset everything</button>
+        </div>
+      </section>
+    </div>
+
+    <section class="card pad">
+      <div class="section-title"><h2>Activity log</h2><div class="line"></div></div>
+      ${audit.length ? audit.map(a => `
+        <div class="list-row">
+          <div class="lr-main">
+            <div style="font-weight:600">${esc(a.action)}</div>
+            <div class="lr-sub">${esc(a.by)} · ${relTime(a.at)}</div>
+          </div>
+        </div>`).join('') : `<div class="empty">No activity yet.</div>`}
+    </section>
+  </div>`;
+}
+
+/* ==========================================================================
+   DEMO DATA
+   ========================================================================== */
+async function seedDemo(){
+  if(!confirm('Load the demo crew and populate the calendar with the actual weekly events?')) return;
+  
+  const mk = async (name, username, role) => {
+    if(db.users.some(u => u.username === username)) return db.users.find(u => u.username === username);
+    const salt = randSalt();
+    const u = {
+      id: uid('u'), username, displayName: name, role,
+      salt, passHash: await hashPw('demo1234', salt),
+      avatar: null, availability: [], createdAt: Date.now() - Math.random() * 1e9, active: true
+    };
+    db.users.push(u);
+    return u;
+  };
+  
+  const ana   = await mk('Ana Ruiz',       'ana',    'volunteer');
+  const milo  = await mk('Milo Petrov',    'milo',   'volunteer');
+  const june  = await mk('June Park',      'june',   'volunteer');
+  const theo  = await mk('Theo Marsh',     'theo',   'volunteer');
+  const sofia = await mk('Sofia Lindqvist','sofia',  'staff');
+  const kai   = await mk('Kai Nakamura',   'kai',    'staff');
+
+  const crew = [ana, milo, june, theo, sofia, kai];
+  crew.forEach((u) => {
+    u.availability = DAYS.map((_, di) => SLOTS.filter(s => s.days.includes(di) && Math.random() > .35).map(s => di + '-' + s.id)).flat();
+  });
+
+  const wKey = iso(mondayOf(new Date()));
+  const monday = mondayOf(new Date());
+  const pushShift = (day, slot, u) => {
+    const def = SLOTS.find(s => s.id === slot);
+    if(!def.days.includes(day)) return;
+    if(db.shifts.some(s => s.week === wKey && s.day === day && s.slot === slot && s.userId === u.id)) return;
+    db.shifts.push({ id: uid('sh'), week: wKey, day, slot, userId: u.id });
+  };
+  
+  pushShift(0, 'afternoon', ana); pushShift(0, 'evening', milo); pushShift(0, 'pubcrawl', sofia);
+  pushShift(1, 'afternoon', june); pushShift(1, 'evening', theo);
+  pushShift(2, 'afternoon', kai); pushShift(2, 'evening', ana); pushShift(2, 'pubcrawl', milo);
+  pushShift(3, 'afternoon', sofia); pushShift(3, 'evening', june);
+  pushShift(4, 'afternoon', theo); pushShift(4, 'evening', kai);
+  pushShift(5, 'evening', milo); pushShift(5, 'pubcrawl', ana); pushShift(5, 'pubcrawl', june);
+
+  const addEvent = (dayOffset, title, start, end, category, desc, headcount = 3, assignees = []) => {
+    const date = iso(addDays(monday, dayOffset));
+    if(db.events.some(e => e.date === date && e.title === title)) return;
+    db.events.push({
+      id: uid('ev'), title, description: desc, date, start, end,
+      category, headcount, assignees, archived: false, onCalendar: true,
+      createdBy: me.id, createdAt: Date.now()
+    });
+  };
+
+  addEvent(0, 'Pub Quiz / Music Quiz', '21:00', '23:00', 'social', 'Max 5/6 per team. 1st place: Free cocktails. 2nd place: Free beers. Sign up by the bar!', 2, [sofia.id]);
+  addEvent(0, 'Pub Crawl', '23:00', '01:00', 'trip', '150K per person. Free shirts, 3 amazing clubs, free shots & entry. Sign up by the bar!', 3, [ana.id, milo.id]);
+  addEvent(1, 'Music Bingo', '21:00', '23:00', 'social', 'Teams of 6 people. Entry free. Get a bingo line for free shots. Full card for free cocktails.', 2, [june.id]);
+  addEvent(2, 'Pool Party', '15:00', '18:00', 'social', 'DJ spinning live. Happy hour the whole time. Jump in and forget it\'s a Wednesday!', 2, [kai.id]);
+  addEvent(2, 'Pub Quiz / Music Quiz', '21:00', '23:00', 'social', 'Max 5/6 per team. 1st place: Free cocktails. 2nd place: Free beers. Sign up by the bar!', 2, [milo.id]);
+  addEvent(2, 'Pub Crawl', '23:00', '01:00', 'trip', '150K per person. Free shirts, 3 amazing clubs, free shots & entry. Sign up by the bar!', 3, [ana.id, theo.id]);
+  addEvent(3, 'Coffee & Cooking Class', '15:00', '18:00', 'workshop', 'Make Hanoi specialty egg coffee or egg cocoa. Cook delicious fried spring rolls and sweet & sour beef noodles. 300K. Aprons included!', 2, [sofia.id]);
+  addEvent(3, 'Challenge Bingo', '21:00', '23:00', 'social', 'Free to join. Max 6 people per team. Get a line = free shot. Full card = free cocktails.', 2, [june.id]);
+  addEvent(4, 'Happy Hour + Bucket Deal', '20:00', '22:00', 'social', '8:00 PM - 10:00 PM. Buy 2 beers, get 1 free! Cocktails 100K each. House mixers 50K each.', 2, [theo.id]);
+  addEvent(4, 'Ladies Night', '21:00', '23:00', 'social', 'Ladies: first cocktail free. Guys: dress up as a lady = free drink too. DJ spinning all night.', 3, [kai.id, ana.id]);
+  addEvent(5, 'Kahoot Night', '21:00', '23:00', 'social', 'Epic night. Epic people. Epic memories. Max 5/6 per team. Sign up by the bar!', 2, [sofia.id]);
+  addEvent(5, 'Pub Crawl', '23:00', '01:00', 'trip', '150K per person. Free shirts, 3 amazing clubs, free shots & entry. Sign up by the bar!', 3, [milo.id, june.id]);
+  addEvent(6, 'Coffee & Cooking Class', '15:00', '18:00', 'workshop', 'Make Hanoi specialty egg coffee or egg cocoa. Cook delicious fried spring rolls and sweet & sour beef noodles. 300K. Aprons included!', 2, [kai.id]);
+
+  if(!db.pins.some(p => p.userId === june.id)) {
+    db.pins.push({
+      id: uid('pin'), userId: june.id, date: iso(addDays(new Date(), -3)),
+      description: 'Evening shift covered — checked in 14 guests, bar restocked. Review screenshot attached.',
+      link: '', image: null, status: 'pending',
+      payment: { status:'unpaid', amount:null, paidAt:null, paidBy:null },
+      createdAt: Date.now() - 86400000, history: []
+    });
+  }
+
+  commit('Loaded demo crew & actual weekly events');
+  renderApp();
+  toast('Demo crew loaded — passwords are demo1234', 'ok');
+}
+
+/* ==========================================================================
+   EVENT DELEGATION
+   ========================================================================== */
+document.addEventListener('click', e => {
+  const actEl = e.target.closest('[data-act]');
+  if(actEl){
+    const act = actEl.dataset.act;
+    const id = actEl.dataset.id;
+    const handled = handleAction(act, actEl, id, e);
+    if(handled) return;
+  }
+
+  const chip = e.target.closest('[data-chip]');
+  if(chip && can('calendar.manage') && ui.view === 'calendar'){
+    const shiftId = chip.dataset.chip;
+    if(ui.move && ui.move.shiftId === shiftId){
+      ui.move = null;
+      document.querySelectorAll('.move-banner').forEach(b => b.remove());
+      renderView();
+      return;
+    }
+    if(ui.move){
+      swapShifts(ui.move.shiftId, shiftId);
+      return;
+    }
+    ui.move = { shiftId };
+    renderView();
+    return;
+  }
+
+  const cell = e.target.closest('[data-drop]');
+  if(cell && ui.move && can('calendar.manage')){
+    moveShift(ui.move.shiftId, Number(cell.dataset.day), cell.dataset.slot);
+  }
+});
+
+function handleAction(act, el, id, ev){
+  switch(act){
+    case 'nav':
+      ui.view = el.dataset.view;
+      ui.move = null;
+      document.querySelectorAll('.move-banner').forEach(b => b.remove());
+      renderApp();
+      return true;
+    case 'logout': logout(); return true;
+    case 'theme': {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(LS_THEME, next);
+      renderTopbar();
+      return true;
+    }
+    case 'auth-tab':
+      ui.authTab = el.dataset.tab;
+      renderAuth();
+      return true;
+    case 'week-prev': ui.weekOffset--; renderView(); return true;
+    case 'week-next': ui.weekOffset++; renderView(); return true;
+    case 'week-today': ui.weekOffset = 0; renderView(); return true;
+    case 'day-select': ui.mobileDay = Number(el.dataset.day); renderView(); return true;
+    case 'auto-schedule': openAutoScheduleModal(); return true;
+    case 'clear-week': {
+      const monday = addDays(mondayOf(new Date()), ui.weekOffset * 7);
+      const weekKey = iso(monday);
+      if(!confirm(`Clear all shifts for ${fmtShort(monday)} – ${fmtShort(addDays(monday, 6))}?`)) return true;
+      db.shifts = db.shifts.filter(s => s.week !== weekKey);
+      commit(`Cleared shifts for week of ${weekKey}`);
+      renderView();
+      toast('Week cleared', 'info');
+      return true;
+    }
+    case 'assign-open': {
+      const monday = addDays(mondayOf(new Date()), ui.weekOffset * 7);
+      openAssignModal(iso(monday), Number(el.dataset.day), el.dataset.slot);
+      return true;
+    }
+    case 'unassign': ev.stopPropagation(); unassign(id); return true;
+    case 'cancel-move':
+      ui.move = null;
+      document.querySelectorAll('.move-banner').forEach(b => b.remove());
+      renderView();
+      return true;
+    case 'goto-events': ui.view = 'events'; renderApp(); return true;
+    case 'event-filter': ui.eventFilter = el.dataset.filter; renderView(); return true;
+    case 'new-event': openEventModal(null); return true;
+    case 'edit-event': openEventModal(id); return true;
+    case 'event-assign': openEventAssignModal(id); return true;
+    case 'archive-event': {
+      const e2 = db.events.find(x => x.id === id);
+      if(!e2) return true;
+      e2.archived = !e2.archived;
+      commit(`${e2.archived ? 'Archived' : 'Restored'} event “${e2.title}”`);
+      renderView(); toast(e2.archived ? 'Archived' : 'Restored', 'ok');
+      return true;
+    }
+    case 'delete-event': {
+      const e2 = db.events.find(x => x.id === id);
+      if(!e2) return true;
+      if(!confirm(`Delete “${e2.title}” permanently?`)) return true;
+      db.events = db.events.filter(x => x.id !== id);
+      commit(`Deleted event “${e2.title}”`);
+      renderView(); toast('Event deleted', 'ok');
+      return true;
+    }
+    case 'person-add': openPersonModal(null); return true;
+    case 'person-edit': openPersonModal(id); return true;
+    case 'view-profile': ui.profileId = id; ui.view = 'profile'; renderApp(); return true;
+    case 'pin-filter': ui.pinFilter = el.dataset.filter; renderView(); return true;
+    case 'new-pin': openPinModal(); return true;
+    case 'pin-approve': openPinReviewModal(id, 'approve'); return true;
+    case 'pin-reject': openPinReviewModal(id, 'reject'); return true;
+    case 'pin-paid': openPinPaidModal(id); return true;
+    case 'zoom-img': {
+      const p = db.pins.find(x => x.id === id);
+      if(!p || !p.image) return true;
+      const u = getUser(p.userId);
+      openModal(`${u ? u.displayName : 'Crew'} · ${fmtShort(fromISO(p.date))}`,
+        `<img src="${p.image}" style="width:100%;max-height:74vh;object-fit:contain;border-radius:14px">`,
+        [{ label:'Close', kind:'primary' }], null, true);
+      return true;
+    }
+    case 'toggle-avail': {
+      const u = getUser(el.dataset.user);
+      if(!u) return true;
+      if(!(u.id === me.id || can('people.manage'))) return true;
+      const key = el.dataset.key;
+      const set = new Set(u.availability || []);
+      if(set.has(key)) set.delete(key); else set.add(key);
+      u.availability = Array.from(set);
+      saveDB();
+      el.classList.toggle('on');
+      el.textContent = el.classList.contains('on') ? '✓' : '';
+      return true;
+    }
+    case 'force-sync': pushToCloud().then(() => toast('Synced to cloud', 'ok')); return true;
+    case 'seed-demo': seedDemo(); return true;
+    case 'export-data': {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type:'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `theone-crew-${iso(new Date())}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      toast('Backup downloaded', 'ok');
+      return true;
+    }
+    case 'reset-data': {
+      if(!confirm('Erase ALL data? This cannot be undone.')) return true;
+      db = defaultDB();
+      saveDB(true);
+      localStorage.removeItem(LS_SESSION);
+      location.reload();
+      return true;
+    }
+  }
+  return false;
+}
+
+/* ---- forms ---- */
+document.addEventListener('submit', async e => {
+  const form = e.target;
+  const kind = form.dataset.form;
+  if(!kind) return;
+  e.preventDefault();
+
+  if(kind === 'login'){ await handleLogin(form); return; }
+  if(kind === 'register'){ await handleRegister(form); return; }
+
+  if(kind === 'admin-pass'){
+    const p1 = form.p1.value, p2 = form.p2.value;
+    if(p1.length < 6) return toast('Use at least 6 characters', 'error');
+    if(p1 !== p2) return toast('Passphrases do not match', 'error');
+    const salt = randSalt();
+    db.settings.adminPassSalt = salt;
+    db.settings.adminPassHash = await hashPw(p1, salt);
+    commit('Admin passphrase changed');
+    form.reset();
+    toast('Passphrase updated', 'ok');
+    return;
+  }
+});
+
+/* ---- role select & file inputs ---- */
+document.addEventListener('change', e => {
+  if(e.target.name === 'role' && e.target.form && e.target.form.dataset.form === 'register'){
+    const wrap = $('#adminPassWrap');
+    if(wrap) wrap.classList.toggle('hidden', e.target.value !== 'admin');
+  }
+  if(e.target.matches('[data-import-input]')){
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try{
+        const parsed = JSON.parse(reader.result);
+        if(!parsed.users || !Array.isArray(parsed.users)) throw new Error('bad file');
+        db = Object.assign(defaultDB(), parsed);
+        db.settings = Object.assign(defaultDB().settings, parsed.settings || {});
+        commit('Imported a backup');
+        me = db.users.find(u => u.id === me.id) || null;
+        if(me) renderApp(); else renderAuth();
+        toast('Backup imported & synced', 'ok');
+      }catch(err){ toast('That file could not be read', 'error'); }
+    };
+    reader.readAsText(file);
+  }
+  if(e.target.matches('[data-avatar-input]')){
+    const file = e.target.files[0];
+    if(!file) return;
+    compressImage(file, 260, 0.78).then(dataUrl => {
+      const target = getUser(ui.profileId) || me;
+      target.avatar = dataUrl;
+      commit('Updated an avatar');
+      renderApp();
+      toast('Avatar synced', 'ok');
+    }).catch(() => toast('Could not read that image', 'error'));
+  }
+});
+
+/* ---- drag & drop ---- */
+document.addEventListener('dragstart', e => {
+  const chip = e.target.closest('[data-chip]');
+  if(!chip || !can('calendar.manage')) return;
+  ui.dragId = chip.dataset.chip;
+  chip.classList.add('dragging');
+  e.dataTransfer.effectAllowed = 'move';
+  try{ e.dataTransfer.setData('text/plain', chip.dataset.chip); }catch(err){}
+});
+document.addEventListener('dragend', () => {
+  ui.dragId = null;
+  $$('.dragging').forEach(el => el.classList.remove('dragging'));
+  $$('.drop-hover').forEach(el => el.classList.remove('drop-hover'));
+});
+document.addEventListener('dragover', e => {
+  const cell = e.target.closest('[data-drop]');
+  if(cell && can('calendar.manage')){
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    cell.classList.add('drop-hover');
+  }
+});
+document.addEventListener('dragleave', e => {
+  const cell = e.target.closest('[data-drop]');
+  if(cell) cell.classList.remove('drop-hover');
+});
+document.addEventListener('drop', e => {
+  if(!can('calendar.manage')) return;
+  const chipTarget = e.target.closest('[data-chip]');
+  const cell = e.target.closest('[data-drop]');
+  if(!chipTarget && !cell) return;
+  e.preventDefault();
+  $$('.drop-hover').forEach(el => el.classList.remove('drop-hover'));
+  const id = ui.dragId || (e.dataTransfer ? e.dataTransfer.getData('text/plain') : null);
+  if(!id) return;
+  if(chipTarget && chipTarget.dataset.chip !== id){
+    swapShifts(id, chipTarget.dataset.chip);
+  }else if(cell){
+    moveShift(id, Number(cell.dataset.day), cell.dataset.slot);
+  }
+});
+
+/* ---- responsive ---- */
+let resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    const mobile = window.matchMedia('(max-width: 900px)').matches;
+    if(mobile !== ui.isMobile){
+      ui.isMobile = mobile;
+      if(me) renderView();
+    }
+  }, 160);
+});
+
+/* ---- real-time cloud listener ---- */
+function startCloudListener(){
+  if(!cloudDocRef) return;
+  onSnapshot(cloudDocRef, (snap) => {
+    setSyncBadge('live');
+    if(!snap.exists()){
+      if(db.users.length) pushToCloud();
+      return;
+    }
+    const incoming = snap.data();
+    if(!incoming || !incoming.meta) return;
+    if(incoming.meta.rev === db.meta.rev && incoming.meta.updatedAt === db.meta.updatedAt) return;
+
+    isApplyingRemote = true;
+    db = Object.assign(defaultDB(), incoming, {
+      settings: Object.assign(defaultDB().settings, incoming.settings || {})
+    });
+    localStorage.setItem(LS_DB, JSON.stringify(db));
+
+    if(me){
+      const fresh = db.users.find(u => u.id === me.id);
+      if(!fresh || !fresh.active){
+        isApplyingRemote = false;
+        logout();
+        return;
+      }
+      me = fresh;
+      renderApp();
+    } else {
+      renderAuth();
+    }
+    isApplyingRemote = false;
+  }, (err) => {
+    console.warn('Firestore listener error:', err);
+    setSyncBadge('local');
+  });
+}
+
+/* ==========================================================================
+   BOOT
+   ========================================================================== */
+function boot(){
+  db = loadLocalDB();
+  const theme = localStorage.getItem(LS_THEME) || 'dark';
+  document.documentElement.dataset.theme = theme;
+
+  const sid = localStorage.getItem(LS_SESSION);
+  const user = sid ? db.users.find(u => u.id === sid && u.active) : null;
+
+  if(user){
+    me = user;
+    ui.profileId = null;
+    renderApp();
+  }else{
+    renderAuth();
+  }
+  startCloudListener();
+}
+boot();
+
+</script>
+</body>
+</html>
