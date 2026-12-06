@@ -6,7 +6,7 @@
 <title>The One Hostel · Crew Hub</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Lora:wght@400;500&family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
    THE ONE HOSTEL · CREW HUB
@@ -82,6 +82,28 @@ a{color:var(--amber)}
 .stack{display:flex; flex-direction:column; gap:12px}
 .hidden{display:none !important}
 
+/* ---------- logo system ---------- */
+.the-logo { display: inline-flex; flex-direction: column; align-items: flex-end; color: var(--text); user-select: none; }
+.the-logo .main-row { display: flex; align-items: flex-end; line-height: 1; }
+.the-logo .brand-text { font-family: 'Lora', 'Georgia', serif; font-weight: 400; letter-spacing: -0.02em; line-height: 0.85; }
+.the-logo .brand-text .space { display: inline-block; }
+.the-logo .sub-text { font-family: 'Cormorant Garamond', 'Times New Roman', serif; font-weight: 600; letter-spacing: 0.48em; margin-right: -0.48em; text-transform: uppercase; }
+
+.the-logo.sidebar-logo .mark { width: 16px; height: 27.3px; margin-right: 3.3px; margin-bottom: 1.3px; }
+.the-logo.sidebar-logo .brand-text { font-size: 25.3px; }
+.the-logo.sidebar-logo .brand-text .space { width: 7.3px; }
+.the-logo.sidebar-logo .sub-text { font-size: 7px; margin-top: 4.6px; }
+
+.the-logo.auth-logo-custom .mark { width: 24px; height: 41px; margin-right: 5px; margin-bottom: 2px; }
+.the-logo.auth-logo-custom .brand-text { font-size: 38px; }
+.the-logo.auth-logo-custom .brand-text .space { width: 11px; }
+.the-logo.auth-logo-custom .sub-text { font-size: 10.5px; margin-top: 7px; }
+
+.the-logo.mobile-logo-custom .mark { width: 14px; height: 24px; margin-right: 3px; margin-bottom: 1.2px; }
+.the-logo.mobile-logo-custom .brand-text { font-size: 22px; }
+.the-logo.mobile-logo-custom .brand-text .space { width: 6.4px; }
+.the-logo.mobile-logo-custom .sub-text { font-size: 6px; margin-top: 4px; }
+
 /* ---------- app frame ---------- */
 .app{display:grid; grid-template-columns:var(--nav-w) minmax(0,1fr); min-height:100vh}
 .sidebar{
@@ -91,9 +113,6 @@ a{color:var(--amber)}
   z-index:30;
 }
 .brand{display:flex; align-items:center; gap:9px; padding:2px 8px 10px}
-.logo-mark{height:36px; width:auto; color:var(--text); flex:none}
-.brand-main{font-family:var(--font-serif); font-size:23px; line-height:.95; letter-spacing:-.01em}
-.brand-sub{font-size:8.5px; letter-spacing:.42em; color:var(--muted); margin-top:4px; font-weight:600}
 .nav{display:flex; flex-direction:column; gap:3px; overflow-y:auto; flex:1; padding-right:2px}
 .nav-item{
   display:flex; align-items:center; gap:11px; padding:10px 12px; border-radius:14px;
@@ -414,14 +433,15 @@ a{color:var(--amber)}
   <div class="app">
     <aside class="sidebar">
       <div class="brand">
-        <!-- Fixed Logo Mark -->
-        <svg class="logo-mark" viewBox="0 0 100 100" aria-hidden="true">
-          <path d="M 12 40 C 12 20 24 12 42 12 L 42 26 L 34 26 C 26 26 22 32 12 46 Z" fill="currentColor" />
-          <rect x="44" y="26" width="15" height="68" fill="currentColor" />
-        </svg>
-        <div>
-          <div class="brand-main">he One</div>
-          <div class="brand-sub">HOSTEL</div>
+        <div class="the-logo sidebar-logo">
+          <div class="main-row">
+            <svg class="mark" viewBox="0 0 60 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M 38 4 H 52 C 50 24, 34 40, 10 40 H 2 V 28 H 10 C 26 28, 36 18, 38 4 Z" fill="currentColor"/>
+              <path d="M 52 24 V 96 H 31 V 43 C 40 39, 47 32, 52 24 Z" fill="currentColor"/>
+            </svg>
+            <div class="brand-text">he<span class="space"></span>One</div>
+          </div>
+          <div class="sub-text">HOSTEL</div>
         </div>
       </div>
       <nav class="nav" id="navMain"></nav>
@@ -766,14 +786,15 @@ function renderAuth(){
     <div class="auth-wrap">
       <div class="auth-card card">
         <div class="auth-logo">
-          <!-- Fixed Logo Mark -->
-          <svg class="logo-mark" viewBox="0 0 100 100" aria-hidden="true" style="height:42px">
-            <path d="M 12 40 C 12 20 24 12 42 12 L 42 26 L 34 26 C 26 26 22 32 12 46 Z" fill="currentColor" />
-            <rect x="44" y="26" width="15" height="68" fill="currentColor" />
-          </svg>
-          <div>
-            <div class="brand-main" style="font-size:30px">he One</div>
-            <div class="brand-sub">HOSTEL</div>
+          <div class="the-logo auth-logo-custom">
+            <div class="main-row">
+              <svg class="mark" viewBox="0 0 60 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M 38 4 H 52 C 50 24, 34 40, 10 40 H 2 V 28 H 10 C 26 28, 36 18, 38 4 Z" fill="currentColor"/>
+                <path d="M 52 24 V 96 H 31 V 43 C 40 39, 47 32, 52 24 Z" fill="currentColor"/>
+              </svg>
+              <div class="brand-text">he<span class="space"></span>One</div>
+            </div>
+            <div class="sub-text">HOSTEL</div>
           </div>
         </div>
         <p class="auth-sub">Crew hub · shifts, events &amp; good nights</p>
@@ -902,11 +923,16 @@ function renderTopbar(){
   const theme = document.documentElement.dataset.theme;
   $('#topbar').innerHTML = `
     <div class="brand-mobile row" style="gap:8px">
-      <!-- Fixed Logo Mark -->
-      <svg class="logo-mark" viewBox="0 0 100 100" style="height:26px">
-        <path d="M 12 40 C 12 20 24 12 42 12 L 42 26 L 34 26 C 26 26 22 32 12 46 Z" fill="currentColor" />
-        <rect x="44" y="26" width="15" height="68" fill="currentColor" />
-      </svg>
+      <div class="the-logo mobile-logo-custom">
+        <div class="main-row">
+          <svg class="mark" viewBox="0 0 60 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M 38 4 H 52 C 50 24, 34 40, 10 40 H 2 V 28 H 10 C 26 28, 36 18, 38 4 Z" fill="currentColor"/>
+            <path d="M 52 24 V 96 H 31 V 43 C 40 39, 47 32, 52 24 Z" fill="currentColor"/>
+          </svg>
+          <div class="brand-text">he<span class="space"></span>One</div>
+        </div>
+        <div class="sub-text">HOSTEL</div>
+      </div>
     </div>
     <h1 class="serif">${title}</h1>
     <div class="spacer"></div>
