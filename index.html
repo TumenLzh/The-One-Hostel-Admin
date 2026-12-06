@@ -140,6 +140,19 @@ a{color:var(--amber)}
 .topbar h1{font-size:19px}
 .view{padding:22px 22px 90px; width:100%; max-width:1240px; margin:0 auto; flex:1}
 
+/* ---------- sync pill ---------- */
+.sync-pill{
+  display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px;
+  font-size:11.5px; font-weight:700; background:var(--surface-2); border:1px solid var(--line); color:var(--muted);
+}
+.sync-pill .sync-dot{width:7px; height:7px; border-radius:50%; background:var(--muted)}
+.sync-pill.live{color:var(--ok); border-color:color-mix(in srgb, var(--ok) 35%, transparent)}
+.sync-pill.live .sync-dot{background:var(--ok); box-shadow:0 0 8px var(--ok)}
+.sync-pill.syncing{color:var(--amber)}
+.sync-pill.syncing .sync-dot{background:var(--amber)}
+.sync-pill.local{color:var(--lav)}
+.sync-pill.local .sync-dot{background:var(--lav)}
+
 /* ---------- atoms ---------- */
 .card{
   background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg);
@@ -489,13 +502,13 @@ a{color:var(--amber)}
 <div id="modalRoot" hidden></div>
 <div id="toasts"></div>
 
-<script>
+<script type="module">
 /* ============================================================================
-   THE ONE HOSTEL · CREW HUB
-   Single-file app. localStorage persistence. Role-enforced client logic.
+   THE ONE HOSTEL · CREW HUB v3.0
+   Real-Time Firebase Firestore Sync (Dynamic Config) + Roster Registry
    ========================================================================== */
-(function(){
-'use strict';
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
 /* ------------------------------------------------------------------ utils */
 const $  = (s, r = document) => r.querySelector(s);
@@ -552,14 +565,14 @@ function relTime(ts){
   return Math.round(h/24) + 'd ago';
 }
 
-/* ---- crypto (with graceful fallback for odd file:// contexts) ---- */
+/* ---- crypto ---- */
 async function sha256(str){
   try{
     if(window.crypto && crypto.subtle){
       const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
       return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
     }
-  }catch(e){ /* fall through */ }
+  }catch(e){}
   let h1 = 0x811c9dc5, h2 = 0x01000193;
   for(let i = 0; i < str.length; i++){
     h1 ^= str.charCodeAt(i); h1 = Math.imul(h1, 16777619) >>> 0;
@@ -610,21 +623,101 @@ const ICONS = {
   clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   archive:'<rect x="3.5" y="4.5" width="17" height="4" rx="1.5"/><path d="M5.5 8.5V19a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5V8.5"/>',
   spark:'<path d="M12 3v5M12 16v5M3 12h5M16 12h5M6.2 6.2l3 3M14.8 14.8l3 3M17.8 6.2l-3 3M9.2 14.8l-3 3"/>',
-  wand:'<path d="m15 4-1 2-2 1 2 1 1 2 1-2 2-1-2-1-1-2zM5 14l9-9 4 4-9 9H5v-4z"/>'
+  wand:'<path d="m15 4-1 2-2 1 2 1 1 2 1-2 2-1-2-1-1-2zM5 14l9-9 4 4-9 9H5v-4z"/>',
+  cloud:'<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>'
 };
 function icon(name, size = 20){
   return `<svg class="ic" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none"
     stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ''}</svg>`;
 }
 
-/* --------------------------------------------------------------- storage */
-const LS_DB = 'theone.db.v3';
-const LS_SESSION = 'theone.session.v3';
+/* --------------------------------------------------------------- storage & sync */
+const LS_DB = 'theone.db.v4';
+const LS_SESSION = 'theone.session.v4';
 const LS_THEME = 'theone.theme.v1';
+const LS_FB_CONFIG = 'theone.fbconfig';
+
+let fbApp = null;
+let firestoreDb = null;
+let cloudDocRef = null;
+let unsubscribeSnapshot = null;
+let syncState = 'local'; // 'live' | 'syncing' | 'local'
+let isApplyingRemote = false;
+
+function initFirebase(configStr){
+  try {
+    if(unsubscribeSnapshot) unsubscribeSnapshot();
+    if(!configStr) throw new Error('No config');
+    const config = JSON.parse(configStr);
+    
+    if(!config.apiKey || !config.projectId) throw new Error('Invalid config');
+    
+    fbApp = initializeApp(config);
+    firestoreDb = getFirestore(fbApp);
+    cloudDocRef = doc(firestoreDb, 'theone_crew_hub', 'main_state');
+    
+    setSyncBadge('syncing');
+    
+    // Listen for real-time changes
+    unsubscribeSnapshot = onSnapshot(cloudDocRef, (docSnap) => {
+      if(docSnap.exists()){
+        const remoteData = docSnap.data();
+        if(remoteData.meta && db.meta && remoteData.meta.rev > db.meta.rev){
+          isApplyingRemote = true;
+          db = Object.assign(defaultDB(), remoteData);
+          db.settings = Object.assign(defaultDB().settings, remoteData.settings || {});
+          localStorage.setItem(LS_DB, JSON.stringify(db)); // Cache locally
+          
+          if(me){
+            const fresh = db.users.find(u => u.id === me.id);
+            if(!fresh || !fresh.active){ logout(); return; }
+            me = fresh;
+            renderApp(); // Re-render with new data
+            toast('Synced with cloud', 'info');
+          }
+          isApplyingRemote = false;
+        }
+      } else {
+        // Doc doesn't exist, push local state
+        pushToCloud();
+      }
+      setSyncBadge('live');
+    }, (error) => {
+      console.error("Firestore error:", error);
+      setSyncBadge('local');
+    });
+    
+  } catch (err) {
+    console.warn('Firebase init failed:', err.message);
+    setSyncBadge('local');
+  }
+}
+
+async function pushToCloud(){
+  if(!cloudDocRef || isApplyingRemote) return;
+  try{
+    setSyncBadge('syncing');
+    const cleanPayload = JSON.parse(JSON.stringify(db));
+    await setDoc(cloudDocRef, cleanPayload);
+    setSyncBadge('live');
+  }catch(err){
+    console.warn('Cloud push failed:', err);
+    setSyncBadge('local');
+  }
+}
+
+function setSyncBadge(state){
+  syncState = state;
+  const pill = $('#syncPill');
+  if(!pill) return;
+  pill.className = 'sync-pill ' + state;
+  const label = state === 'live' ? 'Live Cloud' : state === 'syncing' ? 'Syncing…' : 'Local Mode';
+  pill.innerHTML = `<span class="sync-dot"></span><span>${label}</span>`;
+}
 
 function defaultDB(){
   return {
-    version: 3,
+    version: 4,
     users: [],
     shifts: [],
     events: [],       // Scheduled instances
@@ -639,6 +732,7 @@ function defaultDB(){
     meta: { rev: 0, updatedAt: Date.now() }
   };
 }
+
 function loadDB(){
   try{
     const raw = localStorage.getItem(LS_DB);
@@ -648,27 +742,29 @@ function loadDB(){
       settings: Object.assign(defaultDB().settings, parsed.settings || {})
     });
   }catch(e){
-    console.warn('DB load failed, starting fresh', e);
     return defaultDB();
   }
 }
+
 let saveTimer = null;
 function saveDB(immediate){
   const write = () => {
-    db.meta.rev = (db.meta.rev || 0) + 1;
-    db.meta.updatedAt = Date.now();
+    if(!isApplyingRemote){
+      db.meta.rev = (db.meta.rev || 0) + 1;
+      db.meta.updatedAt = Date.now();
+    }
     try{
       localStorage.setItem(LS_DB, JSON.stringify(db));
     }catch(err){
-      toast('Storage is full — try removing some images', 'error');
-      console.error(err);
+      toast('Storage full — try smaller photos', 'error');
     }
+    if(!isApplyingRemote) pushToCloud();
   };
   if(immediate){ clearTimeout(saveTimer); write(); return; }
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(write, 220); // autosave debounce
+  saveTimer = setTimeout(write, 250);
 }
-/** Commit a change + audit trail, then persist. */
+
 function commit(auditMsg){
   if(auditMsg){
     db.audit.unshift({ at: Date.now(), by: me ? me.displayName : 'system', action: auditMsg });
@@ -685,7 +781,7 @@ const ui = {
   authTab: 'login',
   weekOffset: 0,
   mobileDay: (new Date().getDay() + 6) % 7,
-  move: null,           // { shiftId } — selection-based move
+  move: null,
   profileId: null,
   pinFilter: 'all',
   dragId: null,
@@ -952,6 +1048,7 @@ function renderNav(){
 function renderTopbar(){
   const title = (NAV.find(n => n.id === ui.view) || NAV[0]).label;
   const theme = document.documentElement.dataset.theme;
+  const syncLabel = syncState === 'live' ? 'Live Cloud' : syncState === 'syncing' ? 'Syncing…' : 'Local Mode';
   $('#topbar').innerHTML = `
     <div class="brand-mobile row" style="gap:8px">
       <div class="the-logo mobile-logo-custom">
@@ -967,6 +1064,9 @@ function renderTopbar(){
     </div>
     <h1 class="serif">${title}</h1>
     <div class="spacer"></div>
+    <div id="syncPill" class="sync-pill ${syncState}" title="Real-time cloud sync status">
+      <span class="sync-dot"></span><span>${syncLabel}</span>
+    </div>
     <button class="icon-btn" data-act="theme" title="Toggle theme">${icon(theme === 'dark' ? 'sun' : 'moon', 19)}</button>
     <button class="icon-btn" data-act="nav" data-view="profile" title="My profile">${avatarHTML(me, 30)}</button>`;
 }
@@ -1326,6 +1426,22 @@ function openAssignModal(weekKey, day, slotId){
 /* ==========================================================================
    EVENT ROSTER (Templates)
    ========================================================================== */
+const DEFAULT_ROSTER = [
+  { title: 'Pub Quiz / Music Quiz', defaultDay: 0, start: '21:00', end: '23:00', category: 'social', description: 'Max 5/6 per team. 1st place: Free cocktails. 2nd place: Free beers.', headcount: 2 },
+  { title: 'Pub Crawl', defaultDay: 0, start: '23:00', end: '01:00', category: 'trip', description: '150K per person. Free shirts, 3 amazing clubs, free shots & entry.', headcount: 3 },
+  { title: 'Music Bingo', defaultDay: 1, start: '21:00', end: '23:00', category: 'social', description: 'Teams of 6. Bingo line = free shots. Full card = free cocktails.', headcount: 2 },
+  { title: 'Pool Party', defaultDay: 2, start: '15:00', end: '18:00', category: 'social', description: 'DJ spinning live. Happy hour the whole time.', headcount: 2 },
+  { title: 'Pub Quiz / Music Quiz', defaultDay: 2, start: '21:00', end: '23:00', category: 'social', description: 'Max 5/6 per team. 1st place: Free cocktails. 2nd place: Free beers.', headcount: 2 },
+  { title: 'Pub Crawl', defaultDay: 2, start: '23:00', end: '01:00', category: 'trip', description: '150K per person. Free shirts, 3 amazing clubs, free shots & entry.', headcount: 3 },
+  { title: 'Coffee & Cooking Class', defaultDay: 3, start: '15:00', end: '18:00', category: 'workshop', description: 'Egg coffee & fried spring rolls. 300K. Aprons included!', headcount: 2 },
+  { title: 'Challenge Bingo', defaultDay: 3, start: '21:00', end: '23:00', category: 'social', description: 'Free to join. Get a line = free shot. Full card = free cocktails.', headcount: 2 },
+  { title: 'Happy Hour + Bucket Deal', defaultDay: 4, start: '20:00', end: '22:00', category: 'social', description: 'Buy 2 beers, get 1 free! Cocktails 100K. House mixers 50K.', headcount: 2 },
+  { title: 'Ladies Night', defaultDay: 4, start: '21:00', end: '23:00', category: 'social', description: 'Ladies: first cocktail free. Guys: dress up = free drink.', headcount: 3 },
+  { title: 'Kahoot Night', defaultDay: 5, start: '21:00', end: '23:00', category: 'social', description: 'Epic night. Epic people. Max 5/6 per team.', headcount: 2 },
+  { title: 'Pub Crawl', defaultDay: 5, start: '23:00', end: '01:00', category: 'trip', description: '150K per person. Free shirts, 3 amazing clubs, free shots & entry.', headcount: 3 },
+  { title: 'Coffee & Cooking Class', defaultDay: 6, start: '15:00', end: '18:00', category: 'workshop', description: 'Egg coffee & fried spring rolls. 300K. Aprons included!', headcount: 2 },
+];
+
 function viewRoster(){
   const templates = db.eventRegistry || [];
   return `
@@ -1359,9 +1475,32 @@ function viewRoster(){
       : `<div class="card"><div class="empty">
            <span class="em">🎺</span>
            No templates yet. Add your first recurring event.
-           ${can('events.create') ? '<button class="btn sm primary" data-act="new-template" style="margin-top:8px">Create Template</button>' : ''}
+           ${can('events.create') ? `<div class="row" style="margin-top:12px;gap:8px">
+             <button class="btn sm primary" data-act="new-template">Create Template</button>
+             <button class="btn sm ghost" data-act="load-default-roster">Load Default Roster</button>
+           </div>` : ''}
          </div></div>`}
   </div>`;
+}
+
+function loadDefaultRoster(){
+  if(!confirm('Add the standard The One Hostel weekly events to your registry? (Pub Quiz, Ladies Night, etc.)')) return;
+  if(!db.eventRegistry) db.eventRegistry = [];
+  
+  let added = 0;
+  DEFAULT_ROSTER.forEach(tpl => {
+    if(db.eventRegistry.some(t => t.title === tpl.title && t.defaultDay === tpl.defaultDay)) return;
+    db.eventRegistry.push({ id: uid('tpl'), ...tpl });
+    added++;
+  });
+  
+  if(added){
+    commit(`Loaded ${added} default roster templates`);
+    renderView();
+    toast('Default roster loaded', 'ok');
+  } else {
+    toast('Default roster already exists', 'info');
+  }
 }
 
 function openTemplateModal(tplId){
@@ -2060,6 +2199,8 @@ function viewProfile(){
 function viewManagement(){
   if(!can('management')) return `<div class="card"><div class="empty">You don't have access to this area.</div></div>`;
   const audit = db.audit.slice(0, 25);
+  const fbConfig = localStorage.getItem(LS_FB_CONFIG);
+  
   return `
   <div class="stack" style="gap:16px">
     <div class="grid-2">
@@ -2076,30 +2217,45 @@ function viewManagement(){
       </section>
 
       <section class="card pad">
-        <div class="section-title"><h2>Data</h2><div class="line"></div></div>
-        <p class="muted small">Everything lives in this browser's storage. Export a backup before clearing anything.</p>
+        <div class="section-title"><h2>Cloud Sync (Firebase)</h2><div class="line"></div></div>
+        <p class="muted small">To sync across devices, paste your Firebase Web App config below. If empty, the app runs in Local Mode.</p>
+        <form data-form="fb-config" class="stack" style="margin-top:12px">
+          <label class="field"><span>Firebase Config JSON</span>
+            <textarea name="config" rows="3" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","storageBucket":"...","messagingSenderId":"...","appId":"..."}'>${fbConfig || ''}</textarea></label>
+          <div class="row">
+            <button class="btn primary sm" type="submit">Connect</button>
+            ${fbConfig ? `<button class="btn danger sm" type="button" data-act="clear-fb-config">Disconnect</button>` : ''}
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <div class="grid-2">
+      <section class="card pad">
+        <div class="section-title"><h2>Data Management</h2><div class="line"></div></div>
+        <p class="muted small">Export a JSON backup before clearing anything.</p>
         <div class="stack" style="margin-top:12px">
           <button class="btn ghost wide" data-act="export-data">${icon('archive', 16)} Export backup (JSON)</button>
           <label class="btn ghost wide" style="cursor:pointer">
             ${icon('link', 16)} Import backup
             <input type="file" accept="application/json" data-import-input hidden>
           </label>
-          <button class="btn primary wide" data-act="seed-demo">${icon('spark', 16)} Load demo crew &amp; weekly roster</button>
+          <button class="btn primary wide" data-act="load-default-roster">${icon('star', 16)} Load Default Event Roster</button>
           <button class="btn danger wide" data-act="reset-data">${icon('trash', 16)} Reset everything</button>
         </div>
       </section>
-    </div>
 
-    <section class="card pad">
-      <div class="section-title"><h2>Activity log</h2><div class="line"></div></div>
-      ${audit.length ? audit.map(a => `
-        <div class="list-row">
-          <div class="lr-main">
-            <div style="font-weight:600">${esc(a.action)}</div>
-            <div class="lr-sub">${esc(a.by)} · ${relTime(a.at)}</div>
-          </div>
-        </div>`).join('') : `<div class="empty">No activity yet.</div>`}
-    </section>
+      <section class="card pad">
+        <div class="section-title"><h2>Activity log</h2><div class="line"></div></div>
+        ${audit.length ? audit.map(a => `
+          <div class="list-row">
+            <div class="lr-main">
+              <div style="font-weight:600">${esc(a.action)}</div>
+              <div class="lr-sub">${esc(a.by)} · ${relTime(a.at)}</div>
+            </div>
+          </div>`).join('') : `<div class="empty">No activity yet.</div>`}
+      </section>
+    </div>
   </div>`;
 }
 
@@ -2107,7 +2263,7 @@ function viewManagement(){
    DEMO DATA
    ========================================================================== */
 async function seedDemo(){
-  if(!confirm('Load the demo crew and populate the Event Roster with the actual weekly events from the posters? This will also auto-schedule them onto the calendar.')) return;
+  if(!confirm('Load the demo crew, populate the Event Roster, and schedule them onto this week\\'s calendar?')) return;
   
   const mk = async (name, username, role) => {
     if(db.users.some(u => u.username === username)) return db.users.find(u => u.username === username);
@@ -2133,24 +2289,11 @@ async function seedDemo(){
     u.availability = DAYS.map((_, di) => SLOTS.filter(s => s.days.includes(di) && Math.random() > .45).map(s => di + '-' + s.id)).flat();
   });
 
-  // Create Registry Templates
-  const templates = [
-    { title: 'Pub Quiz / Music Quiz', defaultDay: 0, start: '21:00', end: '23:00', category: 'social', description: 'Max 5/6 per team. 1st place: Free cocktails. 2nd place: Free beers.', headcount: 2 },
-    { title: 'Pub Crawl', defaultDay: 0, start: '23:00', end: '01:00', category: 'trip', description: '150K per person. Free shirts, 3 amazing clubs, free shots & entry.', headcount: 3 },
-    { title: 'Music Bingo', defaultDay: 1, start: '21:00', end: '23:00', category: 'social', description: 'Teams of 6. Bingo line = free shots. Full card = free cocktails.', headcount: 2 },
-    { title: 'Pool Party', defaultDay: 2, start: '15:00', end: '18:00', category: 'social', description: 'DJ spinning live. Happy hour the whole time.', headcount: 2 },
-    { title: 'Pub Quiz / Music Quiz', defaultDay: 2, start: '21:00', end: '23:00', category: 'social', description: 'Max 5/6 per team. 1st place: Free cocktails. 2nd place: Free beers.', headcount: 2 },
-    { title: 'Pub Crawl', defaultDay: 2, start: '23:00', end: '01:00', category: 'trip', description: '150K per person. Free shirts, 3 amazing clubs, free shots & entry.', headcount: 3 },
-    { title: 'Coffee & Cooking Class', defaultDay: 3, start: '15:00', end: '18:00', category: 'workshop', description: 'Egg coffee & fried spring rolls. 300K. Aprons included!', headcount: 2 },
-    { title: 'Challenge Bingo', defaultDay: 3, start: '21:00', end: '23:00', category: 'social', description: 'Free to join. Get a line = free shot. Full card = free cocktails.', headcount: 2 },
-    { title: 'Happy Hour + Bucket Deal', defaultDay: 4, start: '20:00', end: '22:00', category: 'social', description: 'Buy 2 beers, get 1 free! Cocktails 100K. House mixers 50K.', headcount: 2 },
-    { title: 'Ladies Night', defaultDay: 4, start: '21:00', end: '23:00', category: 'social', description: 'Ladies: first cocktail free. Guys: dress up = free drink.', headcount: 3 },
-    { title: 'Kahoot Night', defaultDay: 5, start: '21:00', end: '23:00', category: 'social', description: 'Epic night. Epic people. Max 5/6 per team.', headcount: 2 },
-    { title: 'Pub Crawl', defaultDay: 5, start: '23:00', end: '01:00', category: 'trip', description: '150K per person. Free shirts, 3 amazing clubs, free shots & entry.', headcount: 3 },
-    { title: 'Coffee & Cooking Class', defaultDay: 6, start: '15:00', end: '18:00', category: 'workshop', description: 'Egg coffee & fried spring rolls. 300K. Aprons included!', headcount: 2 },
-  ];
-
-  db.eventRegistry = templates.map(t => ({ id: uid('tpl'), ...t }));
+  if(!db.eventRegistry) db.eventRegistry = [];
+  DEFAULT_ROSTER.forEach(tpl => {
+    if(db.eventRegistry.some(t => t.title === tpl.title && t.defaultDay === tpl.defaultDay)) return;
+    db.eventRegistry.push({ id: uid('tpl'), ...tpl });
+  });
 
   // Auto-schedule for this week
   const wKey = iso(mondayOf(new Date()));
@@ -2159,6 +2302,8 @@ async function seedDemo(){
   db.eventRegistry.forEach(tpl => {
     if(tpl.defaultDay === null) return;
     const targetDate = iso(addDays(monday, tpl.defaultDay));
+    if(db.events.some(e => e.date === targetDate && e.title === tpl.title)) return;
+    
     db.events.push({
       id: uid('ev'), title: tpl.title, description: tpl.description,
       date: targetDate, start: tpl.start, end: tpl.end, category: tpl.category,
@@ -2291,6 +2436,7 @@ function handleAction(act, el, id, ev){
       renderView(); toast('Template deleted', 'ok');
       return true;
     }
+    case 'load-default-roster': loadDefaultRoster(); return true;
 
     case 'event-assign': openEventAssignModal(id); return true;
     case 'person-add': openPersonModal(null); return true;
@@ -2325,6 +2471,10 @@ function handleAction(act, el, id, ev){
       toast('Backup downloaded', 'ok');
       return true;
     }
+    case 'clear-fb-config':
+      localStorage.removeItem(LS_FB_CONFIG);
+      location.reload();
+      return true;
     case 'reset-data': {
       if(!confirm('Erase ALL data in this browser? This cannot be undone.')) return true;
       localStorage.removeItem(LS_DB);
@@ -2356,6 +2506,21 @@ document.addEventListener('submit', async e => {
     commit('Admin passphrase changed');
     form.reset();
     toast('Passphrase updated', 'ok');
+    return;
+  }
+
+  if(kind === 'fb-config'){
+    const configStr = form.config.value.trim();
+    if(!configStr) return toast('Paste a Firebase config JSON', 'error');
+    try {
+      const parsed = JSON.parse(configStr);
+      if(!parsed.apiKey || !parsed.projectId) throw new Error('Missing apiKey or projectId');
+      localStorage.setItem(LS_FB_CONFIG, configStr);
+      toast('Connecting to Firebase...', 'info');
+      setTimeout(() => location.reload(), 1000);
+    } catch(err) {
+      toast('Invalid JSON or missing keys', 'error');
+    }
     return;
   }
 });
@@ -2477,6 +2642,14 @@ function boot(){
   db = loadDB();
   const theme = localStorage.getItem(LS_THEME) || 'dark';
   document.documentElement.dataset.theme = theme;
+
+  // Try to initialize Firebase if config exists
+  const fbConfig = localStorage.getItem(LS_FB_CONFIG);
+  if(fbConfig) {
+    initFirebase(fbConfig);
+  } else {
+    setSyncBadge('local');
+  }
 
   const sid = localStorage.getItem(LS_SESSION);
   const user = sid ? db.users.find(u => u.id === sid && u.active) : null;
