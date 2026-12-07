@@ -26,8 +26,7 @@
   --scrim:rgba(8,7,12,.65);
   --shadow-1:0 6px 20px rgba(0,0,0,.22);
   --shadow-2:0 16px 42px rgba(0,0,0,.38);
-  --r-lg:18px; --r-xl:24px; --nav-w:240px; --t:.22s cubic-bezier(.25,.8,.25,1);
-  --theme-t:.38s cubic-bezier(.4,0,.2,1);
+  --r-lg:18px; --r-xl:24px; --nav-w:240px; --t:.2s ease; --theme-t:.26s ease;
   --font-sans:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
   --font-serif:'Lora',Georgia,serif;
   color-scheme:dark;
@@ -47,56 +46,20 @@ html[data-theme="light"]{
   --scrim:rgba(60,52,40,.34);
   color-scheme:light;
 }
-
-/* Synchronized, even dark/light theme transition across all surfaces */
-html.theme-anim,
-html.theme-anim body,
-html.theme-anim .sidebar,
-html.theme-anim .topbar,
-html.theme-anim .bottomnav,
-html.theme-anim .card,
-html.theme-anim .shift-cell,
-html.theme-anim .cal-dayhead,
-html.theme-anim .day-pill,
-html.theme-anim .chip,
-html.theme-anim .btn,
-html.theme-anim .nav-item,
-html.theme-anim .bn-item,
-html.theme-anim .badge,
-html.theme-anim .avail-cell,
-html.theme-anim .avail-dot,
-html.theme-anim .modal,
-html.theme-anim input,
-html.theme-anim select,
-html.theme-anim textarea {
-  transition:
-    background-color var(--theme-t),
-    background var(--theme-t),
-    color var(--theme-t),
-    border-color var(--theme-t),
-    box-shadow var(--theme-t) !important;
-}
-
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{
-  margin:0; background:var(--bg); color:var(--text);
+  margin:0; background-color:var(--bg); color:var(--text);
   font-family:var(--font-sans); font-size:15px; line-height:1.45;
   -webkit-font-smoothing:antialiased;
-  overflow-x:hidden;
-  position:relative;
-}
-/* Ambient lofi background orbs (smoothly transitions opacity/colors) */
-body::before{
-  content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
-  background:
+  background-image:
     radial-gradient(1100px 560px at 84% -12%, var(--amber-soft), transparent 62%),
     radial-gradient(900px 500px at -8% 104%, var(--lav-soft), transparent 58%),
     radial-gradient(700px 420px at 50% 50%, var(--teal-soft), transparent 70%);
-  transition:opacity var(--theme-t);
+  background-attachment:fixed;
+  transition:background-color var(--theme-t), color var(--theme-t);
+  overflow-x:hidden;
 }
-#authRoot, #appRoot{position:relative; z-index:1}
-
 ::selection{background:var(--amber-soft); color:var(--text)}
 h1,h2,h3,h4{margin:0; font-weight:700; letter-spacing:-.01em}
 p{margin:0}
@@ -116,53 +79,8 @@ a{color:var(--amber)}
 .avatars-stack{display:inline-flex; align-items:center}
 .avatars-stack .avatar + .avatar{margin-left:-7px}
 
-/* ---------- lofi minimalistic animations ---------- */
-@keyframes viewFadeSlide{
-  from{opacity:0; transform:translateY(8px)}
-  to{opacity:1; transform:translateY(0)}
-}
-@keyframes cardRise{
-  from{opacity:0; transform:translateY(10px) scale(.992)}
-  to{opacity:1; transform:translateY(0) scale(1)}
-}
-@keyframes lofiFloat{
-  0%,100%{transform:translateY(0) rotate(0deg)}
-  50%{transform:translateY(-4px) rotate(1.5deg)}
-}
-@keyframes zzzDrift{
-  0%,100%{transform:translate(0,0) scale(1); opacity:.65}
-  50%{transform:translate(3px,-5px) scale(1.08); opacity:1}
-}
-@keyframes themeSpin{
-  0%{transform:rotate(-35deg) scale(.85); opacity:.4}
-  100%{transform:rotate(0deg) scale(1); opacity:1}
-}
-.view-enter{animation:viewFadeSlide .28s cubic-bezier(.22,1,.36,1) both}
-.view-enter .card{animation:cardRise .34s cubic-bezier(.22,1,.36,1) both}
-.view-enter .card:nth-child(2){animation-delay:.04s}
-.view-enter .card:nth-child(3){animation-delay:.08s}
-.view-enter .card:nth-child(4){animation-delay:.12s}
-.view-enter .card:nth-child(5){animation-delay:.15s}
-.view-enter .card:nth-child(6){animation-delay:.18s}
-.floaty{animation:lofiFloat 5.5s ease-in-out infinite}
-.zzz-anim{animation:zzzDrift 3.6s ease-in-out infinite; display:inline-block}
-.theme-icon-pop{animation:themeSpin .35s cubic-bezier(.22,1,.36,1)}
-
-/* ---------- lofi hostel sticker badges ---------- */
-.lofi-sticker{
-  display:inline-flex; align-items:center; justify-content:center;
-  border-radius:16px; background:var(--surface-2); border:1px solid var(--line-2);
-  box-shadow:var(--shadow-1); flex:none; position:relative;
-}
-.lofi-sticker svg{display:block}
-.hero-sticker-box{
-  display:flex; align-items:center; gap:10px; padding:10px 14px;
-  border-radius:18px; background:color-mix(in srgb, var(--surface-2) 85%, transparent);
-  border:1px solid var(--line-2);
-}
-
 /* ---------- logo system ---------- */
-.the-logo { display: inline-flex; flex-direction: column; align-items: flex-end; color: var(--text); user-select: none; }
+.the-logo { display: inline-flex; flex-direction: column; align-items: flex-end; color: var(--text); user-select: none; transition:color var(--theme-t); }
 .the-logo .main-row { display: flex; align-items: flex-end; line-height: 1; }
 .the-logo .brand-text { font-family: 'Lora', 'Georgia', serif; font-weight: 400; letter-spacing: -0.02em; line-height: 0.85; }
 .the-logo .brand-text .space { display: inline-block; }
@@ -188,25 +106,23 @@ a{color:var(--amber)}
 .sidebar{
   position:sticky; top:0; height:100vh; display:flex; flex-direction:column; gap:20px;
   padding:22px 14px; border-right:1px solid var(--line);
-  background:var(--bg-2);
+  background-color:var(--bg-2);
+  transition:background-color var(--theme-t), border-color var(--theme-t);
   z-index:30;
 }
 .brand{display:flex; align-items:center; gap:9px; padding:2px 8px 10px}
-.nav{display:flex; flex-direction:column; gap:4px; overflow-y:auto; flex:1; padding-right:2px}
+.nav{display:flex; flex-direction:column; gap:3px; overflow-y:auto; flex:1; padding-right:2px}
 .nav-item{
   display:flex; align-items:center; gap:11px; padding:10px 12px; border-radius:14px;
   color:var(--text-2); font-weight:600; font-size:14.5px; width:100%; text-align:left;
-  position:relative;
-  transition:background var(--t), color var(--t), transform .18s ease, box-shadow var(--t);
+  transition:background var(--t), background-color var(--theme-t), color var(--t), transform var(--t), box-shadow var(--theme-t);
 }
-.nav-item:hover{background:var(--surface); color:var(--text); transform:translateX(2px)}
-.nav-item:active{transform:scale(.985)}
+.nav-item:hover{background:var(--surface); color:var(--text)}
 .nav-item.active{background:var(--surface-2); color:var(--text); box-shadow:inset 0 0 0 1px var(--line-2), var(--glow)}
 .nav-item.active .ic{color:var(--amber)}
-.nav-item .ic{color:var(--muted); transition:color var(--t), transform var(--t)}
-.nav-item:hover .ic{transform:scale(1.06)}
-.sidebar-foot{border-top:1px solid var(--line); padding-top:12px}
-.user-chip{display:flex; align-items:center; gap:10px; padding:8px; border-radius:16px; width:100%; transition:background var(--t)}
+.nav-item .ic{color:var(--muted); transition:color var(--t)}
+.sidebar-foot{border-top:1px solid var(--line); padding-top:12px; transition:border-color var(--theme-t)}
+.user-chip{display:flex; align-items:center; gap:10px; padding:8px; border-radius:16px; width:100%; transition:background var(--t), background-color var(--theme-t)}
 .user-chip:hover{background:var(--surface)}
 .user-chip .u-name{font-weight:700; font-size:13.5px; line-height:1.1}
 .user-chip .u-role{font-size:11px; color:var(--muted)}
@@ -215,23 +131,26 @@ a{color:var(--amber)}
 .topbar{
   position:sticky; top:0; z-index:25; display:flex; align-items:center; gap:10px;
   padding:12px 22px; border-bottom:1px solid var(--line);
-  background:color-mix(in srgb, var(--bg) 86%, transparent);
+  background-color:var(--bg);
+  background-color:color-mix(in srgb, var(--bg) 86%, transparent);
   backdrop-filter:blur(16px) saturate(1.2);
+  transition:background-color var(--theme-t), border-color var(--theme-t);
 }
-.topbar h1{font-size:19px}
+.topbar h1{font-size:19px; transition:color var(--theme-t)}
 .view{padding:22px 22px 90px; width:100%; max-width:1240px; margin:0 auto; flex:1}
+.view-enter{animation:tabIn .24s cubic-bezier(.22,1,.36,1) both}
 
 /* ---------- atoms ---------- */
 .card{
-  background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg);
-  box-shadow:var(--shadow-1); transition:border-color var(--t), box-shadow var(--t), transform var(--t);
+  background-color:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg);
+  box-shadow:var(--shadow-1); transition:border-color var(--theme-t), background-color var(--theme-t), box-shadow var(--t), transform var(--t);
 }
 .card.pad{padding:18px}
 .card.hoverable:hover{border-color:var(--line-2); box-shadow:var(--shadow-2), var(--glow); transform:translateY(-2px)}
 .avatar{border-radius:50%; object-fit:cover; display:inline-flex; align-items:center; justify-content:center;
-  color:#22202c; font-weight:700; letter-spacing:.02em; flex:none; box-shadow:0 0 0 2px var(--surface)}
+  color:#22202c; font-weight:700; letter-spacing:.02em; flex:none; box-shadow:0 0 0 2px var(--surface); transition:box-shadow var(--theme-t)}
 .badge{display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:999px;
-  font-size:11.5px; font-weight:700; letter-spacing:.02em; white-space:nowrap}
+  font-size:11.5px; font-weight:700; letter-spacing:.02em; white-space:nowrap; transition:background-color var(--theme-t), color var(--theme-t)}
 .badge.role-volunteer{background:var(--teal-soft); color:var(--teal)}
 .badge.role-staff{background:var(--lav-soft); color:var(--lav)}
 .badge.role-admin{background:var(--amber-soft); color:var(--amber)}
@@ -244,30 +163,29 @@ a{color:var(--amber)}
 .btn{
   display:inline-flex; align-items:center; justify-content:center; gap:7px;
   padding:10px 15px; border-radius:13px; font-weight:700; font-size:14px;
-  background:var(--surface-2); color:var(--text); border:1px solid var(--line-2);
-  transition:transform var(--t), background var(--t), box-shadow var(--t), border-color var(--t);
+  background-color:var(--surface-2); color:var(--text); border:1px solid var(--line-2);
+  transition:transform var(--t), background var(--t), background-color var(--theme-t), color var(--theme-t), box-shadow var(--t), border-color var(--theme-t);
   white-space:nowrap; min-height:40px;
 }
 .btn:hover{transform:translateY(-1px); box-shadow:var(--shadow-1)}
 .btn:active{transform:translateY(0) scale(.975)}
 .btn.primary{background:linear-gradient(160deg, var(--amber), color-mix(in srgb, var(--amber) 72%, var(--pink))); color:#241d12; border-color:transparent; box-shadow:0 6px 20px rgba(233,184,114,.24)}
 .btn.primary:hover{box-shadow:0 10px 26px rgba(233,184,114,.34)}
-.btn.ghost{background:transparent; border-color:var(--line-2); color:var(--text-2)}
-.btn.ghost:hover{background:var(--surface-2); color:var(--text)}
-.btn.danger{background:var(--danger-soft); color:var(--danger); border-color:transparent}
-.btn.ok{background:var(--ok-soft); color:var(--ok); border-color:transparent}
+.btn.ghost{background-color:transparent; border-color:var(--line-2); color:var(--text-2)}
+.btn.ghost:hover{background-color:var(--surface-2); color:var(--text)}
+.btn.danger{background-color:var(--danger-soft); color:var(--danger); border-color:transparent}
+.btn.ok{background-color:var(--ok-soft); color:var(--ok); border-color:transparent}
 .btn.sm{padding:7px 12px; font-size:12.5px; border-radius:10px; min-height:34px}
 .btn.wide{width:100%}
 .btn:disabled{opacity:.45; cursor:not-allowed; transform:none}
 .icon-btn{display:inline-flex; align-items:center; justify-content:center; width:38px; height:38px;
-  border-radius:11px; color:var(--muted); transition:background var(--t), color var(--t), transform .16s ease; flex:none}
+  border-radius:11px; color:var(--muted); transition:background var(--t), background-color var(--theme-t), color var(--t); flex:none}
 .icon-btn:hover, .icon-btn:active{background:var(--surface-2); color:var(--text)}
-.icon-btn:active{transform:scale(.93)}
 .field{display:flex; flex-direction:column; gap:6px}
-.field > span{font-size:12px; font-weight:700; color:var(--muted); letter-spacing:.03em; text-transform:uppercase}
+.field > span{font-size:12px; font-weight:700; color:var(--muted); letter-spacing:.03em; text-transform:uppercase; transition:color var(--theme-t)}
 .field input, .field select, .field textarea{
-  background:var(--surface-2); border:1px solid var(--line-2); border-radius:12px;
-  padding:11px 13px; outline:none; transition:border-color var(--t), box-shadow var(--t), background var(--t);
+  background-color:var(--surface-2); border:1px solid var(--line-2); border-radius:12px;
+  padding:11px 13px; outline:none; transition:border-color var(--t), box-shadow var(--t), background-color var(--theme-t), color var(--theme-t);
   width:100%; resize:vertical; min-height:44px;
 }
 .field input:focus, .field select:focus, .field textarea:focus{
@@ -276,7 +194,7 @@ a{color:var(--amber)}
 .field select{appearance:none; background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
   background-position:calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size:5px 5px,5px 5px; background-repeat:no-repeat; padding-right:34px}
 .empty{
-  display:flex; flex-direction:column; align-items:center; gap:10px; padding:34px 18px;
+  display:flex; flex-direction:column; align-items:center; gap:8px; padding:34px 18px;
   color:var(--muted); text-align:center; font-size:14px;
 }
 .empty .em{font-size:26px; opacity:.9}
@@ -286,18 +204,18 @@ a{color:var(--amber)}
 @media (max-width:700px){ .grid-2,.grid-3{grid-template-columns:1fr} }
 .section-title{display:flex; align-items:center; gap:10px; margin:0 0 12px}
 .section-title h2{font-size:16.5px}
-.section-title .line{flex:1; height:1px; background:var(--line)}
+.section-title .line{flex:1; height:1px; background-color:var(--line); transition:background-color var(--theme-t)}
 
 /* ---------- auth ---------- */
 .auth-wrap{min-height:100vh; min-height:100dvh; display:grid; place-items:center; padding:20px}
-.auth-card{width:100%; max-width:430px; padding:28px 24px 24px; border-radius:var(--r-xl); box-shadow:var(--shadow-2); animation:cardRise .35s cubic-bezier(.22,1,.36,1)}
+.auth-card{width:100%; max-width:430px; padding:28px 24px 24px; border-radius:var(--r-xl); box-shadow:var(--shadow-2); animation:tabIn .26s cubic-bezier(.22,1,.36,1) both}
 .auth-logo{display:flex; align-items:center; gap:10px; justify-content:center; margin-bottom:6px}
 .auth-sub{text-align:center; color:var(--muted); font-size:13.5px; margin-bottom:22px}
-.tabs{display:flex; gap:6px; background:var(--surface-2); padding:5px; border-radius:14px; margin-bottom:20px}
-.tab{flex:1; padding:10px; border-radius:10px; font-weight:700; font-size:13.5px; color:var(--muted); transition:all var(--t)}
-.tab.active{background:var(--surface); color:var(--text); box-shadow:var(--shadow-1)}
+.tabs{display:flex; gap:6px; background-color:var(--surface-2); padding:5px; border-radius:14px; margin-bottom:20px; transition:background-color var(--theme-t)}
+.tab{flex:1; padding:10px; border-radius:10px; font-weight:700; font-size:13.5px; color:var(--muted); transition:background var(--t), background-color var(--theme-t), color var(--t), box-shadow var(--t)}
+.tab.active{background-color:var(--surface); color:var(--text); box-shadow:var(--shadow-1)}
 .auth-foot{margin-top:18px; text-align:center; font-size:12.5px; color:var(--muted)}
-.hint{padding:10px 12px; border-radius:12px; background:var(--amber-soft); color:var(--amber); font-size:12.5px; font-weight:600}
+.hint{padding:10px 12px; border-radius:12px; background-color:var(--amber-soft); color:var(--amber); font-size:12.5px; font-weight:600; transition:background-color var(--theme-t), color var(--theme-t)}
 
 /* ---------- calendar & workload ---------- */
 .cal-toolbar{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:14px}
@@ -306,30 +224,30 @@ a{color:var(--amber)}
 .cal{display:grid; grid-template-columns:96px repeat(7,minmax(0,1fr)); gap:9px}
 .cal-dayhead{
   display:flex; flex-direction:column; align-items:center; gap:1px; padding:8px 4px 6px;
-  border-radius:14px; background:var(--surface); border:1px solid var(--line);
-  position:relative;
+  border-radius:14px; background-color:var(--surface); border:1px solid var(--line);
+  position:relative; transition:background-color var(--theme-t), border-color var(--theme-t), box-shadow var(--t);
 }
-.cal-dayhead.is-today{background:var(--amber-soft); border-color:var(--amber); box-shadow:var(--glow)}
+.cal-dayhead.is-today{background-color:var(--amber-soft); border-color:var(--amber); box-shadow:var(--glow)}
 .cal-dayhead .dow{font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted)}
 .cal-dayhead .dnum{font-size:17px; font-weight:700; font-family:var(--font-serif)}
 .cal-dayhead.is-today .dow, .cal-dayhead.is-today .dnum{color:var(--amber)}
 .evpill-wrap{display:flex; flex-direction:column; gap:3px; width:100%; margin-top:4px}
 .evpill{
   display:flex; align-items:center; gap:5px; font-size:10.5px; font-weight:700;
-  padding:3px 7px; border-radius:7px; background:var(--lav-soft); color:var(--lav);
-  overflow:hidden; max-width:100%; transition:filter var(--t), transform .16s ease; text-align:left;
+  padding:3px 7px; border-radius:7px; background-color:var(--lav-soft); color:var(--lav);
+  overflow:hidden; max-width:100%; transition:filter var(--t), background-color var(--theme-t), color var(--theme-t); text-align:left;
 }
-.evpill:hover{filter:brightness(1.15); transform:translateY(-1px)}
+.evpill:hover{filter:brightness(1.12)}
 .evpill span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .cal-slotlabel{display:flex; flex-direction:column; justify-content:center; gap:2px; padding:0 6px}
 .cal-slotlabel .slot-name{font-weight:700; font-size:13px}
 .cal-slotlabel .slot-time{font-size:10.5px; color:var(--muted); font-weight:600}
 .shift-cell{
   display:flex; flex-direction:column; gap:8px; min-height:118px; padding:11px;
-  background:var(--surface); border:1px solid var(--line); border-radius:16px;
-  transition:border-color var(--t), background var(--t), box-shadow var(--t);
+  background-color:var(--surface); border:1px solid var(--line); border-radius:16px;
+  transition:border-color var(--theme-t), background-color var(--theme-t), box-shadow var(--t);
 }
-.shift-cell.drop-hover{border-color:var(--amber); background:var(--amber-soft); box-shadow:var(--glow)}
+.shift-cell.drop-hover{border-color:var(--amber); background-color:var(--amber-soft); box-shadow:var(--glow)}
 .shift-cell.is-off{opacity:.42; align-items:center; justify-content:center; font-size:12px; color:var(--muted); text-align:center; border-style:dashed}
 .shift-cell.is-empty{border-style:dashed}
 .shift-head{display:flex; align-items:center; justify-content:space-between; gap:6px; font-size:11px; color:var(--muted); font-weight:700; letter-spacing:.03em}
@@ -337,43 +255,43 @@ a{color:var(--amber)}
 .chips{display:flex; flex-direction:column; gap:6px}
 .chip{
   display:flex; align-items:center; gap:8px; padding:6px 8px 6px 6px; border-radius:12px;
-  background:var(--surface-2); border:1px solid transparent; cursor:grab;
-  transition:background var(--t), transform var(--t), border-color var(--t), box-shadow var(--t);
+  background-color:var(--surface-2); border:1px solid transparent; cursor:grab;
+  transition:background var(--t), background-color var(--theme-t), transform var(--t), border-color var(--theme-t), box-shadow var(--t);
   font-size:13px; font-weight:600; min-width:0; min-height:36px;
 }
-.chip:hover{background:var(--surface-3); transform:translateX(2px)}
+.chip:hover{background-color:var(--surface-3); transform:translateX(1px)}
 .chip.role-staff{border-color:color-mix(in srgb, var(--lav) 45%, transparent)}
 .chip.role-admin{border-color:color-mix(in srgb, var(--amber) 55%, transparent)}
-.chip.selected{border-color:var(--amber); background:var(--amber-soft); box-shadow:var(--glow)}
+.chip.selected{border-color:var(--amber); background-color:var(--amber-soft); box-shadow:var(--glow)}
 .chip.dragging{opacity:.4}
 .chip-name{flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .chip-role{font-size:10px; color:var(--amber)}
 .chip-x{width:24px; height:24px; display:grid; place-items:center; border-radius:7px; color:var(--muted); opacity:0; transition:all var(--t); flex:none}
 .chip:hover .chip-x{opacity:1}
-.chip-x:hover, .chip-x:active{background:var(--danger-soft); color:var(--danger)}
+.chip-x:hover, .chip-x:active{background-color:var(--danger-soft); color:var(--danger)}
 @media (hover: none){
-  .chip-x{opacity:1; background:var(--surface-3)}
+  .chip-x{opacity:1; background-color:var(--surface-3)}
   .chip{cursor:pointer}
 }
 .cell-add{
   margin-top:auto; display:flex; align-items:center; justify-content:center; gap:5px;
   font-size:12px; font-weight:700; color:var(--muted); padding:8px; border-radius:10px;
-  border:1px dashed var(--line-2); transition:all var(--t); min-height:36px;
+  border:1px dashed var(--line-2); transition:all var(--t), border-color var(--theme-t); min-height:36px;
 }
-.cell-add:hover, .cell-add:active{color:var(--amber); border-color:var(--amber); background:var(--amber-soft)}
+.cell-add:hover, .cell-add:active{color:var(--amber); border-color:var(--amber); background-color:var(--amber-soft)}
 .cell-open{font-size:12px; color:var(--muted); font-style:italic; padding:2px}
 
 /* ---------- day off ---------- */
-.cal-dayhead.is-off{background:var(--lav-soft); border-color:color-mix(in srgb, var(--lav) 55%, transparent)}
+.cal-dayhead.is-off{background-color:var(--lav-soft); border-color:color-mix(in srgb, var(--lav) 55%, transparent)}
 .cal-dayhead.is-off .dow, .cal-dayhead.is-off .dnum{color:var(--lav)}
 .cal-dayhead .off-tag{font-size:9px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--lav)}
 .cal-dayhead .day-tools{position:absolute; top:4px; right:4px; display:flex; gap:3px; opacity:0; transition:opacity var(--t)}
 .cal-dayhead:hover .day-tools{opacity:1}
-.day-tool{width:20px; height:20px; border-radius:6px; display:grid; place-items:center; background:var(--surface-2); color:var(--muted); transition:background var(--t), color var(--t)}
-.day-tool:hover{background:var(--amber); color:#241d12}
-.day-tool.on{background:var(--lav); color:#241d12}
-.shift-cell.day-off{background:var(--lav-soft); border-color:color-mix(in srgb, var(--lav) 32%, transparent); color:var(--lav); align-items:center; justify-content:center; text-align:center; gap:3px; font-size:11.5px; font-weight:700}
-.day-pill.off:not(.active){background:var(--lav-soft); border-color:color-mix(in srgb, var(--lav) 45%, transparent)}
+.day-tool{width:20px; height:20px; border-radius:6px; display:grid; place-items:center; background-color:var(--surface-2); color:var(--muted); transition:background var(--t), color var(--t)}
+.day-tool:hover{background-color:var(--amber); color:#241d12}
+.day-tool.on{background-color:var(--lav); color:#241d12}
+.shift-cell.day-off{background-color:var(--lav-soft); border-color:color-mix(in srgb, var(--lav) 32%, transparent); color:var(--lav); align-items:center; justify-content:center; text-align:center; gap:3px; font-size:11.5px; font-weight:700}
+.day-pill.off:not(.active){background-color:var(--lav-soft); border-color:color-mix(in srgb, var(--lav) 45%, transparent)}
 .day-pill.off:not(.active) .dp-dow, .day-pill.off:not(.active) .dp-num{color:var(--lav)}
 
 /* mobile calendar */
@@ -381,22 +299,22 @@ a{color:var(--amber)}
 .day-pills::-webkit-scrollbar{display:none}
 .day-pill{
   flex:1 0 auto; display:flex; flex-direction:column; align-items:center; gap:2px; padding:10px 12px;
-  border-radius:14px; background:var(--surface); border:1px solid var(--line); min-width:52px;
-  transition:all var(--t);
+  border-radius:14px; background-color:var(--surface); border:1px solid var(--line); min-width:52px;
+  transition:background-color var(--theme-t), border-color var(--theme-t), color var(--t), box-shadow var(--t), transform var(--t);
 }
-.day-pill:active{transform:scale(.95)}
 .day-pill .dp-dow{font-size:10px; font-weight:700; letter-spacing:.09em; color:var(--muted); text-transform:uppercase}
 .day-pill .dp-num{font-size:16px; font-weight:700; font-family:var(--font-serif)}
-.day-pill.active{background:var(--amber-soft); border-color:var(--amber); box-shadow:var(--glow)}
+.day-pill.active{background-color:var(--amber-soft); border-color:var(--amber); box-shadow:var(--glow)}
 .day-pill.active .dp-dow, .day-pill.active .dp-num{color:var(--amber)}
 .day-pill.today:not(.active){border-color:var(--line-2)}
-.mobile-slots{display:flex; flex-direction:column; gap:12px; animation:viewFadeSlide .22s ease both}
+.mobile-slots{display:flex; flex-direction:column; gap:12px}
 .mobile-slots .shift-cell{min-height:auto}
 .move-banner{
   position:fixed; left:50%; transform:translateX(-50%); bottom:calc(78px + env(safe-area-inset-bottom)); z-index:120;
   display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 16px; border-radius:999px;
-  background:var(--surface-2); border:1px solid var(--amber); box-shadow:var(--shadow-2), var(--glow);
+  background-color:var(--surface-2); border:1px solid var(--amber); box-shadow:var(--shadow-2), var(--glow);
   font-size:13px; font-weight:700; width:max-content; max-width:92vw;
+  animation:pop .2s cubic-bezier(.22,1,.36,1) both;
 }
 @media (min-width:901px){ .move-banner{bottom:28px} }
 
@@ -405,13 +323,13 @@ a{color:var(--amber)}
 .roster-head{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
 .roster-card h3{font-size:16px}
 .roster-meta{display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:12px; color:var(--muted); font-weight:600}
-.roster-actions{display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; border-top:1px solid var(--line); padding-top:10px}
-.cat{background:var(--surface-2); color:var(--text-2)}
-.cat.music{background:var(--lav-soft); color:var(--lav)}
-.cat.social{background:var(--pink-soft); color:var(--pink)}
-.cat.trip{background:var(--teal-soft); color:var(--teal)}
-.cat.workshop{background:var(--sage-soft); color:var(--sage)}
-.cat.special{background:var(--amber-soft); color:var(--amber)}
+.roster-actions{display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; border-top:1px solid var(--line); padding-top:10px; transition:border-color var(--theme-t)}
+.cat{background-color:var(--surface-2); color:var(--text-2)}
+.cat.music{background-color:var(--lav-soft); color:var(--lav)}
+.cat.social{background-color:var(--pink-soft); color:var(--pink)}
+.cat.trip{background-color:var(--teal-soft); color:var(--teal)}
+.cat.workshop{background-color:var(--sage-soft); color:var(--sage)}
+.cat.special{background-color:var(--amber-soft); color:var(--amber)}
 
 /* ---------- pins ---------- */
 .pin-card{padding:16px; display:flex; flex-direction:column; gap:10px; border-left:3px solid var(--line-2)}
@@ -420,12 +338,12 @@ a{color:var(--amber)}
 .pin-card.status-rejected{border-left-color:var(--danger)}
 .pin-head{display:flex; align-items:center; gap:9px; flex-wrap:wrap}
 .pin-desc{font-size:13.5px; color:var(--text-2); white-space:pre-wrap}
-.pin-evidence img{max-width:100%; border-radius:12px; border:1px solid var(--line); display:block; max-height:280px; width:100%; object-fit:cover; cursor:zoom-in; transition:transform var(--t)}
+.pin-evidence img{max-width:100%; border-radius:12px; border:1px solid var(--line); display:block; max-height:280px; width:100%; object-fit:cover; cursor:zoom-in; transition:transform var(--t), border-color var(--theme-t)}
 .pin-evidence img:hover{transform:scale(1.01)}
 .pin-link{font-size:12.5px; word-break:break-all}
-.pin-foot{display:flex; align-items:center; gap:8px; flex-wrap:wrap; border-top:1px solid var(--line); padding-top:10px}
-.history{border-top:1px dashed var(--line); padding-top:8px; margin-top:2px}
-.history summary{cursor:pointer; font-size:12px; font-weight:700; color:var(--muted); list-style:none; padding:4px 0}
+.pin-foot{display:flex; align-items:center; gap:8px; flex-wrap:wrap; border-top:1px solid var(--line); padding-top:10px; transition:border-color var(--theme-t)}
+.history{border-top:1px dashed var(--line); padding-top:8px; margin-top:2px; transition:border-color var(--theme-t)}
+.history summary{cursor:pointer; font-size:12px; font-weight:700; color:var(--muted); list-style:none; padding:4px 0; transition:color var(--t)}
 .history summary::-webkit-details-marker{display:none}
 .history summary::before{content:'▸ '; transition:transform var(--t)}
 .history[open] summary::before{content:'▾ '}
@@ -443,16 +361,15 @@ a{color:var(--amber)}
 .avail-grid{display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:7px}
 .avail-cell{
   display:flex; flex-direction:column; align-items:center; gap:6px; padding:10px 4px;
-  border-radius:12px; border:1px solid var(--line); background:var(--surface-2); transition:all var(--t);
+  border-radius:12px; border:1px solid var(--line); background-color:var(--surface-2); transition:background-color var(--theme-t), border-color var(--theme-t), transform var(--t), box-shadow var(--t);
   min-height:58px;
 }
-.avail-cell:active:not(:disabled){transform:scale(.94)}
 .avail-cell .ac-day{font-size:10px; font-weight:700; color:var(--muted); letter-spacing:.08em; text-transform:uppercase}
-.avail-dot{width:24px; height:24px; border-radius:8px; background:var(--surface-3); border:1px solid var(--line-2); transition:all var(--t); display:flex; align-items:center; justify-content:center; font-size:12px; color:var(--text); font-weight:bold;}
-.avail-cell.on .avail-dot{background:var(--amber); border-color:var(--amber); box-shadow:var(--glow); color:#241d12; transform:scale(1.06)}
+.avail-dot{width:24px; height:24px; border-radius:8px; background-color:var(--surface-3); border:1px solid var(--line-2); transition:background-color var(--theme-t), border-color var(--theme-t), color var(--t), transform .18s cubic-bezier(.22,1,.36,1); display:flex; align-items:center; justify-content:center; font-size:12px; color:var(--text); font-weight:bold;}
+.avail-cell.on .avail-dot{background-color:var(--amber); border-color:var(--amber); box-shadow:var(--glow); color:#241d12; transform:scale(1.04)}
 .avail-cell:hover{border-color:var(--line-2)}
 .avail-legend{display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-top:10px}
-.list-row{display:flex; align-items:center; gap:11px; padding:11px 0; border-bottom:1px solid var(--line); font-size:13.5px}
+.list-row{display:flex; align-items:center; gap:11px; padding:11px 0; border-bottom:1px solid var(--line); font-size:13.5px; transition:border-color var(--theme-t)}
 .list-row:last-child{border-bottom:none}
 .list-row .lr-main{flex:1; min-width:0}
 .list-row .lr-sub{font-size:11.5px; color:var(--muted)}
@@ -460,13 +377,13 @@ a{color:var(--amber)}
 /* ---------- modal ---------- */
 #modalRoot[hidden]{display:none}
 .modal-backdrop{
-  position:fixed; inset:0; background:var(--scrim); backdrop-filter:blur(6px);
-  display:grid; place-items:center; padding:18px; z-index:300; animation:fade .18s var(--t);
+  position:fixed; inset:0; background-color:var(--scrim); backdrop-filter:blur(6px);
+  display:grid; place-items:center; padding:18px; z-index:300; animation:fade .2s ease both;
 }
 .modal{
   width:100%; max-width:520px; max-height:88vh; max-height:88dvh; display:flex; flex-direction:column;
-  border-radius:var(--r-xl); box-shadow:var(--shadow-2); animation:pop .24s cubic-bezier(.22,1,.36,1);
-  background:var(--surface); border:1px solid var(--line-2);
+  border-radius:var(--r-xl); box-shadow:var(--shadow-2); animation:pop .24s cubic-bezier(.22,1,.36,1) both;
+  background-color:var(--surface); border:1px solid var(--line-2); transition:background-color var(--theme-t), border-color var(--theme-t);
 }
 .modal.wide-modal{max-width:860px}
 .modal-head{display:flex; align-items:center; gap:10px; padding:16px 18px; border-bottom:1px solid var(--line)}
@@ -474,18 +391,19 @@ a{color:var(--amber)}
 .modal-body{padding:16px 18px; overflow-y:auto; -webkit-overflow-scrolling:touch; display:flex; flex-direction:column; gap:13px}
 .modal-foot{padding:14px 18px calc(14px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap}
 .pick-list{display:flex; flex-direction:column; gap:6px; max-height:320px; overflow-y:auto; margin:-4px}
-.pick{display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:12px; cursor:pointer; transition:background var(--t); min-height:46px}
-.pick:hover, .pick:active{background:var(--surface-2)}
+.pick{display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:12px; cursor:pointer; transition:background var(--t), background-color var(--theme-t); min-height:46px}
+.pick:hover, .pick:active{background-color:var(--surface-2)}
 .pick input{accent-color:var(--amber); width:18px; height:18px; flex:none}
 .pick-name{flex:1; font-weight:600; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-.avail-mark{font-size:10px; color:var(--sage); font-weight:700; background:var(--sage-soft); padding:2px 6px; border-radius:6px}
+.avail-mark{font-size:10px; color:var(--sage); font-weight:700; background-color:var(--sage-soft); padding:2px 6px; border-radius:6px}
 
 /* ---------- toasts ---------- */
 #toasts{position:fixed; left:50%; bottom:24px; transform:translateX(-50%); display:flex; flex-direction:column; gap:8px; z-index:400; pointer-events:none; align-items:center; width:max-content; max-width:90vw}
 .toast{
-  background:var(--surface-2); color:var(--text); border:1px solid var(--line-2);
+  background-color:var(--surface-2); color:var(--text); border:1px solid var(--line-2);
   padding:10px 18px; border-radius:999px; box-shadow:var(--shadow-2);
   font-weight:700; font-size:13.5px; animation:pop .24s cubic-bezier(.22,1,.36,1) both; text-align:center;
+  transition:background-color var(--theme-t), border-color var(--theme-t), color var(--theme-t);
 }
 .toast.ok{border-color:var(--ok); color:var(--ok)}
 .toast.error{border-color:var(--danger); color:var(--danger)}
@@ -494,26 +412,36 @@ a{color:var(--amber)}
 /* ---------- bottom nav ---------- */
 .bottomnav{
   display:none; position:fixed; left:0; right:0; bottom:0; z-index:80;
-  background:var(--bg-2); border-top:1px solid var(--line);
+  background-color:var(--bg-2); border-top:1px solid var(--line);
   padding:6px 6px calc(6px + env(safe-area-inset-bottom));
   box-shadow:0 -8px 30px rgba(0,0,0,.25);
   overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch;
-  gap:2px;
+  gap:2px; transition:background-color var(--theme-t), border-color var(--theme-t);
 }
 .bottomnav::-webkit-scrollbar{display:none}
 .bn-item{
   flex:1 0 auto; min-width:54px; display:flex; flex-direction:column; align-items:center; gap:3px;
   padding:6px 4px; border-radius:12px; color:var(--muted); font-size:10px; font-weight:700; letter-spacing:.02em;
-  transition:color var(--t), background var(--t), transform .15s ease;
+  transition:color var(--t), background var(--t), background-color var(--theme-t), transform .16s ease;
 }
-.bn-item:active{transform:scale(.92)}
-.bn-item.active{color:var(--amber); background:var(--amber-soft)}
-.bn-item .ic{width:20px; height:20px; transition:transform var(--t)}
-.bn-item.active .ic{transform:translateY(-1px)}
+.bn-item:active{transform:scale(.95)}
+.bn-item.active{color:var(--amber); background-color:var(--amber-soft)}
+.bn-item .ic{width:20px; height:20px}
 
 @keyframes fade{from{opacity:0}to{opacity:1}}
-@keyframes pop{from{opacity:0; transform:translateY(6px) scale(.98)}to{opacity:1; transform:none}}
+@keyframes pop{from{opacity:0; transform:translateY(6px) scale(.985)}to{opacity:1; transform:none}}
+@keyframes tabIn{from{opacity:0; transform:translateY(7px)}to{opacity:1; transform:none}}
 @keyframes sheetUp{from{opacity:0; transform:translateY(100%)}to{opacity:1; transform:translateY(0)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.floaty{animation:float 5.5s ease-in-out infinite}
+
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{
+    animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.08ms !important;
+  }
+}
 
 @media (max-width:900px){
   /* Prevent iOS auto-zoom on input focus */
@@ -534,7 +462,7 @@ a{color:var(--amber)}
   .avail-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
   /* Bottom sheet modal on mobile */
   .modal-backdrop{padding:0; align-items:end}
-  .modal{max-width:100%; max-height:92dvh; border-radius:24px 24px 0 0; border-bottom:none; animation:sheetUp .26s cubic-bezier(.22,1,.36,1)}
+  .modal{max-width:100%; max-height:92dvh; border-radius:24px 24px 0 0; border-bottom:none; animation:sheetUp .26s cubic-bezier(.22,1,.36,1) both}
   .modal-foot .btn{flex:1}
   .person-card{flex-wrap:wrap}
 }
@@ -658,6 +586,12 @@ function relTime(ts){
   if(h < 24) return h + 'h ago';
   return Math.round(h/24) + 'd ago';
 }
+function greetingForHour(hour){
+  if(hour < 5)  return { text: 'Still up',         emoji: '🌙', badge: '☕' };
+  if(hour < 12) return { text: 'Good morning',   emoji: '☕', badge: '☕' };
+  if(hour < 18) return { text: 'Good afternoon', emoji: '☀️', badge: '☀️' };
+  return              { text: 'Good evening',   emoji: '🌆', badge: '🌙' };
+}
 
 async function sha256(str){
   try{
@@ -719,63 +653,6 @@ const ICONS = {
 function icon(name, size = 20){
   return `<svg class="ic" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none"
     stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ''}</svg>`;
-}
-
-/* Lofi vector hostel stickers inspired by The One Hostel sticker pack */
-const STICKERS = {
-  cocktail: `<svg viewBox="0 0 36 36" width="28" height="28" fill="none">
-    <path d="M8 9h20l-10 12L8 9z" fill="var(--pink-soft)" stroke="var(--pink)" stroke-width="1.8" stroke-linejoin="round"/>
-    <path d="M18 21v8M13 29h10" stroke="var(--pink)" stroke-width="1.8" stroke-linecap="round"/>
-    <path d="M23 6l-4 7" stroke="var(--amber)" stroke-width="1.8" stroke-linecap="round"/>
-    <circle cx="15" cy="13" r="1.4" fill="var(--amber)"/>
-  </svg>`,
-  discoball: `<svg viewBox="0 0 36 36" width="28" height="28" fill="none">
-    <path d="M18 3v5" stroke="var(--lav)" stroke-width="1.8" stroke-linecap="round"/>
-    <circle cx="18" cy="19" r="10.5" fill="var(--lav-soft)" stroke="var(--lav)" stroke-width="1.8"/>
-    <ellipse cx="18" cy="19" rx="5.2" ry="10.5" stroke="var(--lav)" stroke-width="1.3"/>
-    <path d="M8 16h20M8 22h20" stroke="var(--lav)" stroke-width="1.3"/>
-    <path d="M30 8l1 2 2 1-2 1-1 2-1-2-2-1 2-1 1-2z" fill="var(--amber)"/>
-  </svg>`,
-  pooltable: `<svg viewBox="0 0 36 36" width="28" height="28" fill="none">
-    <rect x="6" y="10" width="24" height="14" rx="3" fill="var(--teal-soft)" stroke="var(--amber)" stroke-width="2"/>
-    <path d="M9 24v4M27 24v4" stroke="var(--amber)" stroke-width="2" stroke-linecap="round"/>
-    <circle cx="14" cy="17" r="1.6" fill="#f4f1ea"/>
-    <circle cx="21" cy="15.5" r="1.5" fill="var(--pink)"/>
-    <circle cx="23.5" cy="18" r="1.5" fill="var(--amber)"/>
-    <path d="M7 28l11-7" stroke="var(--text-2)" stroke-width="1.6" stroke-linecap="round"/>
-  </svg>`,
-  coffee: `<svg viewBox="0 0 36 36" width="28" height="28" fill="none">
-    <path d="M11 12h14l-1.5 16h-11L11 12z" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.8" stroke-linejoin="round"/>
-    <path d="M9.5 12h17M12 8.5h12l1 3.5H11l1-3.5z" stroke="var(--amber)" stroke-width="1.8" stroke-linejoin="round"/>
-    <path d="M11.6 18h12.8l-.5 5H12.1l-.5-5z" fill="var(--surface)" stroke="var(--amber)" stroke-width="1.4"/>
-  </svg>`,
-  boba: `<svg viewBox="0 0 36 36" width="28" height="28" fill="none">
-    <path d="M11 13h14l-1.6 16H12.6L11 13z" fill="var(--amber-soft)" stroke="var(--teal)" stroke-width="1.8" stroke-linejoin="round"/>
-    <path d="M10 13h16" stroke="var(--teal)" stroke-width="2" stroke-linecap="round"/>
-    <path d="M21 6l-2 11" stroke="var(--pink)" stroke-width="2.2" stroke-linecap="round"/>
-    <circle cx="15.5" cy="25" r="1.4" fill="var(--text)"/>
-    <circle cx="19" cy="26" r="1.4" fill="var(--text)"/>
-    <circle cx="21.5" cy="24" r="1.4" fill="var(--text)"/>
-  </svg>`,
-  darts: `<svg viewBox="0 0 36 36" width="28" height="28" fill="none">
-    <circle cx="17" cy="19" r="10.5" fill="var(--surface-3)" stroke="var(--pink)" stroke-width="1.8"/>
-    <circle cx="17" cy="19" r="6.5" stroke="var(--sage)" stroke-width="1.5"/>
-    <circle cx="17" cy="19" r="2.2" fill="var(--pink)"/>
-    <path d="M28 8L18 18" stroke="var(--amber)" stroke-width="2" stroke-linecap="round"/>
-    <path d="M26 7h3v3" stroke="var(--amber)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-  </svg>`,
-  cat: `<svg viewBox="0 0 40 36" width="32" height="28" fill="none">
-    <path d="M9 24c0-5.5 4.8-9 11-9s11 3.5 11 9c0 2.8-2.2 4-5 4H14c-2.8 0-5-1.2-5-4z" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.8"/>
-    <path d="M11 17l-1.5-5 4.5 2.5M23 14.5l4.5-2.5L26 17" stroke="var(--amber)" stroke-width="1.8" stroke-linejoin="round"/>
-    <path d="M14.5 21.5c1 1 2.2 1 3.2 0M21.5 21.5c1 1 2.2 1 3.2 0" stroke="var(--text)" stroke-width="1.6" stroke-linecap="round"/>
-    <path d="M30 25c3 0 4-2 2.5-3.5" stroke="var(--amber)" stroke-width="1.8" stroke-linecap="round"/>
-  </svg>`
-};
-function stickerBadge(name, size = 38){
-  return `<span class="lofi-sticker" style="width:${size}px;height:${size}px">${STICKERS[name] || ''}</span>`;
-}
-function categorySticker(cat){
-  return ({ social:'discoball', trip:'cocktail', workshop:'coffee', music:'discoball', special:'pooltable' }[cat] || 'boba');
 }
 
 const LS_DB = 'theone.db.v4';
@@ -1028,8 +905,9 @@ async function handleLogin(form){
   localStorage.setItem(LS_SESSION, user.id);
   me = user;
   ui.view = 'dashboard';
-  renderApp();
-  toast(`Welcome back, ${user.displayName.split(' ')[0]} ☕`, 'ok');
+  renderApp(true);
+  const g = greetingForHour(new Date().getHours());
+  toast(`Welcome back, ${user.displayName.split(' ')[0]} ${g.badge}`, 'ok');
 }
 
 async function handleRegister(form){
@@ -1065,7 +943,7 @@ async function handleRegister(form){
   localStorage.setItem(LS_SESSION, user.id);
   me = user;
   ui.view = 'dashboard';
-  renderApp();
+  renderApp(true);
   toast(`Welcome to the crew, ${displayName.split(' ')[0]} ✨`, 'ok');
 }
 
@@ -1095,13 +973,13 @@ const NAV = [
 ];
 function navItems(){ return NAV.filter(n => !n.adminOnly || (me && me.role === 'admin')); }
 
-function renderApp(){
+function renderApp(animateView = false){
   if(!me){ renderAuth(); return; }
   $('#authRoot').hidden = true;
   $('#appRoot').hidden = false;
   renderNav();
   renderTopbar();
-  renderView();
+  renderView(animateView);
 }
 function renderNav(){
   const items = navItems();
@@ -1125,7 +1003,7 @@ function renderNav(){
     </button>
     <button class="nav-item" data-act="logout" style="margin-top:4px">${icon('logout', 18)}<span>Sign out</span></button>`;
 }
-function renderTopbar(animateThemeIcon = false){
+function renderTopbar(){
   const title = (NAV.find(n => n.id === ui.view) || NAV[0]).label;
   const theme = document.documentElement.dataset.theme;
   const metaTheme = document.querySelector('meta[name="theme-color"]');
@@ -1145,13 +1023,11 @@ function renderTopbar(animateThemeIcon = false){
     </div>
     <h1 class="serif">${title}</h1>
     <div class="spacer"></div>
-    <button class="icon-btn" data-act="theme" title="Toggle theme">
-      <span class="${animateThemeIcon ? 'theme-icon-pop' : ''}" style="display:inline-flex">${icon(theme === 'dark' ? 'sun' : 'moon', 19)}</span>
-    </button>
+    <button class="icon-btn" data-act="theme" title="Toggle theme">${icon(theme === 'dark' ? 'sun' : 'moon', 19)}</button>
     <button class="icon-btn" data-act="nav" data-view="profile" title="My profile">${avatarHTML(me, 30)}</button>
     <button class="icon-btn mobile-only-btn" data-act="logout" title="Sign out">${icon('logout', 19)}</button>`;
 }
-function renderView(animate = false){
+function renderView(animateView = false){
   const map = {
     dashboard: viewDashboard,
     calendar:  viewCalendar,
@@ -1164,7 +1040,7 @@ function renderView(animate = false){
   const fn = map[ui.view] || viewDashboard;
   const viewEl = $('#view');
   viewEl.innerHTML = fn();
-  if(animate){
+  if(animateView){
     viewEl.classList.remove('view-enter');
     void viewEl.offsetWidth;
     viewEl.classList.add('view-enter');
@@ -1184,17 +1060,10 @@ function injectMoveBanner(){
 }
 
 /* ======================= DASHBOARD ======================= */
-function getTimeGreeting(hour){
-  if(hour < 5)  return { text: 'Still up',       emoji: '🦉', sticker: 'coffee' };
-  if(hour < 12) return { text: 'Good morning',   emoji: '☀️', sticker: 'coffee' };
-  if(hour < 18) return { text: 'Good afternoon', emoji: '🌤️', sticker: 'boba' };
-  return               { text: 'Good evening',   emoji: '🌙', sticker: 'cocktail' };
-}
-
 function viewDashboard(){
   const now = new Date();
   const hour = now.getHours();
-  const greet = getTimeGreeting(hour);
+  const greet = greetingForHour(hour);
   const wKey = iso(mondayOf(now));
   const tIdx = (now.getDay() + 6) % 7;
 
@@ -1224,8 +1093,6 @@ function viewDashboard(){
   const pendingReviews = db.pins.filter(p => p.status === 'pending').length;
   const noCrewYet = db.users.length <= 1;
 
-  const isBusyTonight = tonight.some(t => t.people.length);
-
   return `
   <div class="stack" style="gap:16px">
     <section class="card pad" style="background:linear-gradient(140deg, var(--surface), var(--surface-2)); border-color:var(--line-2)">
@@ -1233,15 +1100,9 @@ function viewDashboard(){
         <div style="flex:1;min-width:200px">
           <div class="tiny muted" style="letter-spacing:.12em;text-transform:uppercase;font-weight:700">${fmtLong(now)}</div>
           <h2 class="serif" style="font-size:24px;margin:6px 0 4px">${greet.text}, ${esc(me.displayName.split(' ')[0])} ${greet.emoji}</h2>
-          <p class="muted small">${isBusyTonight ? 'The bar is warming up — here is who is on tonight.' : 'A quiet shift at The One. Chill out &amp; make friends.'}</p>
+          <p class="muted small">${tonight.some(t => t.people.length) ? 'The bar is warming up — here is who is on tonight.' : 'A quiet shift at The One. Perfect for a slow coffee.'}</p>
         </div>
-        <div class="hero-sticker-box floaty" title="Good times at The One">
-          ${STICKERS[isBusyTonight ? 'pooltable' : greet.sticker]}
-          <div style="line-height:1.15">
-            <div class="tiny" style="font-weight:700;color:var(--amber);letter-spacing:.05em;text-transform:uppercase">${isBusyTonight ? 'Good Times' : 'Chill Mode'}</div>
-            <div class="tiny muted">${isBusyTonight ? 'Crew on deck' : '<span class="zzz-anim">zZz</span> · Easy vibes'}</div>
-          </div>
-        </div>
+        <div class="floaty" style="font-size:40px;opacity:.85">${greet.badge}</div>
       </div>
     </section>
 
@@ -1272,7 +1133,7 @@ function viewDashboard(){
                   (t.people.length > 4 ? `<span class="avatar" style="width:28px;height:28px;background:var(--surface-3);font-size:10px">+${t.people.length - 4}</span>` : '')
                 : `<span class="badge soft">Open</span>`}
             </div>
-          </div>`).join('') : `<div class="empty">${STICKERS.cat}<span>No shifts scheduled today.</span></div>`}
+          </div>`).join('') : `<div class="empty"><span class="em">🌜</span>No shifts scheduled today.</div>`}
       </section>
 
       <section class="card pad">
@@ -1285,7 +1146,7 @@ function viewDashboard(){
               <div class="lr-sub">${fmtShort(x.date)} · ${SLOTS.find(s => s.id === x.s.slot).time}</div>
             </div>
             <span class="badge approved">Upcoming</span>
-          </div>`).join('') : `<div class="empty">${STICKERS.cat}<span>You have no shifts lined up yet.</span></div>`}
+          </div>`).join('') : `<div class="empty"><span class="em">🎷</span>You have no shifts lined up yet.</div>`}
       </section>
     </div>
 
@@ -1295,13 +1156,13 @@ function viewDashboard(){
           <button class="btn sm ghost" data-act="nav" data-view="calendar">Calendar</button></div>
         ${upcomingEvents.length ? upcomingEvents.map(e => `
           <div class="list-row">
-            ${stickerBadge(categorySticker(e.category), 36)}
+            <div style="width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--lav-soft);color:var(--lav)">${icon('star', 17)}</div>
             <div class="lr-main">
               <div style="font-weight:700">${esc(e.title)}</div>
               <div class="lr-sub">${fmtShort(fromISO(e.date))} · ${esc(e.start)}–${esc(e.end)}</div>
             </div>
             <span class="badge cat ${CATS[e.category] ? CATS[e.category].cls : ''}">${CATS[e.category] ? CATS[e.category].label : 'Other'}</span>
-          </div>`).join('') : `<div class="empty">${STICKERS.discoball}<span>Nothing on the calendar yet.</span></div>`}
+          </div>`).join('') : `<div class="empty"><span class="em">🎶</span>Nothing on the calendar yet.</div>`}
       </section>
 
       <section class="card pad">
@@ -1456,8 +1317,8 @@ function viewCalendar(){
     </div>` : ''}
     ${dayOff
       ? `<div class="card pad" style="text-align:center;color:var(--lav);padding:28px 16px">
-           <div style="display:flex;justify-content:center;margin-bottom:6px">${STICKERS.cat}</div>
-           <div style="font-weight:700;margin-top:4px">Day off <span class="zzz-anim">zZz</span></div>
+           <div style="font-size:24px">🌙</div>
+           <div style="font-weight:700;margin-top:4px">Day off</div>
            <div class="tiny muted">No shifts run on this day.</div>
          </div>`
       : `<div class="mobile-slots">
@@ -1597,15 +1458,6 @@ const DEFAULT_ROSTER = [
   { title: 'Coffee & Cooking Class', defaultDay: 6, start: '15:00', end: '18:00', category: 'workshop', description: 'Egg coffee & fried spring rolls. 300K. Aprons included!', headcount: 2 },
 ];
 
-function rosterStickerForTitle(t){
-  const lower = (t.title || '').toLowerCase();
-  if(lower.includes('pool')) return 'pooltable';
-  if(lower.includes('coffee') || lower.includes('cooking')) return 'coffee';
-  if(lower.includes('crawl') || lower.includes('ladies') || lower.includes('happy')) return 'cocktail';
-  if(lower.includes('bingo') || lower.includes('quiz') || lower.includes('kahoot')) return 'darts';
-  return categorySticker(t.category);
-}
-
 function viewRoster(){
   const templates = db.eventRegistry || [];
   return `
@@ -1617,11 +1469,9 @@ function viewRoster(){
 
     ${templates.length ? `<div class="grid-3">${templates.map(t => {
       const cat = CATS[t.category] || { label:'Other', cls:'' };
-      const st = rosterStickerForTitle(t);
       return `
       <article class="card roster-card hoverable">
         <div class="roster-head">
-          ${stickerBadge(st, 34)}
           <span class="badge cat ${cat.cls}">${cat.label}</span>
           <span class="badge soft">${t.defaultDay !== null ? DAYS[t.defaultDay] : 'Any day'}</span>
         </div>
@@ -1639,9 +1489,9 @@ function viewRoster(){
       </article>`;
     }).join('')}</div>`
       : `<div class="card"><div class="empty">
-           ${STICKERS.discoball}
-           <span>No templates yet. Add your first recurring event.</span>
-           ${can('events.create') ? `<div class="row wrap" style="margin-top:8px;gap:8px;justify-content:center">
+           <span class="em">🎺</span>
+           No templates yet. Add your first recurring event.
+           ${can('events.create') ? `<div class="row wrap" style="margin-top:12px;gap:8px;justify-content:center">
              <button class="btn sm primary" data-act="new-template">Create Template</button>
              <button class="btn sm ghost" data-act="load-default-roster">Load Default Roster</button>
            </div>` : ''}
@@ -2155,7 +2005,7 @@ function viewProfile(){
               <div class="lr-sub">${fmtShort(x.date)}</div>
             </div>
             <span class="badge approved">${relTime(x.date.getTime())}</span>
-          </div>`).join('') : `<div class="empty">${STICKERS.cat}<span>Nothing scheduled yet.</span></div>`}
+          </div>`).join('') : `<div class="empty"><span class="em">🌙</span>Nothing scheduled yet.</div>`}
       </section>
 
       <section class="card pad">
@@ -2167,7 +2017,7 @@ function viewProfile(){
               <div class="lr-sub">${fmtShort(x.date)}</div>
             </div>
             <span class="badge soft">done</span>
-          </div>`).join('') : `<div class="empty">${STICKERS.coffee}<span>No history yet.</span></div>`}
+          </div>`).join('') : `<div class="empty"><span class="em">🎷</span>No history yet.</div>`}
       </section>
     </div>
 
@@ -2240,9 +2090,9 @@ function viewPins(){
     </div>
 
     ${pins.length ? `<div class="grid-2">${pins.map(pinCardHTML).join('')}</div>`
-      : `<div class="card"><div class="empty">${STICKERS.boba}
-          <span>${mine ? "You haven't submitted any review pins yet. Finished a shift? Drop your evidence here."
-                : 'No pins in this filter.'}</span>
+      : `<div class="card"><div class="empty"><span class="em">📌</span>
+          ${mine ? "You haven't submitted any review pins yet. Finished a shift? Drop your evidence here."
+                : 'No pins in this filter.'}
          </div></div>`}
   </div>`;
 }
@@ -2520,7 +2370,7 @@ function seedDemo(){
   });
   if(created){
     commit(`Loaded demo crew (${created} people)`);
-    renderApp();
+    renderApp(true);
     toast('Demo crew loaded ✨', 'ok');
   }else{
     toast('Demo crew already present', 'info');
@@ -2537,33 +2387,27 @@ document.addEventListener('click', e => {
         ui.authTab = el.dataset.tab;
         renderAuth();
         return;
-      case 'nav': {
-        const changed = ui.view !== el.dataset.view;
+      case 'nav':
         ui.view = el.dataset.view;
         ui.move = null;
         document.querySelectorAll('.move-banner').forEach(b => b.remove());
-        renderNav(); renderTopbar(); renderView(changed);
-        if(changed) window.scrollTo({ top: 0, behavior: 'smooth' });
+        renderNav(); renderTopbar(); renderView(true);
+        window.scrollTo({ top: 0, behavior: 'instant' });
         return;
-      }
       case 'logout':
         logout();
         return;
       case 'theme': {
-        const root = document.documentElement;
-        root.classList.add('theme-anim');
-        const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-        root.dataset.theme = next;
+        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
         localStorage.setItem(LS_THEME, next);
-        renderTopbar(true);
-        clearTimeout(window._themeAnimTimer);
-        window._themeAnimTimer = setTimeout(() => root.classList.remove('theme-anim'), 420);
+        renderTopbar();
         return;
       }
-      case 'week-prev': ui.weekOffset--; renderView(); return;
-      case 'week-next': ui.weekOffset++; renderView(); return;
-      case 'week-today': ui.weekOffset = 0; renderView(); return;
-      case 'day-select': ui.mobileDay = Number(el.dataset.day); renderView(); return;
+      case 'week-prev': ui.weekOffset--; renderView(true); return;
+      case 'week-next': ui.weekOffset++; renderView(true); return;
+      case 'week-today': ui.weekOffset = 0; renderView(true); return;
+      case 'day-select': ui.mobileDay = Number(el.dataset.day); renderView(true); return;
       case 'auto-roster-week':
         autoRosterWeek(iso(addDays(mondayOf(new Date()), ui.weekOffset * 7)));
         return;
@@ -2601,12 +2445,10 @@ document.addEventListener('click', e => {
       case 'person-add': openPersonModal(null); return;
       case 'person-edit': openPersonModal(el.dataset.id); return;
       case 'person-delete': removePerson(el.dataset.id); return;
-      case 'view-profile': {
-        const changed = ui.view !== 'profile';
+      case 'view-profile':
         ui.view = 'profile';
-        renderNav(); renderTopbar(); renderView(changed);
+        renderNav(); renderTopbar(); renderView(true);
         return;
-      }
       case 'avail-toggle':
         if(el.disabled) return;
         toggleAvailability(Number(el.dataset.day), el.dataset.slot);
@@ -2778,7 +2620,7 @@ function startCloudSync(){
   const sessionId = localStorage.getItem(LS_SESSION);
   if(sessionId){
     const u = getUser(sessionId);
-    if(u && u.active){ me = u; renderApp(); }
+    if(u && u.active){ me = u; renderApp(true); }
     else renderAuth();
   }else{
     renderAuth();
