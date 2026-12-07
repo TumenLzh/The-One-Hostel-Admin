@@ -277,18 +277,18 @@ a{color:var(--amber)}
 .cell-add:hover{color:var(--amber); border-color:var(--amber); background:var(--amber-soft)}
 .cell-open{font-size:11.5px; color:var(--muted); font-style:italic; padding:2px 2px}
 
-/* resting / day off window */
-.rest-cell{
-  display:flex; flex-direction:column; gap:5px; padding:9px;
-  background:color-mix(in srgb, var(--sage-soft) 55%, var(--surface));
-  border:1px solid color-mix(in srgb, var(--sage) 28%, var(--line));
-  border-radius:16px; min-height:84px;
-}
-.rest-pill{
-  display:flex; align-items:center; gap:6px; padding:3px 7px 3px 4px; border-radius:999px;
-  background:var(--surface); border:1px solid var(--line); font-size:11.5px; font-weight:600; color:var(--text-2);
-}
-.rest-pill span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+/* ---------- day off ---------- */
+.cal-dayhead.is-off{background:var(--lav-soft); border-color:color-mix(in srgb, var(--lav) 55%, transparent)}
+.cal-dayhead.is-off .dow, .cal-dayhead.is-off .dnum{color:var(--lav)}
+.cal-dayhead .off-tag{font-size:9px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--lav)}
+.cal-dayhead .day-tools{position:absolute; top:4px; right:4px; display:flex; gap:3px; opacity:0; transition:opacity var(--t)}
+.cal-dayhead:hover .day-tools{opacity:1}
+.day-tool{width:20px; height:20px; border-radius:6px; display:grid; place-items:center; background:var(--surface-2); color:var(--muted); transition:background var(--t), color var(--t)}
+.day-tool:hover{background:var(--amber); color:#241d12}
+.day-tool.on{background:var(--lav); color:#241d12}
+.shift-cell.day-off{background:var(--lav-soft); border-color:color-mix(in srgb, var(--lav) 32%, transparent); color:var(--lav); align-items:center; justify-content:center; text-align:center; gap:3px; font-size:11.5px; font-weight:700}
+.day-pill.off:not(.active){background:var(--lav-soft); border-color:color-mix(in srgb, var(--lav) 45%, transparent)}
+.day-pill.off:not(.active) .dp-dow, .day-pill.off:not(.active) .dp-num{color:var(--lav)}
 
 /* mobile calendar */
 .day-pills{display:flex; gap:6px; overflow-x:auto; padding-bottom:8px; margin-bottom:14px; scrollbar-width:none}
@@ -488,6 +488,7 @@ const firebaseConfig = {
 
 let firestoreDb = null;
 let cloudDocRef = null;
+let syncState = 'syncing';
 let isApplyingRemote = false;
 
 try {
@@ -496,6 +497,7 @@ try {
   cloudDocRef = doc(firestoreDb, 'theone_crew_hub', 'main_state');
 } catch (err) {
   console.warn('Firebase init fallback to local:', err);
+  syncState = 'local';
 }
 
 const $  = (s, r = document) => r.querySelector(s);
@@ -613,18 +615,19 @@ function icon(name, size = 20){
     stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ''}</svg>`;
 }
 
-const LS_DB = 'theone.db.v5';
-const LS_SESSION = 'theone.session.v5';
+const LS_DB = 'theone.db.v4';
+const LS_SESSION = 'theone.session.v4';
 const LS_THEME = 'theone.theme.v1';
 
 function defaultDB(){
   return {
-    version: 5,
+    version: 4,
     users: [],
     shifts: [],
     events: [],
     eventRegistry: [],
     pins: [],
+    daysOff: [],
     audit: [],
     settings: {
       hostelName: 'The One Hostel',
@@ -641,6 +644,7 @@ function loadLocalDB(){
     if(!raw) return defaultDB();
     const parsed = JSON.parse(raw);
     return Object.assign(defaultDB(), parsed, {
+      daysOff: parsed.daysOff || [],
       settings: Object.assign(defaultDB().settings, parsed.settings || {})
     });
   }catch(e){
@@ -651,10 +655,13 @@ function loadLocalDB(){
 async function pushToCloud(){
   if(!cloudDocRef) return;
   try{
+    setSyncBadge('syncing');
     const cleanPayload = JSON.parse(JSON.stringify(db));
     await setDoc(cloudDocRef, cleanPayload);
+    setSyncBadge('live');
   }catch(err){
-    console.warn('Cloud push failed:', err);
+    console.warn('Cloud push failed, staying on local cache:', err);
+    setSyncBadge('local');
   }
 }
 
@@ -685,6 +692,11 @@ function commit(auditMsg){
   saveDB(true);
 }
 
+/* Kept for internal state tracking only — no UI element renders it anymore. */
+function setSyncBadge(state){
+  syncState = state;
+}
+
 let db = defaultDB();
 let me = null;
 const ui = {
@@ -701,6 +713,7 @@ const ui = {
 
 const getUser = id => db.users.find(u => u.id === id) || null;
 const activeUsers = () => db.users.filter(u => u.active);
+const isDayOff = dateStr => (db.daysOff || []).includes(dateStr);
 
 function can(action){
   if(!me) return false;
@@ -777,6 +790,7 @@ function compressImage(file, max = 900, quality = 0.72){
   });
 }
 
+/* ======================= AUTH ======================= */
 function loginForm(){
   return `
   <form data-form="login" class="stack">
@@ -905,6 +919,7 @@ function logout(){
   renderAuth();
 }
 
+/* ======================= SHELL ======================= */
 const NAV = [
   { id:'dashboard',  label:'Dashboard',   icon:'home' },
   { id:'calendar',   label:'Calendar',    icon:'cal' },
@@ -993,6 +1008,7 @@ function injectMoveBanner(){
   document.body.appendChild(banner);
 }
 
+/* ======================= DASHBOARD ======================= */
 function viewDashboard(){
   const now = new Date();
   const hour = now.getHours();
@@ -1019,8 +1035,10 @@ function viewDashboard(){
     .slice(0, 3);
 
   const myPendingPins = db.pins.filter(p => p.userId === me.id && p.status === 'pending').length;
+  const weekStart = fromISO(wKey);
   const openSlots = SLOTS.reduce((acc, s) =>
-    acc + s.days.filter(d => db.shifts.filter(x => x.week === wKey && x.day === d && x.slot === s.id).length === 0).length, 0);
+    acc + s.days.filter(d => !isDayOff(iso(addDays(weekStart, d))) &&
+      db.shifts.filter(x => x.week === wKey && x.day === d && x.slot === s.id).length === 0).length, 0);
   const pendingReviews = db.pins.filter(p => p.status === 'pending').length;
   const noCrewYet = db.users.length <= 1;
 
@@ -1125,6 +1143,7 @@ function viewDashboard(){
   </div>`;
 }
 
+/* ======================= CALENDAR ======================= */
 function shiftCellHTML(weekKey, day, slot){
   const assignments = db.shifts.filter(s => s.week === weekKey && s.day === day && s.slot === slot.id);
   const people = assignments.map(a => ({ a, u: getUser(a.userId) })).filter(x => x.u);
@@ -1146,19 +1165,6 @@ function shiftCellHTML(weekKey, day, slot){
     ${!people.length ? `<div class="cell-open">No one yet</div>` : ''}
     ${can('calendar.manage') ? `<button class="cell-add" data-act="assign-open" data-day="${day}" data-slot="${slot.id}">${icon('plus', 13)} Add</button>` : ''}
   </div>`;
-}
-
-function restingCellHTML(weekKey, day){
-  const workingIds = new Set(db.shifts.filter(s => s.week === weekKey && s.day === day).map(s => s.userId));
-  const crew = activeUsers().filter(u => u.role !== 'admin');
-  const resting = crew.filter(u => !workingIds.has(u.id));
-  if(!crew.length) return `<div class="rest-cell"><span class="tiny muted">No active crew</span></div>`;
-  return `
-    <div class="rest-cell" title="Crew with zero shifts on ${DAYS_FULL[day]}">
-      ${resting.length
-        ? resting.map(u => `<div class="rest-pill">${avatarHTML(u, 18)}<span>${esc(u.displayName)}</span></div>`).join('')
-        : `<span class="tiny muted" style="font-style:italic">All hands on deck</span>`}
-    </div>`;
 }
 
 function viewCalendar(){
@@ -1190,13 +1196,19 @@ function viewCalendar(){
   if(!ui.isMobile){
     let grid = `<div class="cal"><div class="cal-corner"></div>`;
     days.forEach((d, i) => {
-      const isToday = iso(d) === todayIso;
-      const evs = db.events.filter(e => e.date === iso(d) && !e.archived && e.onCalendar !== false);
+      const dIso = iso(d);
+      const isToday = dIso === todayIso;
+      const off = isDayOff(dIso);
+      const evs = db.events.filter(e => e.date === dIso && !e.archived && e.onCalendar !== false);
       grid += `
-        <div class="cal-dayhead ${isToday ? 'is-today' : ''}">
+        <div class="cal-dayhead ${isToday ? 'is-today' : ''} ${off ? 'is-off' : ''}">
           <span class="dow">${DAYS[i]}</span>
           <span class="dnum">${d.getDate()}</span>
-          ${can('calendar.manage') ? `<button class="add-ev-btn" data-act="schedule-event-day" data-date="${iso(d)}" title="Add event from roster">${icon('plus', 12)}</button>` : ''}
+          ${off ? `<span class="off-tag">day off</span>` : ''}
+          ${can('calendar.manage') ? `<div class="day-tools">
+            <button class="day-tool ${off ? 'on' : ''}" data-act="toggle-day-off" data-date="${dIso}" title="${off ? 'Reopen this day' : 'Mark as day off'}">${icon(off ? 'sun' : 'moon', 12)}</button>
+            <button class="day-tool" data-act="schedule-event-day" data-date="${dIso}" title="Add event from roster">${icon('plus', 12)}</button>
+          </div>` : ''}
           ${evs.length ? `<div class="evpill-wrap">${evs.map(e => `
             <button class="evpill" data-act="view-scheduled-event" data-id="${e.id}" title="${esc(e.title)} · ${esc(e.start)}–${esc(e.end)}">
               ${icon('star', 9)}<span>${esc(e.title)}</span></button>`).join('')}</div>` : ''}
@@ -1205,55 +1217,89 @@ function viewCalendar(){
     SLOTS.forEach(slot => {
       grid += `<div class="cal-slotlabel"><span class="slot-name">${slot.name}</span><span class="slot-time">${slot.time}</span></div>`;
       days.forEach((d, i) => {
-        grid += slot.days.includes(i)
-          ? shiftCellHTML(weekKey, i, slot)
-          : `<div class="shift-cell is-off"><span>—</span></div>`;
+        if(isDayOff(iso(d))){
+          grid += `<div class="shift-cell day-off"><span>${icon('moon', 13)}</span><span>Day off</span></div>`;
+        } else {
+          grid += slot.days.includes(i)
+            ? shiftCellHTML(weekKey, i, slot)
+            : `<div class="shift-cell is-off"><span>—</span></div>`;
+        }
       });
     });
-    // Add resting row
-    grid += `<div class="cal-slotlabel"><span class="slot-name" style="color:var(--sage)">Day Off</span><span class="slot-time">Resting</span></div>`;
-    days.forEach((d, i) => {
-      grid += restingCellHTML(weekKey, i);
-    });
-    
     grid += `</div>`;
     return toolbar + grid;
   }
 
   const di = ui.mobileDay;
   const day = days[di];
+  const dayIso = iso(day);
+  const dayOff = isDayOff(dayIso);
+
   const pills = days.map((d, i) => `
-    <button class="day-pill ${i === di ? 'active' : ''} ${iso(d) === todayIso ? 'today' : ''}" data-act="day-select" data-day="${i}">
+    <button class="day-pill ${i === di ? 'active' : ''} ${iso(d) === todayIso ? 'today' : ''} ${isDayOff(iso(d)) ? 'off' : ''}" data-act="day-select" data-day="${i}">
       <span class="dp-dow">${DAYS[i]}</span>
       <span class="dp-num">${d.getDate()}</span>
     </button>`).join('');
 
-  const dayEvents = db.events.filter(e => e.date === iso(day) && !e.archived && e.onCalendar !== false);
+  const dayEvents = db.events.filter(e => e.date === dayIso && !e.archived && e.onCalendar !== false);
 
   return toolbar + `
     <div class="day-pills">${pills}</div>
-    <div class="row" style="margin-bottom:12px">
-      ${can('calendar.manage') ? `<button class="btn sm primary wide" data-act="schedule-event-day" data-date="${iso(day)}">${icon('plus', 14)} Add Event from Roster</button>` : ''}
+    <div class="row wrap" style="margin-bottom:12px;gap:8px">
+      ${can('calendar.manage') ? `
+        <button class="btn sm primary" style="flex:1" data-act="schedule-event-day" data-date="${dayIso}">${icon('plus', 14)} Add Event</button>
+        <button class="btn sm ${dayOff ? 'ok' : 'ghost'}" data-act="toggle-day-off" data-date="${dayIso}">${icon(dayOff ? 'sun' : 'moon', 14)} ${dayOff ? 'Reopen' : 'Day off'}</button>` : ''}
     </div>
     ${dayEvents.length ? `<div class="stack" style="gap:6px;margin-bottom:12px">
       ${dayEvents.map(e => `<button class="evpill" style="padding:8px 12px;font-size:12.5px;border-radius:12px" data-act="view-scheduled-event" data-id="${e.id}">
         ${icon('star', 12)}<span>${esc(e.title)} · ${esc(e.start)}–${esc(e.end)}</span></button>`).join('')}
     </div>` : ''}
-    <div class="mobile-slots">
-      ${SLOTS.map(slot => slot.days.includes(di)
-        ? shiftCellHTML(weekKey, di, slot)
-        : `<div class="shift-cell is-off" style="min-height:56px"><span>${slot.name} doesn't run on ${DAYS_FULL[di]}</span></div>`).join('')}
-      <div style="margin-top:12px">
-        <div class="tiny muted" style="font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin:6px 0">Resting / Day Off (${DAYS_FULL[di]})</div>
-        ${restingCellHTML(weekKey, di)}
-      </div>
-    </div>`;
+    ${dayOff
+      ? `<div class="card pad" style="text-align:center;color:var(--lav);padding:28px 16px">
+           <div style="font-size:24px">🌙</div>
+           <div style="font-weight:700;margin-top:4px">Day off</div>
+           <div class="tiny muted">No shifts run on this day.</div>
+         </div>`
+      : `<div class="mobile-slots">
+          ${SLOTS.map(slot => slot.days.includes(di)
+            ? shiftCellHTML(weekKey, di, slot)
+            : `<div class="shift-cell is-off" style="min-height:56px"><span>${slot.name} doesn't run on ${DAYS_FULL[di]}</span></div>`).join('')}
+        </div>`}`;
+}
+
+function toggleDayOff(dateStr){
+  if(!can('calendar.manage')) return toast('Only staff and management can change days off', 'error');
+  db.daysOff = db.daysOff || [];
+  const d = fromISO(dateStr);
+  const weekKey = iso(mondayOf(d));
+  const dayIdx = (d.getDay() + 6) % 7;
+
+  if(db.daysOff.includes(dateStr)){
+    db.daysOff = db.daysOff.filter(x => x !== dateStr);
+    commit(`Reopened ${fmtShort(d)}`);
+    renderView();
+    return toast('Day reopened', 'ok');
+  }
+
+  const affected = db.shifts.filter(s => s.week === weekKey && s.day === dayIdx).length;
+  const msg = affected
+    ? `Mark ${fmtShort(d)} as a day off?\n\n${affected} assigned shift${affected > 1 ? 's' : ''} will be removed.`
+    : `Mark ${fmtShort(d)} as a day off?`;
+  if(!confirm(msg)) return;
+
+  db.shifts = db.shifts.filter(s => !(s.week === weekKey && s.day === dayIdx));
+  db.daysOff.push(dateStr);
+  commit(`Marked ${fmtShort(d)} as a day off`);
+  renderView();
+  toast('Day off saved', 'ok');
 }
 
 function moveShift(id, day, slotId){
   if(!can('calendar.manage')) return;
   const a = db.shifts.find(s => s.id === id);
   if(!a) return;
+  const targetDate = iso(addDays(fromISO(a.week), day));
+  if(isDayOff(targetDate)) return toast('That day is marked as a day off', 'error');
   const slot = SLOTS.find(s => s.id === slotId);
   if(!slot || !slot.days.includes(day)) return toast(`${slot ? slot.name : 'That shift'} doesn't run on ${DAYS_FULL[day]}`, 'error');
   if(a.day === day && a.slot === slotId) return;
@@ -1334,6 +1380,7 @@ function openAssignModal(weekKey, day, slotId){
   ]);
 }
 
+/* ======================= EVENT ROSTER ======================= */
 const DEFAULT_ROSTER = [
   { title: 'Pub Quiz / Music Quiz', defaultDay: 0, start: '21:00', end: '23:00', category: 'social', description: 'Max 5/6 per team. 1st place: Free cocktails. 2nd place: Free beers.', headcount: 2 },
   { title: 'Pub Crawl', defaultDay: 0, start: '23:00', end: '01:00', category: 'trip', description: '150K per person. Free shirts, 3 amazing clubs, free shots & entry.', headcount: 3 },
@@ -1464,6 +1511,16 @@ function openTemplateModal(tplId){
   ]);
 }
 
+function deleteTemplate(id){
+  const t = db.eventRegistry.find(x => x.id === id);
+  if(!t) return;
+  if(!confirm(`Delete the template “${t.title}”?\n\nEvents already scheduled stay on the calendar.`)) return;
+  db.eventRegistry = db.eventRegistry.filter(x => x.id !== id);
+  commit(`Deleted template “${t.title}”`);
+  renderView();
+  toast('Template deleted', 'ok');
+}
+
 function openScheduleEventModal(dateStr){
   const templates = db.eventRegistry || [];
   const body = `
@@ -1515,6 +1572,7 @@ function autoRosterWeek(weekKey){
   templates.forEach(tpl => {
     if(tpl.defaultDay === null) return;
     const targetDate = iso(addDays(monday, tpl.defaultDay));
+    if(isDayOff(targetDate)) return;
     if(db.events.some(e => e.date === targetDate && e.title === tpl.title)) return;
     db.events.push({
       id: uid('ev'),
@@ -1604,6 +1662,7 @@ function openEventAssignModal(eventId){
   ]);
 }
 
+/* ======================= AUTO SCHEDULER ======================= */
 function openAutoScheduleModal(){
   const monday = addDays(mondayOf(new Date()), ui.weekOffset * 7);
   const weekKey = iso(monday);
@@ -1631,7 +1690,7 @@ function openAutoScheduleModal(){
         <option value="strict">Strict — only assign if marked available</option>
         <option value="ignore">Ignore — distribute evenly across everyone</option>
       </select></label>
-    <div class="hint">Existing shifts on this week stay untouched. You can still drag, swap, or remove anyone after generating.</div>`;
+    <div class="hint">Existing shifts on this week stay untouched. Days marked as day off are skipped. You can still drag, swap, or remove anyone after generating.</div>`;
 
   openModal('Auto-Generate Weekly Shifts', body, [
     { label:'Cancel', kind:'ghost' },
@@ -1657,7 +1716,9 @@ function runMathScheduler(weekKey, opts){
   let addedCount = 0;
 
   const tasks = [];
+  const weekMonday = fromISO(weekKey);
   for(let d = 0; d < 7; d++){
+    if(isDayOff(iso(addDays(weekMonday, d)))) continue;
     for(const slot of SLOTS){
       if(!slot.days.includes(d)) continue;
       tasks.push({ day: d, slot });
@@ -1710,6 +1771,7 @@ function runMathScheduler(weekKey, opts){
   return addedCount;
 }
 
+/* ======================= PEOPLE ======================= */
 function viewPeople(){
   const users = db.users.slice().sort((a, b) => {
     const order = { admin:0, staff:1, volunteer:2 };
@@ -1718,7 +1780,7 @@ function viewPeople(){
   return `
   <div class="stack" style="gap:16px">
     ${can('people.manage') ? `<div class="row wrap">
-      <p class="muted small" style="flex:1">Add crew members, change roles or deactivate accounts.</p>
+      <p class="muted small" style="flex:1">Add crew members, change roles or remove accounts.</p>
       <button class="btn primary" data-act="person-add">${icon('plus', 16)} Add person</button>
     </div>` : ''}
     <div class="grid-2">
@@ -1733,8 +1795,9 @@ function viewPeople(){
           </div>
           <span class="badge ${ROLES[u.role].badge}">${ROLES[u.role].label}</span>
           <button class="icon-btn" data-act="view-profile" data-id="${u.id}" title="View profile">${icon('user', 17)}</button>
-          ${can('people.manage') ? `<button class="icon-btn" data-act="person-edit" data-id="${u.id}" title="Edit">${icon('edit', 16)}</button>` : ''}
-          ${can('people.manage') && u.id !== me.id ? `<button class="icon-btn" data-act="person-delete" data-id="${u.id}" title="Delete" style="color:var(--danger)">${icon('trash', 16)}</button>` : ''}
+          ${can('people.manage') ? `
+            <button class="icon-btn" data-act="person-edit" data-id="${u.id}" title="Edit">${icon('edit', 16)}</button>
+            <button class="icon-btn" data-act="person-delete" data-id="${u.id}" title="Remove person">${icon('trash', 16)}</button>` : ''}
         </div>`;
       }).join('')}
     </div>
@@ -1791,6 +1854,153 @@ function openPersonModal(userId){
   ]);
 }
 
+function removePerson(userId){
+  if(!can('people.manage')) return toast('Only management can remove people', 'error');
+  const u = getUser(userId);
+  if(!u) return;
+  if(u.id === me.id) return toast("You can't remove your own account", 'error');
+  if(u.role === 'admin' && db.users.filter(x => x.role === 'admin' && x.active).length <= 1)
+    return toast('Keep at least one active admin', 'error');
+  if(!confirm(`Remove ${u.displayName}?\n\nTheir shifts will be cleared and they'll be unassigned from events.`)) return;
+
+  db.users = db.users.filter(x => x.id !== u.id);
+  db.shifts = db.shifts.filter(s => s.userId !== u.id);
+  db.events.forEach(ev => { if(ev.assignees) ev.assignees = ev.assignees.filter(id => id !== u.id); });
+
+  commit(`Removed crew member ${u.displayName}`);
+  renderView();
+  toast('Person removed', 'ok');
+}
+
+/* ======================= PROFILE ======================= */
+function viewProfile(){
+  const u = me;
+  const myShifts = db.shifts.filter(s => s.userId === u.id)
+    .map(s => ({ s, date: addDays(fromISO(s.week), s.day) }))
+    .sort((a, b) => a.date - b.date);
+  const today = iso(new Date());
+  const upcoming = myShifts.filter(x => iso(x.date) >= today);
+  const past = myShifts.filter(x => iso(x.date) < today).reverse().slice(0, 8);
+  const slotName = id => (SLOTS.find(s => s.id === id) || { name: id }).name;
+
+  const availRows = SLOTS.map(slot => `
+    <div style="margin-bottom:14px">
+      <div class="row" style="margin-bottom:7px">
+        <b style="font-size:13px">${slot.name}</b>
+        <span class="tiny muted">${slot.time}</span>
+      </div>
+      <div class="avail-grid">
+        ${DAYS.map((d, i) => {
+          const on = slot.days.includes(i) && (u.availability || []).includes(i + '-' + slot.id);
+          const runs = slot.days.includes(i);
+          return `<button class="avail-cell ${on ? 'on' : ''}" data-act="avail-toggle" data-day="${i}" data-slot="${slot.id}"
+                    ${runs ? '' : 'disabled style="opacity:.35"'} title="${DAYS_FULL[i]} · ${slot.name}">
+            <span class="ac-day">${d}</span>
+            <span class="avail-dot">${on ? '✓' : ''}</span>
+          </button>`;
+        }).join('')}
+      </div>
+    </div>`).join('');
+
+  return `
+  <div class="stack" style="gap:16px">
+    <section class="card profile-head">
+      <div style="position:relative">
+        ${avatarHTML(u, 78, 'p-big')}
+        <label class="icon-btn" style="position:absolute;bottom:-4px;right:-4px;background:var(--surface-2);border:1px solid var(--line-2);cursor:pointer" title="Change photo">
+          ${icon('edit', 14)}
+          <input type="file" accept="image/*" data-avatar-input hidden>
+        </label>
+      </div>
+      <div style="flex:1;min-width:200px">
+        <h2 class="serif" style="font-size:22px">${esc(u.displayName)}</h2>
+        <div class="row wrap" style="gap:8px;margin-top:5px">
+          <span class="badge ${ROLES[u.role].badge}">${ROLES[u.role].label}</span>
+          <span class="tiny muted">@${esc(u.username)}</span>
+        </div>
+        <div class="tiny muted" style="margin-top:6px">${upcoming.length} upcoming shift${upcoming.length === 1 ? '' : 's'} · joined ${fmtShort(new Date(u.createdAt))}</div>
+      </div>
+      ${u.avatar ? `<button class="btn sm ghost" data-act="avatar-clear">Remove photo</button>` : ''}
+    </section>
+
+    <section class="card pad">
+      <div class="section-title"><h2>Your availability</h2><div class="line"></div></div>
+      <p class="muted small" style="margin-bottom:14px">Tap the days you're free. Auto-Fill Shifts uses this to build the week.</p>
+      ${availRows}
+      <div class="avail-legend">
+        <span>✓ available</span><span>· not marked</span>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <section class="card pad">
+        <div class="section-title"><h2>Upcoming shifts</h2><div class="line"></div></div>
+        ${upcoming.length ? upcoming.slice(0, 8).map(x => `
+          <div class="list-row">
+            <div class="lr-main">
+              <div style="font-weight:700">${DAYS_FULL[x.s.day]} · ${slotName(x.s.slot)}</div>
+              <div class="lr-sub">${fmtShort(x.date)}</div>
+            </div>
+            <span class="badge approved">${relTime(x.date.getTime())}</span>
+          </div>`).join('') : `<div class="empty"><span class="em">🌙</span>Nothing scheduled yet.</div>`}
+      </section>
+
+      <section class="card pad">
+        <div class="section-title"><h2>Past shifts</h2><div class="line"></div></div>
+        ${past.length ? past.map(x => `
+          <div class="list-row">
+            <div class="lr-main">
+              <div style="font-weight:700">${DAYS_FULL[x.s.day]} · ${slotName(x.s.slot)}</div>
+              <div class="lr-sub">${fmtShort(x.date)}</div>
+            </div>
+            <span class="badge soft">done</span>
+          </div>`).join('') : `<div class="empty"><span class="em">🎷</span>No history yet.</div>`}
+      </section>
+    </div>
+
+    <section class="card pad">
+      <div class="section-title"><h2>Security</h2><div class="line"></div></div>
+      <div class="grid-2" style="gap:12px">
+        <label class="field"><span>New password</span>
+          <input type="password" id="pwNew" placeholder="At least 6 characters"></label>
+        <label class="field"><span>Confirm password</span>
+          <input type="password" id="pwConfirm" placeholder="Repeat it"></label>
+      </div>
+      <div class="row" style="margin-top:12px"><div class="spacer"></div>
+        <button class="btn primary" data-act="change-password">${icon('check', 15)} Update password</button></div>
+    </section>
+  </div>`;
+}
+
+function toggleAvailability(day, slotId){
+  if(!me) return;
+  me.availability = me.availability || [];
+  const key = day + '-' + slotId;
+  if(me.availability.includes(key)) me.availability = me.availability.filter(k => k !== key);
+  else me.availability.push(key);
+  const idx = db.users.findIndex(u => u.id === me.id);
+  if(idx > -1) db.users[idx].availability = me.availability;
+  saveDB(false);
+  renderView();
+}
+
+async function changePassword(){
+  const a = $('#pwNew'), b = $('#pwConfirm');
+  if(!a || !b) return;
+  const pw = a.value, pw2 = b.value;
+  if(pw.length < 6) return toast('Password must be at least 6 characters', 'error');
+  if(pw !== pw2) return toast('Passwords do not match', 'error');
+  const salt = randSalt();
+  const target = getUser(me.id);
+  target.salt = salt;
+  target.passHash = await hashPw(pw, salt);
+  me = target;
+  commit('Changed their own password');
+  renderView();
+  toast('Password updated', 'ok');
+}
+
+/* ======================= PINS ======================= */
 function viewPins(){
   const mine = !can('pins.viewAll');
   let pins = db.pins.slice();
@@ -1828,6 +2038,7 @@ function pinCardHTML(p){
   const u = getUser(p.userId);
   const statusLabel = { pending:'Pending', approved:'Approved', rejected:'Needs correction' }[p.status];
   const paid = p.payment && p.payment.status === 'paid';
+  const history = p.history || [];
   return `
   <article class="card pin-card status-${p.status}">
     <div class="pin-head">
@@ -1844,702 +2055,508 @@ function pinCardHTML(p){
 
     <div class="pin-foot">
       <span class="badge ${paid ? 'paid' : 'unpaid'}">${icon('coin', 12)} ${paid ? 'Cash paid' : 'Unpaid'}</span>
-      ${paid && p.payment.amount ? `<span class="tiny muted">${p.payment.amount} in cash${p.payment.paidAt ? ' · ' + fmtStamp(p.payment.paidAt) : ''}</span>` : ''}
+      ${paid && p.payment.amount ? `<span class="tiny muted">${esc(p.payment.amount)} in cash${p.payment.paidAt ? ' · ' + fmtStamp(p.payment.paidAt) : ''}</span>` : ''}
       <div class="spacer"></div>
-      ${(can('pins.review') || p.userId === me.id) ? `<button class="btn sm danger" data-act="pin-delete" data-id="${p.id}" title="Delete">${icon('trash', 14)}</button>` : ''}
-      ${can('pins.review') && !paid ? `
+      ${can('pins.review') && p.status === 'pending' ? `
         <button class="btn sm ok" data-act="pin-approve" data-id="${p.id}">${icon('check', 14)} Approve</button>
-        <button class="btn sm danger" data-act="pin-reject" data-id="${p.id}">${icon('x', 14)} Reject</button>
-        ${p.status === 'approved' ? `<button class="btn sm" data-act="pin-paid" data-id="${p.id}">${icon('coin', 14)} Mark cash paid</button>` : ''}
-      ` : ''}
+        <button class="btn sm danger" data-act="pin-reject" data-id="${p.id}">${icon('x', 14)} Needs fix</button>` : ''}
+      ${can('pins.review') && p.status === 'approved' ? `
+        <button class="btn sm ${paid ? 'ghost' : 'ok'}" data-act="pin-pay" data-id="${p.id}">${icon('coin', 14)} ${paid ? 'Mark unpaid' : 'Mark paid'}</button>` : ''}
+      ${(can('pins.review') || (p.userId === me.id && p.status === 'pending')) ? `
+        <button class="icon-btn" data-act="pin-delete" data-id="${p.id}" title="Delete submission">${icon('trash', 16)}</button>` : ''}
     </div>
 
-    <details class="history">
-      <summary>Audit trail (${(p.history || []).length})</summary>
-      <div class="hist-item">Submitted by <b>${esc(u ? u.displayName : '?')}</b> · ${fmtStamp(p.createdAt)}</div>
-      ${(p.history || []).map(h => `
-        <div class="hist-item">
-          <b>${esc(h.byName)}</b> ${esc(h.action)}${h.note ? ` — “${esc(h.note)}”` : ''}${h.amount ? ` · ${h.amount} cash` : ''}
-          <span class="tiny"> · ${fmtStamp(h.at)}</span>
-        </div>`).join('')}
-    </details>
+    ${p.reviewNote ? `<div class="hint">Reviewer note: ${esc(p.reviewNote)}</div>` : ''}
+
+    ${history.length ? `<details class="history"><summary>History (${history.length})</summary>
+      ${history.slice().reverse().map(h => `<div class="hist-item"><b>${esc(h.by)}</b> · ${esc(h.action)} · ${fmtStamp(h.at)}</div>`).join('')}
+    </details>` : ''}
   </article>`;
 }
 
 function openPinModal(){
   const body = `
-    <label class="field"><span>Shift / date</span>
-      <input type="date" name="date" value="${iso(new Date())}" required></label>
-    <label class="field"><span>What happened?</span>
-      <textarea name="description" rows="3" maxlength="400" placeholder="Describe the shift, the review, anything worth noting…"></textarea></label>
-    <label class="field"><span>Evidence link (optional)</span>
-      <input type="url" name="link" placeholder="https://…"></label>
-    <label class="field"><span>Screenshot / photo (optional)</span>
-      <input type="file" name="file" accept="image/*"></label>`;
-  openModal('New review pin', body, [
+    <label class="field"><span>Shift date</span>
+      <input type="date" name="date" required value="${iso(new Date())}"></label>
+    <label class="field"><span>What did you do?</span>
+      <textarea name="description" rows="3" maxlength="600" placeholder="Closed the bar, counted tips, restocked fridges…"></textarea></label>
+    <label class="field"><span>Proof link (optional)</span>
+      <input name="link" type="url" placeholder="https://instagram.com/p/…"></label>
+    <label class="field"><span>Photo evidence (optional)</span>
+      <input type="file" name="image" accept="image/*"></label>
+    <div id="pinPreview"></div>`;
+
+  openModal('New submission', body, [
     { label:'Cancel', kind:'ghost' },
-    { label:'Submit', kind:'primary', act: async (close, root) => {
-      const b = root.querySelector('.modal-body');
-      const date = b.querySelector('[name="date"]').value;
-      const description = b.querySelector('[name="description"]').value.trim();
-      const link = b.querySelector('[name="link"]').value.trim();
-      const file = b.querySelector('[name="file"]').files[0];
-      if(!description && !link && !file) return toast('Add a description, link or image', 'error');
+    { label:'Submit for review', kind:'primary', act: async (close, root) => {
+      const f = root.querySelector('.modal-body');
+      const date = f.querySelector('[name="date"]').value;
+      const description = f.querySelector('[name="description"]').value.trim();
+      const link = f.querySelector('[name="link"]').value.trim();
+      const fileInput = f.querySelector('[name="image"]');
+      if(!date) return toast('Pick a date', 'error');
+      if(!description && !link && !(fileInput.files && fileInput.files[0]))
+        return toast('Add a description, link or photo', 'error');
+
       let image = null;
-      if(file){
-        try{ image = await compressImage(file); }
-        catch(err){ return toast('Could not read that image', 'error'); }
+      if(fileInput.files && fileInput.files[0]){
+        try{ image = await compressImage(fileInput.files[0]); }
+        catch(e){ return toast('Could not read that image', 'error'); }
       }
-      const pin = {
-        id: uid('pin'), userId: me.id, date, description, link, image,
+
+      db.pins.unshift({
+        id: uid('pin'),
+        userId: me.id,
+        date,
+        description,
+        link,
+        image,
         status: 'pending',
-        payment: { status: 'unpaid', amount: null, paidAt: null, paidBy: null },
         createdAt: Date.now(),
-        history: []
-      };
-      db.pins.push(pin);
-      commit(`${me.displayName} submitted a review pin`);
-      close(); renderView(); toast('Submission sent for review', 'ok');
-    }}
-  ]);
-}
-
-function openPinReviewModal(pinId, mode){
-  const p = db.pins.find(x => x.id === pinId);
-  if(!p) return;
-  const u = getUser(p.userId);
-  const isApprove = mode === 'approve';
-  const body = `
-    <p class="muted small">${esc(u ? u.displayName : '?')} · ${fmtShort(fromISO(p.date))}</p>
-    <label class="field"><span>${isApprove ? 'Note (optional)' : 'What needs fixing?'}</span>
-      <textarea name="note" rows="3" placeholder="${isApprove ? 'Nice work, approved!' : 'Please re-upload a clearer screenshot.'}"></textarea></label>
-    ${isApprove ? `<label class="field"><span>Cash amount (optional, for the record)</span>
-      <input type="number" name="amount" min="0" step="0.5" placeholder="0"></label>` : ''}`;
-  openModal(isApprove ? 'Approve submission' : 'Request correction', body, [
-    { label:'Cancel', kind:'ghost' },
-    { label: isApprove ? 'Approve' : 'Reject', kind: isApprove ? 'primary' : 'danger', act:(close, root) => {
-      const b = root.querySelector('.modal-body');
-      const note = b.querySelector('[name="note"]').value.trim();
-      const amountEl = b.querySelector('[name="amount"]');
-      const amount = amountEl ? parseFloat(amountEl.value) : null;
-      p.status = isApprove ? 'approved' : 'rejected';
-      p.history = p.history || [];
-      p.history.push({
-        at: Date.now(), byId: me.id, byName: me.displayName,
-        action: isApprove ? 'approved the submission' : 'requested a correction',
-        note: note || null,
-        amount: (isApprove && amount) ? amount : null
+        reviewedBy: null,
+        reviewedAt: null,
+        reviewNote: '',
+        payment: { status: 'unpaid', amount: '', paidAt: null },
+        history: [{ at: Date.now(), by: me.displayName, action: 'Submitted' }]
       });
-      commit(`${me.displayName} ${isApprove ? 'approved' : 'rejected'} a review pin`);
-      close(); renderView();
-      toast(isApprove ? 'Approved ✓' : 'Sent back for correction', isApprove ? 'ok' : 'info');
+      commit(`Submitted a review pin for ${date}`);
+      close(); renderView(); toast('Submitted — waiting for review', 'ok');
     }}
-  ]);
+  ], (root) => {
+    const input = root.querySelector('[name="image"]');
+    const preview = root.querySelector('#pinPreview');
+    input.addEventListener('change', async () => {
+      if(!input.files || !input.files[0]){ preview.innerHTML = ''; return; }
+      try{
+        const data = await compressImage(input.files[0], 400, 0.6);
+        preview.innerHTML = `<img src="${data}" style="width:100%;border-radius:12px;border:1px solid var(--line)">`;
+      }catch(e){ preview.innerHTML = ''; }
+    });
+  });
 }
 
-function openPinPaidModal(pinId){
-  const p = db.pins.find(x => x.id === pinId);
+function reviewPin(id, status){
+  if(!can('pins.review')) return toast('Only management can review', 'error');
+  const p = db.pins.find(x => x.id === id);
   if(!p) return;
-  const u = getUser(p.userId);
-  const body = `
-    <p class="muted small">Recording a <b>cash</b> payment to ${esc(u ? u.displayName : '?')}. Only management can do this.</p>
-    <label class="field"><span>Amount handed over</span>
-      <input type="number" name="amount" min="0" step="0.5" placeholder="0" required></label>
-    <label class="field"><span>Note (optional)</span>
-      <input name="note" placeholder="Paid at the bar after closing"></label>`;
-  openModal('Mark as paid (cash)', body, [
-    { label:'Cancel', kind:'ghost' },
-    { label:'Confirm payment', kind:'primary', act:(close, root) => {
-      const b = root.querySelector('.modal-body');
-      const amount = parseFloat(b.querySelector('[name="amount"]').value);
-      const note = b.querySelector('[name="note"]').value.trim();
-      if(isNaN(amount) || amount < 0) return toast('Enter a valid amount', 'error');
-      p.payment = { status:'paid', amount, paidAt: Date.now(), paidBy: me.id };
-      p.history = p.history || [];
-      p.history.push({ at: Date.now(), byId: me.id, byName: me.displayName, action:'confirmed cash payment', note: note || null, amount });
-      commit(`${me.displayName} marked a pin as paid (${amount} cash)`);
-      close(); renderView(); toast('Payment recorded', 'ok');
-    }}
-  ]);
+  const note = status === 'rejected'
+    ? (prompt('What needs fixing? (optional)', p.reviewNote || '') || '')
+    : '';
+  p.status = status;
+  p.reviewedBy = me.id;
+  p.reviewedAt = Date.now();
+  p.reviewNote = note;
+  p.history = p.history || [];
+  p.history.push({ at: Date.now(), by: me.displayName, action: status === 'approved' ? 'Approved' : 'Sent back for correction' + (note ? ` — ${note}` : '') });
+  commit(`Pin ${status === 'approved' ? 'approved' : 'rejected'} for ${(getUser(p.userId) || {}).displayName || 'someone'}`);
+  renderView();
+  toast(status === 'approved' ? 'Pin approved' : 'Sent back for correction', status === 'approved' ? 'ok' : 'error');
 }
 
-function viewProfile(){
-  const target = getUser(ui.profileId) || me;
-  const isSelf = target.id === me.id;
-  const canEdit = isSelf || can('people.manage');
+function togglePinPaid(id){
+  const p = db.pins.find(x => x.id === id);
+  if(!p || !can('pins.review')) return;
+  p.payment = p.payment || { status:'unpaid', amount:'', paidAt:null };
+  if(p.payment.status === 'paid'){
+    p.payment.status = 'unpaid'; p.payment.paidAt = null;
+    p.history.push({ at: Date.now(), by: me.displayName, action: 'Marked unpaid' });
+    toast('Marked unpaid', 'info');
+  }else{
+    const amount = prompt('Amount paid in cash (e.g. 150K) — optional', p.payment.amount || '');
+    if(amount === null) return;
+    p.payment.status = 'paid';
+    p.payment.amount = amount.trim();
+    p.payment.paidAt = Date.now();
+    p.history.push({ at: Date.now(), by: me.displayName, action: `Marked paid${amount ? ' — ' + amount.trim() : ''}` });
+    toast('Marked as paid', 'ok');
+  }
+  commit(null);
+  renderView();
+}
 
-  const myShifts = db.shifts.filter(s => s.userId === target.id);
-  const nowIso = iso(new Date());
-  const upcoming = myShifts.map(s => ({ s, date: addDays(fromISO(s.week), s.day) }))
-    .filter(x => iso(x.date) >= nowIso).sort((a, b) => a.date - b.date);
-  const past = myShifts.map(s => ({ s, date: addDays(fromISO(s.week), s.day) }))
-    .filter(x => iso(x.date) < nowIso).sort((a, b) => b.date - a.date).slice(0, 8);
+function deletePin(id){
+  const p = db.pins.find(x => x.id === id);
+  if(!p) return;
+  const ownPending = p.userId === me.id && p.status === 'pending';
+  if(!can('pins.review') && !ownPending) return toast('Not allowed', 'error');
+  if(!confirm('Delete this submission permanently?')) return;
 
-  const myPins = db.pins.filter(p => p.userId === target.id).sort((a, b) => b.createdAt - a.createdAt);
-  const paidPins = myPins.filter(p => p.payment && p.payment.status === 'paid');
-  const totalCash = paidPins.reduce((sum, p) => sum + (p.payment.amount || 0), 0);
+  db.pins = db.pins.filter(x => x.id !== id);
+  commit(`Deleted a review pin (${fmtShort(fromISO(p.date))})`);
+  renderView();
+  toast('Submission deleted', 'ok');
+}
 
-  const availability = new Set(target.availability || []);
+function zoomImage(id){
+  const p = db.pins.find(x => x.id === id);
+  if(!p || !p.image) return;
+  openModal('Evidence', `<img src="${p.image}" style="width:100%;border-radius:14px;display:block">`, [{ label:'Close', kind:'ghost' }], null, true);
+}
 
+/* ======================= MANAGEMENT ======================= */
+function viewManagement(){
+  const audit = db.audit || [];
   return `
   <div class="stack" style="gap:16px">
-    <section class="card profile-head">
-      <div style="position:relative">
-        ${avatarHTML(target, 78, 'p-big')}
-        ${isSelf ? `<label class="icon-btn" style="position:absolute;bottom:-4px;right:-6px;background:var(--surface-2);border:1px solid var(--line-2);cursor:pointer" title="Change avatar">
-          ${icon('edit', 15)}<input type="file" accept="image/*" data-avatar-input hidden></label>` : ''}
+    <section class="card pad">
+      <div class="section-title"><h2>Hostel settings</h2><div class="line"></div></div>
+      <div class="grid-2" style="gap:12px">
+        <label class="field"><span>Hostel name</span>
+          <input id="setHostelName" value="${esc(db.settings.hostelName)}" maxlength="40"></label>
+        <label class="field"><span>Crew snapshot</span>
+          <input value="${db.users.filter(u => u.active).length} active · ${db.shifts.length} shifts · ${db.events.length} events" readonly></label>
       </div>
-      <div style="flex:1;min-width:190px">
-        <div class="row wrap" style="gap:8px">
-          <h2 class="serif" style="font-size:23px">${esc(target.displayName)}</h2>
-          <span class="badge ${ROLES[target.role].badge}">${ROLES[target.role].label}</span>
-        </div>
-        <div class="muted small">@${esc(target.username)} · joined ${fmtShort(new Date(target.createdAt))}</div>
-        <div class="row wrap" style="gap:14px;margin-top:8px">
-          <span class="tiny muted">${upcoming.length} upcoming</span>
-          <span class="tiny muted">${past.length} past</span>
-          <span class="tiny muted">${myPins.length} pins</span>
-          <span class="tiny muted">${totalCash ? totalCash + ' cash received' : 'no cash yet'}</span>
-        </div>
-      </div>
-      ${can('people.manage') && !isSelf ? `<button class="btn sm ghost" data-act="person-edit" data-id="${target.id}">${icon('edit', 14)} Edit</button>` : ''}
+      <div class="row" style="margin-top:12px"><div class="spacer"></div>
+        <button class="btn primary" data-act="save-settings">${icon('check', 15)} Save settings</button></div>
     </section>
-
-    <div class="grid-2">
-      <section class="card pad">
-        <div class="section-title"><h2>Upcoming</h2><div class="line"></div></div>
-        ${upcoming.length ? upcoming.slice(0, 6).map(x => `
-          <div class="list-row">
-            <div style="width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal)">${icon('cal', 16)}</div>
-            <div class="lr-main">
-              <div style="font-weight:700">${DAYS_FULL[x.s.day]} · ${SLOTS.find(s => s.id === x.s.slot).name}</div>
-              <div class="lr-sub">${fmtShort(x.date)} · ${SLOTS.find(s => s.id === x.s.slot).time}</div>
-            </div>
-          </div>`).join('') : `<div class="empty"><span class="em">🌙</span>No upcoming shifts.</div>`}
-      </section>
-
-      <section class="card pad">
-        <div class="section-title"><h2>Availability</h2><div class="line"></div></div>
-        <div class="avail-grid">
-          ${DAYS.map((d, di) => `
-            <div class="avail-cell ${(target.availability || []).some(a => a.startsWith(di + '-')) ? 'on' : ''}" style="grid-column:span 1">
-              <span class="ac-day">${d}</span>
-              ${SLOTS.map(slot => {
-                const key = di + '-' + slot.id;
-                const on = availability.has(key);
-                const disabled = !slot.days.includes(di);
-                return `<button class="avail-dot ${on ? 'on' : ''}" style="${disabled ? 'opacity:.25;cursor:not-allowed' : 'cursor:pointer'}"
-                  data-act="toggle-avail" data-user="${target.id}" data-key="${key}"
-                  ${disabled ? 'disabled' : ''} ${canEdit ? '' : 'disabled'}
-                  title="${DAYS_FULL[di]} · ${slot.name}">${on ? '✓' : ''}</button>`;
-              }).join('')}
-            </div>`).join('')}
-        </div>
-        <div class="avail-legend">
-          <span>● afternoon</span><span>● evening</span><span>● pub crawl (Mon·Wed·Sat)</span>
-        </div>
-        ${canEdit ? `<p class="tiny muted" style="margin-top:8px">Tap a dot to mark yourself available. Autosaves.</p>` : ''}
-      </section>
-    </div>
-
-    <div class="grid-2">
-      <section class="card pad">
-        <div class="section-title"><h2>Payment history</h2><div class="line"></div></div>
-        ${paidPins.length ? paidPins.map(p => `
-          <div class="list-row">
-            <div style="width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal)">${icon('coin', 16)}</div>
-            <div class="lr-main">
-              <div style="font-weight:700">Cash payment</div>
-              <div class="lr-sub">${fmtShort(fromISO(p.date))} · recorded ${fmtStamp(p.payment.paidAt)}</div>
-            </div>
-            <span class="badge paid">${p.payment.amount || '—'}</span>
-          </div>`).join('') : `<div class="empty"><span class="em">🪙</span>No cash payments recorded yet.</div>`}
-      </section>
-
-      <section class="card pad">
-        <div class="section-title"><h2>Past shifts</h2><div class="line"></div></div>
-        ${past.length ? past.map(x => `
-          <div class="list-row">
-            <div class="lr-main">
-              <div style="font-weight:700">${DAYS_FULL[x.s.day]} · ${SLOTS.find(s => s.id === x.s.slot).name}</div>
-              <div class="lr-sub">${fmtShort(x.date)}</div>
-            </div>
-            <span class="badge soft">done</span>
-          </div>`).join('') : `<div class="empty"><span class="em">🎶</span>No past shifts yet.</div>`}
-      </section>
-    </div>
 
     <section class="card pad">
-      <div class="section-title"><h2>Review pins</h2><div class="line"></div>
-        ${isSelf ? `<button class="btn sm ghost" data-act="new-pin">${icon('plus', 14)} New</button>` : ''}</div>
-      ${myPins.length ? myPins.slice(0, 5).map(p => `
-        <div class="list-row">
-          <div class="lr-main">
-            <div style="font-weight:700">${fmtShort(fromISO(p.date))} ${p.description ? '· ' + esc(p.description.slice(0, 48)) : ''}</div>
-            <div class="lr-sub">${p.payment && p.payment.status === 'paid' ? 'Cash paid' : 'Unpaid'}</div>
-          </div>
-          <span class="badge ${p.status}">${{pending:'Pending', approved:'Approved', rejected:'Needs fix'}[p.status]}</span>
-        </div>`).join('') : `<div class="empty"><span class="em">📌</span>No submissions yet.</div>`}
+      <div class="section-title"><h2>Admin passphrase</h2><div class="line"></div></div>
+      <p class="muted small">Required when someone registers as management. ${
+        db.settings.adminPassHash ? 'A custom passphrase is set.' : `Currently using the default passphrase.`
+      }</p>
+      <label class="field" style="margin-top:10px"><span>New passphrase</span>
+        <input type="password" id="setAdminPass" placeholder="At least 8 characters"></label>
+      <div class="row" style="margin-top:12px"><div class="spacer"></div>
+        <button class="btn primary" data-act="save-admin-pass">${icon('check', 15)} Update passphrase</button></div>
     </section>
-  </div>`;
-}
 
-function viewManagement(){
-  if(!can('management')) return `<div class="card"><div class="empty">You don't have access to this area.</div></div>`;
-  const audit = db.audit.slice(0, 25);
-  
-  return `
-  <div class="stack" style="gap:16px">
-    <div class="grid-2">
-      <section class="card pad">
-        <div class="section-title"><h2>Admin passphrase</h2><div class="line"></div></div>
-        <p class="muted small">Used when someone registers as Management. Default is <b>${DEFAULT_ADMIN_PASS}</b>.</p>
-        <form data-form="admin-pass" class="stack" style="margin-top:12px">
-          <label class="field"><span>New passphrase</span>
-            <input type="password" name="p1" minlength="6" required placeholder="At least 6 characters"></label>
-          <label class="field"><span>Repeat</span>
-            <input type="password" name="p2" minlength="6" required></label>
-          <button class="btn primary" type="submit">Update passphrase</button>
-        </form>
-      </section>
-
-      <section class="card pad">
-        <div class="section-title"><h2>Data Management</h2><div class="line"></div></div>
-        <p class="muted small">Export a JSON backup before clearing anything.</p>
-        <div class="stack" style="margin-top:12px">
-          <button class="btn ghost wide" data-act="export-data">${icon('archive', 16)} Export backup (JSON)</button>
-          <label class="btn ghost wide" style="cursor:pointer">
-            ${icon('link', 16)} Import backup
-            <input type="file" accept="application/json" data-import-input hidden>
-          </label>
-          <button class="btn primary wide" data-act="load-default-roster">${icon('star', 16)} Load Default Event Roster</button>
-          <button class="btn danger wide" data-act="reset-data">${icon('trash', 16)} Reset everything</button>
-        </div>
-      </section>
-    </div>
+    <section class="card pad">
+      <div class="section-title"><h2>Data</h2><div class="line"></div></div>
+      <div class="row wrap" style="gap:8px">
+        <button class="btn ghost" data-act="export-data">${icon('archive', 15)} Export JSON</button>
+        <button class="btn danger" data-act="reset-data">${icon('trash', 15)} Reset everything</button>
+      </div>
+    </section>
 
     <section class="card pad">
       <div class="section-title"><h2>Activity log</h2><div class="line"></div></div>
-      ${audit.length ? audit.map(a => `
+      ${audit.length ? audit.slice(0, 80).map(a => `
         <div class="list-row">
           <div class="lr-main">
-            <div style="font-weight:600">${esc(a.action)}</div>
-            <div class="lr-sub">${esc(a.by)} · ${relTime(a.at)}</div>
+            <div>${esc(a.action)}</div>
+            <div class="lr-sub">${esc(a.by)} · ${fmtStamp(a.at)}</div>
           </div>
-        </div>`).join('') : `<div class="empty">No activity yet.</div>`}
+        </div>`).join('') : `<div class="empty"><span class="em">📜</span>No activity yet.</div>`}
     </section>
   </div>`;
 }
 
-async function seedDemo(){
-  if(!confirm("Load the demo crew, populate the Event Roster, and schedule them onto this week's calendar?")) return;
-  
-  const mk = async (name, username, role) => {
-    if(db.users.some(u => u.username === username)) return db.users.find(u => u.username === username);
-    const salt = randSalt();
-    const u = {
-      id: uid('u'), username, displayName: name, role,
-      salt, passHash: await hashPw('demo1234', salt),
-      avatar: null, availability: [], createdAt: Date.now() - Math.random() * 1e9, active: true
-    };
-    db.users.push(u);
-    return u;
-  };
-  
-  const ana   = await mk('Ana Ruiz',       'ana',    'volunteer');
-  const milo  = await mk('Milo Petrov',    'milo',   'volunteer');
-  const june  = await mk('June Park',      'june',   'volunteer');
-  const theo  = await mk('Theo Marsh',     'theo',   'volunteer');
-  const sofia = await mk('Sofia Lindqvist','sofia',  'staff');
-  const kai   = await mk('Kai Nakamura',   'kai',    'staff');
-
-  const crew = [ana, milo, june, theo, sofia, kai];
-  crew.forEach((u, i) => {
-    u.availability = DAYS.map((_, di) => SLOTS.filter(s => s.days.includes(di) && Math.random() > .45).map(s => di + '-' + s.id)).flat();
-  });
-
-  if(!db.eventRegistry) db.eventRegistry = [];
-  DEFAULT_ROSTER.forEach(tpl => {
-    if(db.eventRegistry.some(t => t.title === tpl.title && t.defaultDay === tpl.defaultDay)) return;
-    db.eventRegistry.push({ id: uid('tpl'), ...tpl });
-  });
-
-  const wKey = iso(mondayOf(new Date()));
-  const monday = mondayOf(new Date());
-  
-  db.eventRegistry.forEach(tpl => {
-    if(tpl.defaultDay === null) return;
-    const targetDate = iso(addDays(monday, tpl.defaultDay));
-    if(db.events.some(e => e.date === targetDate && e.title === tpl.title)) return;
-    
-    db.events.push({
-      id: uid('ev'), title: tpl.title, description: tpl.description,
-      date: targetDate, start: tpl.start, end: tpl.end, category: tpl.category,
-      headcount: tpl.headcount, assignees: [], archived: false, onCalendar: true,
-      createdBy: me.id, createdAt: Date.now()
-    });
-  });
-
-  const pushShift = (day, slot, u) => {
-    const def = SLOTS.find(s => s.id === slot);
-    if(!def.days.includes(day)) return;
-    if(db.shifts.some(s => s.week === wKey && s.day === day && s.slot === slot && s.userId === u.id)) return;
-    db.shifts.push({ id: uid('sh'), week: wKey, day, slot, userId: u.id });
-  };
-  
-  pushShift(0, 'afternoon', ana); pushShift(0, 'evening', milo); pushShift(0, 'pubcrawl', sofia);
-  pushShift(1, 'afternoon', june); pushShift(1, 'evening', theo);
-  pushShift(2, 'afternoon', kai); pushShift(2, 'evening', ana); pushShift(2, 'pubcrawl', milo);
-  pushShift(3, 'evening', june);
-  pushShift(4, 'afternoon', sofia); pushShift(4, 'evening', theo);
-  pushShift(5, 'evening', kai); pushShift(5, 'pubcrawl', ana); pushShift(5, 'pubcrawl', june);
-
-  if(!db.pins.some(p => p.userId === june.id)) {
-    db.pins.push({
-      id: uid('pin'), userId: june.id, date: iso(addDays(new Date(), -3)),
-      description: 'Evening shift covered — checked in 14 guests, bar restocked. Review screenshot attached.',
-      link: '', image: null, status: 'pending',
-      payment: { status:'unpaid', amount:null, paidAt:null, paidBy:null },
-      createdAt: Date.now() - 86400000, history: []
-    });
-  }
-
-  commit('Loaded demo crew, roster templates, and scheduled events');
-  renderApp();
-  toast('Demo crew loaded — passwords are demo1234', 'ok');
+function saveSettings(){
+  const nameInput = $('#setHostelName');
+  if(!nameInput) return;
+  db.settings.hostelName = nameInput.value.trim() || 'The One Hostel';
+  commit('Updated hostel settings');
+  renderTopbar();
+  toast('Settings saved', 'ok');
 }
 
+async function saveAdminPass(){
+  const input = $('#setAdminPass');
+  if(!input) return;
+  const pw = input.value;
+  if(pw.length < 8) return toast('Use at least 8 characters', 'error');
+  const salt = randSalt();
+  db.settings.adminPassSalt = salt;
+  db.settings.adminPassHash = await hashPw(pw, salt);
+  commit('Changed the admin passphrase');
+  input.value = '';
+  toast('Admin passphrase updated', 'ok');
+}
+
+function exportData(){
+  const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `the-one-crew-hub-${iso(new Date())}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('Export downloaded', 'ok');
+}
+
+function resetData(){
+  if(!confirm('This wipes every account, shift, event and pin. Continue?')) return;
+  if(!confirm('Really sure? There is no undo.')) return;
+  db = defaultDB();
+  saveDB(true);
+  logout();
+  toast('Everything reset', 'info');
+}
+
+function seedDemo(){
+  const names = ['Ana Ruiz','Marco Silva','Linh Tran','Tom Weber','Sofia Rossi','Kai Nakamura','Maya Patel'];
+  const roles = ['volunteer','volunteer','staff','volunteer','staff','volunteer','volunteer'];
+  let created = 0;
+  names.forEach((n, i) => {
+    const username = n.toLowerCase().replace(/[^a-z]/g,'').slice(0, 12) || ('crew' + i);
+    if(db.users.some(u => u.username === username)) return;
+    db.users.push({
+      id: uid('u'),
+      username,
+      displayName: n,
+      role: roles[i],
+      salt: 'demo',
+      passHash: 'demo',
+      avatar: null,
+      availability: DAYS.flatMap((_, d) => SLOTS.filter(s => s.days.includes(d)).map(s => d + '-' + s.id)),
+      createdAt: Date.now(),
+      active: true
+    });
+    created++;
+  });
+  if(created){
+    commit(`Loaded demo crew (${created} people)`);
+    renderApp();
+    toast('Demo crew loaded ✨', 'ok');
+  }else{
+    toast('Demo crew already present', 'info');
+  }
+}
+
+/* ======================= EVENTS (DELEGATION) ======================= */
 document.addEventListener('click', e => {
-  const actEl = e.target.closest('[data-act]');
-  if(actEl){
-    const act = actEl.dataset.act;
-    const id = actEl.dataset.id;
-    const handled = handleAction(act, actEl, id, e);
-    if(handled) return;
+  const el = e.target.closest('[data-act]');
+  if(el){
+    const act = el.dataset.act;
+    switch(act){
+      case 'auth-tab':
+        ui.authTab = el.dataset.tab;
+        renderAuth();
+        return;
+      case 'nav':
+        ui.view = el.dataset.view;
+        ui.move = null;
+        document.querySelectorAll('.move-banner').forEach(b => b.remove());
+        renderNav(); renderTopbar(); renderView();
+        return;
+      case 'logout':
+        logout();
+        return;
+      case 'theme': {
+        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        localStorage.setItem(LS_THEME, next);
+        renderTopbar();
+        return;
+      }
+      case 'week-prev': ui.weekOffset--; renderView(); return;
+      case 'week-next': ui.weekOffset++; renderView(); return;
+      case 'week-today': ui.weekOffset = 0; renderView(); return;
+      case 'day-select': ui.mobileDay = Number(el.dataset.day); renderView(); return;
+      case 'auto-roster-week':
+        autoRosterWeek(iso(addDays(mondayOf(new Date()), ui.weekOffset * 7)));
+        return;
+      case 'auto-schedule-shifts':
+        openAutoScheduleModal();
+        return;
+      case 'toggle-day-off':
+        toggleDayOff(el.dataset.date);
+        return;
+      case 'schedule-event-day':
+        openScheduleEventModal(el.dataset.date);
+        return;
+      case 'view-scheduled-event':
+        viewScheduledEventModal(el.dataset.id);
+        return;
+      case 'assign-open': {
+        const d = Number(el.dataset.day);
+        const weekKey = iso(addDays(mondayOf(new Date()), ui.weekOffset * 7));
+        openAssignModal(weekKey, d, el.dataset.slot);
+        return;
+      }
+      case 'unassign':
+        e.stopPropagation();
+        unassign(el.dataset.id);
+        return;
+      case 'cancel-move':
+        ui.move = null;
+        document.querySelectorAll('.move-banner').forEach(b => b.remove());
+        renderView();
+        return;
+      case 'new-template': openTemplateModal(null); return;
+      case 'edit-template': openTemplateModal(el.dataset.id); return;
+      case 'delete-template': deleteTemplate(el.dataset.id); return;
+      case 'load-default-roster': loadDefaultRoster(); return;
+      case 'person-add': openPersonModal(null); return;
+      case 'person-edit': openPersonModal(el.dataset.id); return;
+      case 'person-delete': removePerson(el.dataset.id); return;
+      case 'view-profile':
+        ui.view = 'profile';
+        renderNav(); renderTopbar(); renderView();
+        return;
+      case 'avail-toggle':
+        if(el.disabled) return;
+        toggleAvailability(Number(el.dataset.day), el.dataset.slot);
+        return;
+      case 'change-password': changePassword(); return;
+      case 'avatar-clear': {
+        const target = getUser(me.id);
+        target.avatar = null;
+        me = target;
+        commit('Removed their profile photo');
+        renderApp();
+        return;
+      }
+      case 'pin-filter': ui.pinFilter = el.dataset.filter; renderView(); return;
+      case 'new-pin': openPinModal(); return;
+      case 'pin-approve': reviewPin(el.dataset.id, 'approved'); return;
+      case 'pin-reject': reviewPin(el.dataset.id, 'rejected'); return;
+      case 'pin-pay': togglePinPaid(el.dataset.id); return;
+      case 'pin-delete': deletePin(el.dataset.id); return;
+      case 'zoom-img': zoomImage(el.dataset.id); return;
+      case 'save-settings': saveSettings(); return;
+      case 'save-admin-pass': saveAdminPass(); return;
+      case 'export-data': exportData(); return;
+      case 'reset-data': resetData(); return;
+      case 'seed-demo': seedDemo(); return;
+      default: return;
+    }
   }
 
+  /* chip click: select for move, or swap with selected */
   const chip = e.target.closest('[data-chip]');
-  if(chip && can('calendar.manage') && ui.view === 'calendar'){
-    const shiftId = chip.dataset.chip;
-    if(ui.move && ui.move.shiftId === shiftId){
-      ui.move = null;
-      document.querySelectorAll('.move-banner').forEach(b => b.remove());
-      renderView();
-      return;
-    }
-    if(ui.move){
-      swapShifts(ui.move.shiftId, shiftId);
-      return;
-    }
-    ui.move = { shiftId };
+  if(chip && can('calendar.manage')){
+    const id = chip.dataset.chip;
+    if(ui.move && ui.move.shiftId !== id){ swapShifts(ui.move.shiftId, id); return; }
+    ui.move = { shiftId: id };
     renderView();
     return;
   }
 
-  const cell = e.target.closest('[data-drop]');
+  /* empty cell click while a chip is selected */
+  const cell = e.target.closest('.shift-cell[data-drop]');
   if(cell && ui.move && can('calendar.manage')){
     moveShift(ui.move.shiftId, Number(cell.dataset.day), cell.dataset.slot);
-  }
-});
-
-function handleAction(act, el, id, ev){
-  switch(act){
-    case 'nav':
-      ui.view = el.dataset.view;
-      ui.move = null;
-      document.querySelectorAll('.move-banner').forEach(b => b.remove());
-      renderApp();
-      return true;
-    case 'logout': logout(); return true;
-    case 'theme': {
-      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-      document.documentElement.dataset.theme = next;
-      localStorage.setItem(LS_THEME, next);
-      renderTopbar();
-      return true;
-    }
-    case 'auth-tab':
-      ui.authTab = el.dataset.tab;
-      renderAuth();
-      return true;
-    case 'week-prev': ui.weekOffset--; renderView(); return true;
-    case 'week-next': ui.weekOffset++; renderView(); return true;
-    case 'week-today': ui.weekOffset = 0; renderView(); return true;
-    case 'day-select': ui.mobileDay = Number(el.dataset.day); renderView(); return true;
-    case 'assign-open': {
-      const monday = addDays(mondayOf(new Date()), ui.weekOffset * 7);
-      openAssignModal(iso(monday), Number(el.dataset.day), el.dataset.slot);
-      return true;
-    }
-    case 'unassign': ev.stopPropagation(); unassign(id); return true;
-    case 'cancel-move':
-      ui.move = null;
-      document.querySelectorAll('.move-banner').forEach(b => b.remove());
-      renderView();
-      return true;
-    case 'auto-roster-week': {
-      const monday = addDays(mondayOf(new Date()), ui.weekOffset * 7);
-      autoRosterWeek(iso(monday));
-      return true;
-    }
-    case 'auto-schedule-shifts': openAutoScheduleModal(); return true;
-    case 'schedule-event-day': openScheduleEventModal(el.dataset.date); return true;
-    case 'view-scheduled-event': viewScheduledEventModal(id); return true;
-    
-    case 'new-template': openTemplateModal(null); return true;
-    case 'edit-template': openTemplateModal(id); return true;
-    case 'delete-template': {
-      const t = db.eventRegistry.find(x => x.id === id);
-      if(!t) return true;
-      if(!confirm(`Delete template “${t.title}”? (Scheduled instances remain on the calendar until removed)`)) return true;
-      db.eventRegistry = db.eventRegistry.filter(x => x.id !== id);
-      commit(`Deleted roster template “${t.title}”`);
-      renderView(); toast('Template deleted', 'ok');
-      return true;
-    }
-    case 'load-default-roster': loadDefaultRoster(); return true;
-
-    case 'event-assign': openEventAssignModal(id); return true;
-    case 'person-add': openPersonModal(null); return true;
-    case 'person-edit': openPersonModal(id); return true;
-    case 'person-delete': {
-      if(id === me.id) return toast('You cannot delete yourself', 'error');
-      const u = getUser(id);
-      if(!u) return true;
-      if(!confirm(`Delete ${u.displayName}? This will remove all their shifts and review pins.`)) return true;
-      db.users = db.users.filter(x => x.id !== id);
-      db.shifts = db.shifts.filter(x => x.userId !== id);
-      db.pins = db.pins.filter(x => x.userId !== id);
-      commit(`Deleted person ${u.displayName}`);
-      renderView();
-      toast('Person removed', 'ok');
-      return true;
-    }
-    case 'view-profile': ui.profileId = id; ui.view = 'profile'; renderApp(); return true;
-    case 'pin-filter': ui.pinFilter = el.dataset.filter; renderView(); return true;
-    case 'new-pin': openPinModal(); return true;
-    case 'pin-approve': openPinReviewModal(id, 'approve'); return true;
-    case 'pin-reject': openPinReviewModal(id, 'reject'); return true;
-    case 'pin-paid': openPinPaidModal(id); return true;
-    case 'pin-delete': {
-      const p = db.pins.find(x => x.id === id);
-      if(!p) return true;
-      if(!confirm('Delete this review pin entirely?')) return true;
-      db.pins = db.pins.filter(x => x.id !== id);
-      commit(`Deleted review pin`);
-      renderView();
-      toast('Pin removed', 'ok');
-      return true;
-    }
-    case 'toggle-avail': {
-      const u = getUser(el.dataset.user);
-      if(!u) return true;
-      if(!(u.id === me.id || can('people.manage'))) return true;
-      const key = el.dataset.key;
-      const set = new Set(u.availability || []);
-      if(set.has(key)) set.delete(key); else set.add(key);
-      u.availability = Array.from(set);
-      saveDB(); // silent autosave
-      el.classList.toggle('on');
-      el.textContent = el.classList.contains('on') ? '✓' : '';
-      return true;
-    }
-    case 'seed-demo': seedDemo(); return true;
-    case 'export-data': {
-      const blob = new Blob([JSON.stringify(db, null, 2)], { type:'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `theone-crew-${iso(new Date())}.json`;
-      a.click();
-      URL.revokeObjectURL(a.href);
-      toast('Backup downloaded', 'ok');
-      return true;
-    }
-    case 'reset-data': {
-      if(!confirm('Erase ALL data in this browser? This cannot be undone.')) return true;
-      localStorage.removeItem(LS_DB);
-      localStorage.removeItem(LS_SESSION);
-      location.reload();
-      return true;
-    }
-  }
-  return false;
-}
-
-document.addEventListener('submit', async e => {
-  const form = e.target;
-  const kind = form.dataset.form;
-  if(!kind) return;
-  e.preventDefault();
-
-  if(kind === 'login'){ await handleLogin(form); return; }
-  if(kind === 'register'){ await handleRegister(form); return; }
-
-  if(kind === 'admin-pass'){
-    const p1 = form.p1.value, p2 = form.p2.value;
-    if(p1.length < 6) return toast('Use at least 6 characters', 'error');
-    if(p1 !== p2) return toast('Passphrases do not match', 'error');
-    const salt = randSalt();
-    db.settings.adminPassSalt = salt;
-    db.settings.adminPassHash = await hashPw(p1, salt);
-    commit('Admin passphrase changed');
-    form.reset();
-    toast('Passphrase updated', 'ok');
     return;
   }
 });
 
-document.addEventListener('change', e => {
-  if(e.target.name === 'role' && e.target.form && e.target.form.dataset.form === 'register'){
-    const wrap = $('#adminPassWrap');
-    if(wrap) wrap.classList.toggle('hidden', e.target.value !== 'admin');
-  }
-  if(e.target.matches('[data-import-input]')){
-    const file = e.target.files[0];
-    if(!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      try{
-        const parsed = JSON.parse(reader.result);
-        if(!parsed.users || !Array.isArray(parsed.users)) throw new Error('bad file');
-        db = Object.assign(defaultDB(), parsed);
-        db.settings = Object.assign(defaultDB().settings, parsed.settings || {});
-        commit('Imported a backup');
-        me = db.users.find(u => u.id === me.id) || null;
-        if(me) renderApp(); else renderAuth();
-        toast('Backup imported', 'ok');
-      }catch(err){ toast('That file could not be read', 'error'); }
-    };
-    reader.readAsText(file);
-  }
-  if(e.target.matches('[data-avatar-input]')){
-    const file = e.target.files[0];
-    if(!file) return;
-    compressImage(file, 320, 0.8).then(dataUrl => {
-      const target = getUser(ui.profileId) || me;
-      target.avatar = dataUrl;
-      commit('Updated an avatar');
-      renderApp();
-      toast('Avatar updated', 'ok');
-    }).catch(() => toast('Could not read that image', 'error'));
+/* forms */
+document.addEventListener('submit', e => {
+  const form = e.target.closest('form[data-form]');
+  if(!form) return;
+  e.preventDefault();
+  if(form.dataset.form === 'login') handleLogin(form);
+  else if(form.dataset.form === 'register') handleRegister(form);
+});
+
+/* avatar upload */
+document.addEventListener('change', async e => {
+  const input = e.target.closest('[data-avatar-input]');
+  if(!input || !input.files || !input.files[0]) return;
+  try{
+    const data = await compressImage(input.files[0], 320, 0.7);
+    const target = getUser(me.id);
+    target.avatar = data;
+    me = target;
+    commit('Updated their profile photo');
+    renderApp();
+    toast('Photo updated', 'ok');
+  }catch(err){
+    toast('Could not read that image', 'error');
   }
 });
 
+/* drag & drop */
 document.addEventListener('dragstart', e => {
   const chip = e.target.closest('[data-chip]');
-  if(!chip || !can('calendar.manage')) return;
+  if(!chip) return;
   ui.dragId = chip.dataset.chip;
   chip.classList.add('dragging');
   e.dataTransfer.effectAllowed = 'move';
-  try{ e.dataTransfer.setData('text/plain', chip.dataset.chip); }catch(err){}
+  try{ e.dataTransfer.setData('text/plain', ui.dragId); }catch(_){}
 });
-document.addEventListener('dragend', () => {
-  ui.dragId = null;
-  $$('.dragging').forEach(el => el.classList.remove('dragging'));
-  $$('.drop-hover').forEach(el => el.classList.remove('drop-hover'));
+document.addEventListener('dragend', e => {
+  const chip = e.target.closest('[data-chip]');
+  if(chip) chip.classList.remove('dragging');
+  $$('.shift-cell.drop-hover').forEach(c => c.classList.remove('drop-hover'));
 });
 document.addEventListener('dragover', e => {
   const cell = e.target.closest('[data-drop]');
-  if(cell && can('calendar.manage')){
-    e.preventDefault();
-    e.dataTransfer.dropEffect = 'move';
-    cell.classList.add('drop-hover');
-  }
+  if(!cell || !ui.dragId) return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+  cell.classList.add('drop-hover');
 });
 document.addEventListener('dragleave', e => {
   const cell = e.target.closest('[data-drop]');
   if(cell) cell.classList.remove('drop-hover');
 });
 document.addEventListener('drop', e => {
-  if(!can('calendar.manage')) return;
-  const chipTarget = e.target.closest('[data-chip]');
   const cell = e.target.closest('[data-drop]');
-  if(!chipTarget && !cell) return;
+  if(!cell) return;
   e.preventDefault();
-  $$('.drop-hover').forEach(el => el.classList.remove('drop-hover'));
-  const id = ui.dragId || (e.dataTransfer ? e.dataTransfer.getData('text/plain') : null);
+  cell.classList.remove('drop-hover');
+  const id = ui.dragId || e.dataTransfer.getData('text/plain');
+  ui.dragId = null;
   if(!id) return;
-  if(chipTarget && chipTarget.dataset.chip !== id){
-    swapShifts(id, chipTarget.dataset.chip);
-  }else if(cell){
-    moveShift(id, Number(cell.dataset.day), cell.dataset.slot);
-  }
+  const targetChip = e.target.closest('[data-chip]');
+  if(targetChip && targetChip.dataset.chip !== id) return swapShifts(id, targetChip.dataset.chip);
+  moveShift(id, Number(cell.dataset.day), cell.dataset.slot);
 });
 
-let resizeTimer;
-window.addEventListener('resize', () => {
-  clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(() => {
-    const mobile = window.matchMedia('(max-width: 900px)').matches;
-    if(mobile !== ui.isMobile){
-      ui.isMobile = mobile;
-      if(me) renderView();
-    }
-  }, 160);
+/* register form: reveal admin passphrase */
+document.addEventListener('change', e => {
+  const sel = e.target.closest('form[data-form="register"] select[name="role"]');
+  if(!sel) return;
+  const wrap = $('#adminPassWrap');
+  if(wrap) wrap.classList.toggle('hidden', sel.value !== 'admin');
 });
 
-window.addEventListener('storage', e => {
-  if(e.key !== LS_DB || !e.newValue) return;
-  try{
-    const incoming = JSON.parse(e.newValue);
-    if(incoming.meta && db.meta && incoming.meta.rev === db.meta.rev) return;
-    db = Object.assign(defaultDB(), incoming);
-    db.settings = Object.assign(defaultDB().settings, incoming.settings || {});
+/* ======================= CLOUD SYNC ======================= */
+function startCloudSync(){
+  if(!cloudDocRef) return;
+  onSnapshot(cloudDocRef, snap => {
+    setSyncBadge('live');
+    if(!snap.exists()) return;
+    const remote = snap.data();
+    if(!remote || !remote.meta) return;
+    const rrev = remote.meta.rev || 0;
+    const lrev = db.meta.rev || 0;
+    if(rrev <= lrev) return;
+
+    isApplyingRemote = true;
+    db = Object.assign(defaultDB(), remote);
+    db.daysOff = db.daysOff || [];
+    db.settings = Object.assign(defaultDB().settings, remote.settings || {});
+    isApplyingRemote = false;
+
+    try{ localStorage.setItem(LS_DB, JSON.stringify(db)); }catch(err){}
+
     if(me){
-      const fresh = db.users.find(u => u.id === me.id);
-      if(!fresh || !fresh.active){ logout(); return; }
-      me = fresh;
+      me = getUser(me.id);
+      if(!me){ logout(); return; }
       renderApp();
-      toast('Synced with another window', 'info');
     }
-  }catch(err){ /* ignore */ }
-});
+  }, err => {
+    console.warn('Cloud listener failed:', err);
+    setSyncBadge('local');
+  });
+}
 
-function boot(){
+/* ======================= BOOT ======================= */
+(function boot(){
+  const savedTheme = localStorage.getItem(LS_THEME);
+  document.documentElement.dataset.theme = savedTheme === 'light' ? 'light' : 'dark';
+
   db = loadLocalDB();
-  const theme = localStorage.getItem(LS_THEME) || 'dark';
-  document.documentElement.dataset.theme = theme;
 
-  if (cloudDocRef) {
-    onSnapshot(cloudDocRef, (docSnap) => {
-      if (docSnap.exists()) {
-        const remoteData = docSnap.data();
-        if (remoteData.meta && db.meta && remoteData.meta.rev > db.meta.rev) {
-          isApplyingRemote = true;
-          db = Object.assign(defaultDB(), remoteData);
-          db.settings = Object.assign(defaultDB().settings, remoteData.settings || {});
-          localStorage.setItem(LS_DB, JSON.stringify(db));
-          
-          if (me) {
-            const fresh = db.users.find(u => u.id === me.id);
-            if (!fresh || !fresh.active) { logout(); return; }
-            me = fresh;
-            renderApp();
-            toast('Synced with cloud', 'info');
-          }
-          isApplyingRemote = false;
-        }
-      } else {
-        pushToCloud();
-      }
-    }, (error) => {
-      console.error("Firestore error:", error);
-    });
-  }
+  window.addEventListener('resize', () => {
+    const mobile = window.matchMedia('(max-width: 900px)').matches;
+    if(mobile !== ui.isMobile){ ui.isMobile = mobile; if(me) renderView(); }
+  });
 
-  const sid = localStorage.getItem(LS_SESSION);
-  const user = sid ? db.users.find(u => u.id === sid && u.active) : null;
-
-  if(user){
-    me = user;
-    ui.profileId = null;
-    renderApp();
+  const sessionId = localStorage.getItem(LS_SESSION);
+  if(sessionId){
+    const u = getUser(sessionId);
+    if(u && u.active){ me = u; renderApp(); }
+    else renderAuth();
   }else{
     renderAuth();
   }
-}
-boot();
 
+  startCloudSync();
 })();
 </script>
 </body>
