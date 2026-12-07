@@ -237,6 +237,9 @@ a{color:var(--amber)}
   padding:3px 7px; border-radius:7px; background-color:var(--lav-soft); color:var(--lav);
   overflow:hidden; max-width:100%; transition:filter var(--t), background-color var(--theme-t), color var(--theme-t); text-align:left;
 }
+.evpill.tod-afternoon{background-color:var(--amber-soft); color:var(--amber)}
+.evpill.tod-evening{background-color:var(--lav-soft); color:var(--lav)}
+.evpill.tod-night{background-color:var(--pink-soft); color:var(--pink)}
 .evpill:hover{filter:brightness(1.12)}
 .evpill span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .cal-slotlabel{display:flex; flex-direction:column; justify-content:center; gap:2px; padding:0 6px}
@@ -591,6 +594,17 @@ function greetingForHour(hour){
   return              { text: 'Good evening',   emoji: '🌆' };
 }
 
+/* Time-of-day classification for calendar event pills */
+function timeOfDayClass(startStr){
+  if(!startStr || typeof startStr !== 'string') return 'tod-evening';
+  const [hStr] = startStr.split(':');
+  const h = parseInt(hStr, 10);
+  if(Number.isNaN(h)) return 'tod-evening';
+  if(h >= 12 && h < 18) return 'tod-afternoon';
+  if(h >= 18 && h < 22) return 'tod-evening';
+  return 'tod-night';
+}
+
 /* Time interval helpers (handles overnight spans like 23:00 -> 01:00) */
 function parseMinutes(hhmm){
   if(!hhmm || typeof hhmm !== 'string') return 0;
@@ -601,7 +615,6 @@ function eventIntervals(startStr, endStr){
   const s = parseMinutes(startStr);
   let e = parseMinutes(endStr);
   if(e <= s) e += 1440;
-  // Return [startMin, endMin] segments in [0, 2880) so overnight wrap is checked accurately
   const segments = [[s, e]];
   if(e > 1440){
     segments.push([0, e - 1440]);
@@ -1301,7 +1314,7 @@ function viewCalendar(){
             <button class="day-tool" data-act="schedule-event-day" data-date="${dIso}" title="Add event from roster">${icon('plus', 12)}</button>
           </div>` : ''}
           ${evs.length ? `<div class="evpill-wrap">${evs.map(e => `
-            <button class="evpill" data-act="view-scheduled-event" data-id="${e.id}" title="${esc(e.title)} · ${esc(e.start)}–${esc(e.end)}">
+            <button class="evpill ${timeOfDayClass(e.start)}" data-act="view-scheduled-event" data-id="${e.id}" title="${esc(e.title)} · ${esc(e.start)}–${esc(e.end)}">
               ${icon('star', 9)}<span>${esc(e.title)}</span></button>`).join('')}</div>` : ''}
         </div>`;
     });
@@ -1342,7 +1355,7 @@ function viewCalendar(){
         <button class="btn sm ${dayOff ? 'ok' : 'ghost'}" data-act="toggle-day-off" data-date="${dayIso}">${icon(dayOff ? 'sun' : 'moon', 15)} ${dayOff ? 'Reopen' : 'Day off'}</button>` : ''}
     </div>
     ${dayEvents.length ? `<div class="stack" style="gap:8px;margin-bottom:12px">
-      ${dayEvents.map(e => `<button class="evpill" style="padding:10px 14px;font-size:13px;border-radius:12px;min-height:42px" data-act="view-scheduled-event" data-id="${e.id}">
+      ${dayEvents.map(e => `<button class="evpill ${timeOfDayClass(e.start)}" style="padding:10px 14px;font-size:13px;border-radius:12px;min-height:42px" data-act="view-scheduled-event" data-id="${e.id}">
         ${icon('star', 14)}<span>${esc(e.title)} · ${esc(e.start)}–${esc(e.end)}</span></button>`).join('')}
     </div>` : ''}
     ${dayOff
