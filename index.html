@@ -591,6 +591,39 @@ function greetingForHour(hour){
   return              { text: 'Good evening',   emoji: '🌆' };
 }
 
+/* Time interval helpers (handles overnight spans like 23:00 -> 01:00) */
+function parseMinutes(hhmm){
+  if(!hhmm || typeof hhmm !== 'string') return 0;
+  const [h, m] = hhmm.split(':').map(Number);
+  return ((h || 0) * 60) + (m || 0);
+}
+function eventIntervals(startStr, endStr){
+  const s = parseMinutes(startStr);
+  let e = parseMinutes(endStr);
+  if(e <= s) e += 1440;
+  // Return [startMin, endMin] segments in [0, 2880) so overnight wrap is checked accurately
+  const segments = [[s, e]];
+  if(e > 1440){
+    segments.push([0, e - 1440]);
+  }
+  return segments;
+}
+function intervalsOverlap(aSegs, bSegs){
+  for(const [a1, a2] of aSegs){
+    for(const [b1, b2] of bSegs){
+      if(Math.max(a1, b1) < Math.min(a2, b2)) return true;
+    }
+  }
+  return false;
+}
+function hasEventOverlapOnDate(dateStr, startStr, endStr, ignoreEventId = null){
+  const targetSegs = eventIntervals(startStr, endStr);
+  const sameDayEvents = db.events.filter(ev =>
+    ev.date === dateStr && !ev.archived && ev.onCalendar !== false && ev.id !== ignoreEventId
+  );
+  return sameDayEvents.some(ev => intervalsOverlap(targetSegs, eventIntervals(ev.start, ev.end)));
+}
+
 async function sha256(str){
   try{
     if(window.crypto && crypto.subtle){
@@ -1493,7 +1526,7 @@ function viewRoster(){
 }
 
 function loadDefaultRoster(){
-  if(!confirm('Add the default The One Hostel event templates (with no fixed day so Auto-Roster picks days randomly)?')) return;
+  if(!confirm('Add the default The One Hostel event templates (with no fixed day so Auto-Roster picks days randomly without overlaps)?')) return;
   if(!db.eventRegistry) db.eventRegistry = [];
   let added = 0;
   DEFAULT_ROSTER.forEach(tpl => {
@@ -1578,22 +1611,28 @@ function deleteTemplate(id){
 function openScheduleEventModal(dateStr){
   const templates = db.eventRegistry || [];
   const body = `
-    <p class="muted small">Select an event template to schedule for <b>${fmtLong(fromISO(dateStr))}</b>.</p>
-    ${templates.length ? `<div class="pick-list">${templates.map(t => `
-      <label class="pick">
-        <input type="radio" name="tpl" value="${t.id}">
+    <p class="muted small">Select an event template for <b>${fmtLong(fromISO(dateStr))}</b>. Only one event is allowed per time slot.</p>
+    ${templates.length ? `<div class="pick-list">${templates.map(t => {
+      const conflict = hasEventOverlapOnDate(dateStr, t.start, t.end);
+      return `<label class="pick" style="${conflict ? 'opacity:.5' : ''}">
+        <input type="radio" name="tpl" value="${t.id}" ${conflict ? 'disabled' : ''}>
         <span class="pick-name">${esc(t.title)}</span>
         <span class="tiny muted">${esc(t.start)}–${esc(t.end)}</span>
-        <span class="badge cat ${CATS[t.category]?.cls || ''}">${CATS[t.category]?.label || 'Other'}</span>
-      </label>`).join('')}</div>` : `<p class="empty">No templates in roster. Create some first.</p>`}`;
+        ${conflict ? `<span class="badge rejected">Time taken</span>`
+          : `<span class="badge cat ${CATS[t.category]?.cls || ''}">${CATS[t.category]?.label || 'Other'}</span>`}
+      </label>`;
+    }).join('')}</div>` : `<p class="empty">No templates in roster. Create some first.</p>`}`;
 
   openModal('Schedule Event', body, [
     { label:'Cancel', kind:'ghost' },
     { label:'Add to Calendar', kind:'primary', act:(close, root) => {
       const selected = root.querySelector('input[name="tpl"]:checked');
-      if(!selected) return toast('Pick a template', 'error');
+      if(!selected) return toast('Pick an open time slot template', 'error');
       const tpl = db.eventRegistry.find(t => t.id === selected.value);
       if(!tpl) return;
+      if(hasEventOverlapOnDate(dateStr, tpl.start, tpl.end)){
+        return toast('Another event already uses that time slot on this day', 'error');
+      }
       db.events.push({
         id: uid('ev'),
         title: tpl.title,
@@ -1620,7 +1659,7 @@ function openScheduleEventModal(dateStr){
 function autoRosterWeek(weekKey){
   if(!can('calendar.manage')) return;
   const monday = fromISO(weekKey);
-  const templates = db.eventRegistry || [];
+  const templates = (db.eventRegistry || []).slice().sort(() => Math.random() - 0.5);
   let added = 0;
 
   const openDayIndices = [0,1,2,3,4,5,6].filter(d => !isDayOff(iso(addDays(monday, d))));
@@ -1630,19 +1669,21 @@ function autoRosterWeek(weekKey){
     let chosenDayIdx = null;
     if(tpl.defaultDay !== null && tpl.defaultDay !== undefined){
       if(!openDayIndices.includes(tpl.defaultDay)) return;
+      const dateStr = iso(addDays(monday, tpl.defaultDay));
+      const alreadySame = db.events.some(e => e.date === dateStr && e.title === tpl.title && !e.archived);
+      if(alreadySame || hasEventOverlapOnDate(dateStr, tpl.start, tpl.end)) return;
       chosenDayIdx = tpl.defaultDay;
     } else {
       const candidates = openDayIndices.filter(d => {
         const dateStr = iso(addDays(monday, d));
-        return !db.events.some(e => e.date === dateStr && e.title === tpl.title && !e.archived);
+        const alreadySame = db.events.some(e => e.date === dateStr && e.title === tpl.title && !e.archived);
+        return !alreadySame && !hasEventOverlapOnDate(dateStr, tpl.start, tpl.end);
       });
       if(!candidates.length) return;
       chosenDayIdx = candidates[Math.floor(Math.random() * candidates.length)];
     }
 
     const targetDate = iso(addDays(monday, chosenDayIdx));
-    if(db.events.some(e => e.date === targetDate && e.title === tpl.title && !e.archived)) return;
-
     db.events.push({
       id: uid('ev'),
       title: tpl.title,
@@ -1662,11 +1703,11 @@ function autoRosterWeek(weekKey){
   });
 
   if(added > 0){
-    commit(`Auto-scheduled ${added} events from roster`);
+    commit(`Auto-scheduled ${added} non-overlapping events from roster`);
     renderView();
     toast(`Auto-scheduled ${added} event${added === 1 ? '' : 's'}`, 'ok');
   }else{
-    toast('No additional roster events could be placed this week', 'info');
+    toast('No open non-overlapping slots left for roster events this week', 'info');
   }
 }
 
