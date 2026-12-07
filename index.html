@@ -134,19 +134,6 @@ a{color:var(--amber)}
 .topbar h1{font-size:19px}
 .view{padding:22px 22px 90px; width:100%; max-width:1240px; margin:0 auto; flex:1}
 
-/* ---------- sync pill ---------- */
-.sync-pill{
-  display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px;
-  font-size:11.5px; font-weight:700; background:var(--surface-2); border:1px solid var(--line); color:var(--muted);
-}
-.sync-pill .sync-dot{width:7px; height:7px; border-radius:50%; background:var(--muted)}
-.sync-pill.live{color:var(--ok); border-color:color-mix(in srgb, var(--ok) 35%, transparent)}
-.sync-pill.live .sync-dot{background:var(--ok); box-shadow:0 0 8px var(--ok)}
-.sync-pill.syncing{color:var(--amber)}
-.sync-pill.syncing .sync-dot{background:var(--amber)}
-.sync-pill.local{color:var(--lav)}
-.sync-pill.local .sync-dot{background:var(--lav)}
-
 /* ---------- atoms ---------- */
 .card{
   background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg);
@@ -289,6 +276,19 @@ a{color:var(--amber)}
 }
 .cell-add:hover{color:var(--amber); border-color:var(--amber); background:var(--amber-soft)}
 .cell-open{font-size:11.5px; color:var(--muted); font-style:italic; padding:2px 2px}
+
+/* resting / day off window */
+.rest-cell{
+  display:flex; flex-direction:column; gap:5px; padding:9px;
+  background:color-mix(in srgb, var(--sage-soft) 55%, var(--surface));
+  border:1px solid color-mix(in srgb, var(--sage) 28%, var(--line));
+  border-radius:16px; min-height:84px;
+}
+.rest-pill{
+  display:flex; align-items:center; gap:6px; padding:3px 7px 3px 4px; border-radius:999px;
+  background:var(--surface); border:1px solid var(--line); font-size:11.5px; font-weight:600; color:var(--text-2);
+}
+.rest-pill span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 
 /* mobile calendar */
 .day-pills{display:flex; gap:6px; overflow-x:auto; padding-bottom:8px; margin-bottom:14px; scrollbar-width:none}
@@ -488,7 +488,6 @@ const firebaseConfig = {
 
 let firestoreDb = null;
 let cloudDocRef = null;
-let syncState = 'syncing';
 let isApplyingRemote = false;
 
 try {
@@ -497,7 +496,6 @@ try {
   cloudDocRef = doc(firestoreDb, 'theone_crew_hub', 'main_state');
 } catch (err) {
   console.warn('Firebase init fallback to local:', err);
-  syncState = 'local';
 }
 
 const $  = (s, r = document) => r.querySelector(s);
@@ -615,13 +613,13 @@ function icon(name, size = 20){
     stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ''}</svg>`;
 }
 
-const LS_DB = 'theone.db.v4';
-const LS_SESSION = 'theone.session.v4';
+const LS_DB = 'theone.db.v5';
+const LS_SESSION = 'theone.session.v5';
 const LS_THEME = 'theone.theme.v1';
 
 function defaultDB(){
   return {
-    version: 4,
+    version: 5,
     users: [],
     shifts: [],
     events: [],
@@ -653,13 +651,10 @@ function loadLocalDB(){
 async function pushToCloud(){
   if(!cloudDocRef) return;
   try{
-    setSyncBadge('syncing');
     const cleanPayload = JSON.parse(JSON.stringify(db));
     await setDoc(cloudDocRef, cleanPayload);
-    setSyncBadge('live');
   }catch(err){
-    console.warn('Cloud push failed, staying on local cache:', err);
-    setSyncBadge('local');
+    console.warn('Cloud push failed:', err);
   }
 }
 
@@ -688,15 +683,6 @@ function commit(auditMsg){
     db.audit = db.audit.slice(0, 250);
   }
   saveDB(true);
-}
-
-function setSyncBadge(state){
-  syncState = state;
-  const pill = $('#syncPill');
-  if(!pill) return;
-  pill.className = 'sync-pill ' + state;
-  const label = state === 'live' ? 'Live Cloud' : state === 'syncing' ? 'Syncing…' : 'Local Mode';
-  pill.innerHTML = `<span class="sync-dot"></span><span>${label}</span>`;
 }
 
 let db = defaultDB();
@@ -963,7 +949,6 @@ function renderNav(){
 function renderTopbar(){
   const title = (NAV.find(n => n.id === ui.view) || NAV[0]).label;
   const theme = document.documentElement.dataset.theme;
-  const syncLabel = syncState === 'live' ? 'Live Cloud' : syncState === 'syncing' ? 'Syncing…' : 'Local Mode';
   $('#topbar').innerHTML = `
     <div class="brand-mobile row" style="gap:8px">
       <div class="the-logo mobile-logo-custom">
@@ -979,9 +964,6 @@ function renderTopbar(){
     </div>
     <h1 class="serif">${title}</h1>
     <div class="spacer"></div>
-    <div id="syncPill" class="sync-pill ${syncState}" title="Real-time cloud sync status">
-      <span class="sync-dot"></span><span>${syncLabel}</span>
-    </div>
     <button class="icon-btn" data-act="theme" title="Toggle theme">${icon(theme === 'dark' ? 'sun' : 'moon', 19)}</button>
     <button class="icon-btn" data-act="nav" data-view="profile" title="My profile">${avatarHTML(me, 30)}</button>`;
 }
@@ -1166,6 +1148,19 @@ function shiftCellHTML(weekKey, day, slot){
   </div>`;
 }
 
+function restingCellHTML(weekKey, day){
+  const workingIds = new Set(db.shifts.filter(s => s.week === weekKey && s.day === day).map(s => s.userId));
+  const crew = activeUsers().filter(u => u.role !== 'admin');
+  const resting = crew.filter(u => !workingIds.has(u.id));
+  if(!crew.length) return `<div class="rest-cell"><span class="tiny muted">No active crew</span></div>`;
+  return `
+    <div class="rest-cell" title="Crew with zero shifts on ${DAYS_FULL[day]}">
+      ${resting.length
+        ? resting.map(u => `<div class="rest-pill">${avatarHTML(u, 18)}<span>${esc(u.displayName)}</span></div>`).join('')
+        : `<span class="tiny muted" style="font-style:italic">All hands on deck</span>`}
+    </div>`;
+}
+
 function viewCalendar(){
   const base = mondayOf(new Date());
   const monday = addDays(base, ui.weekOffset * 7);
@@ -1215,6 +1210,12 @@ function viewCalendar(){
           : `<div class="shift-cell is-off"><span>—</span></div>`;
       });
     });
+    // Add resting row
+    grid += `<div class="cal-slotlabel"><span class="slot-name" style="color:var(--sage)">Day Off</span><span class="slot-time">Resting</span></div>`;
+    days.forEach((d, i) => {
+      grid += restingCellHTML(weekKey, i);
+    });
+    
     grid += `</div>`;
     return toolbar + grid;
   }
@@ -1242,6 +1243,10 @@ function viewCalendar(){
       ${SLOTS.map(slot => slot.days.includes(di)
         ? shiftCellHTML(weekKey, di, slot)
         : `<div class="shift-cell is-off" style="min-height:56px"><span>${slot.name} doesn't run on ${DAYS_FULL[di]}</span></div>`).join('')}
+      <div style="margin-top:12px">
+        <div class="tiny muted" style="font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin:6px 0">Resting / Day Off (${DAYS_FULL[di]})</div>
+        ${restingCellHTML(weekKey, di)}
+      </div>
     </div>`;
 }
 
@@ -1729,6 +1734,7 @@ function viewPeople(){
           <span class="badge ${ROLES[u.role].badge}">${ROLES[u.role].label}</span>
           <button class="icon-btn" data-act="view-profile" data-id="${u.id}" title="View profile">${icon('user', 17)}</button>
           ${can('people.manage') ? `<button class="icon-btn" data-act="person-edit" data-id="${u.id}" title="Edit">${icon('edit', 16)}</button>` : ''}
+          ${can('people.manage') && u.id !== me.id ? `<button class="icon-btn" data-act="person-delete" data-id="${u.id}" title="Delete" style="color:var(--danger)">${icon('trash', 16)}</button>` : ''}
         </div>`;
       }).join('')}
     </div>
@@ -1840,6 +1846,7 @@ function pinCardHTML(p){
       <span class="badge ${paid ? 'paid' : 'unpaid'}">${icon('coin', 12)} ${paid ? 'Cash paid' : 'Unpaid'}</span>
       ${paid && p.payment.amount ? `<span class="tiny muted">${p.payment.amount} in cash${p.payment.paidAt ? ' · ' + fmtStamp(p.payment.paidAt) : ''}</span>` : ''}
       <div class="spacer"></div>
+      ${(can('pins.review') || p.userId === me.id) ? `<button class="btn sm danger" data-act="pin-delete" data-id="${p.id}" title="Delete">${icon('trash', 14)}</button>` : ''}
       ${can('pins.review') && !paid ? `
         <button class="btn sm ok" data-act="pin-approve" data-id="${p.id}">${icon('check', 14)} Approve</button>
         <button class="btn sm danger" data-act="pin-reject" data-id="${p.id}">${icon('x', 14)} Reject</button>
@@ -1867,7 +1874,7 @@ function openPinModal(){
       <textarea name="description" rows="3" maxlength="400" placeholder="Describe the shift, the review, anything worth noting…"></textarea></label>
     <label class="field"><span>Evidence link (optional)</span>
       <input type="url" name="link" placeholder="https://…"></label>
-    <label class="field"><span>Screenshot / photo (syncs live to management)</span>
+    <label class="field"><span>Screenshot / photo (optional)</span>
       <input type="file" name="file" accept="image/*"></label>`;
   openModal('New review pin', body, [
     { label:'Cancel', kind:'ghost' },
@@ -1892,7 +1899,7 @@ function openPinModal(){
       };
       db.pins.push(pin);
       commit(`${me.displayName} submitted a review pin`);
-      close(); renderView(); toast('Submission synced for review', 'ok');
+      close(); renderView(); toast('Submission sent for review', 'ok');
     }}
   ]);
 }
@@ -2031,7 +2038,7 @@ function viewProfile(){
         <div class="avail-legend">
           <span>● afternoon</span><span>● evening</span><span>● pub crawl (Mon·Wed·Sat)</span>
         </div>
-        ${canEdit ? `<p class="tiny muted" style="margin-top:8px">Tap a dot to mark yourself available. Syncs live for the auto-scheduler.</p>` : ''}
+        ${canEdit ? `<p class="tiny muted" style="margin-top:8px">Tap a dot to mark yourself available. Autosaves.</p>` : ''}
       </section>
     </div>
 
@@ -2080,6 +2087,7 @@ function viewProfile(){
 function viewManagement(){
   if(!can('management')) return `<div class="card"><div class="empty">You don't have access to this area.</div></div>`;
   const audit = db.audit.slice(0, 25);
+  
   return `
   <div class="stack" style="gap:16px">
     <div class="grid-2">
@@ -2096,10 +2104,9 @@ function viewManagement(){
       </section>
 
       <section class="card pad">
-        <div class="section-title"><h2>Cloud &amp; Data</h2><div class="line"></div></div>
-        <p class="muted small">Pre-wired to project <b>${esc(firebaseConfig.projectId)}</b> via Firestore with local cache fallback.</p>
+        <div class="section-title"><h2>Data Management</h2><div class="line"></div></div>
+        <p class="muted small">Export a JSON backup before clearing anything.</p>
         <div class="stack" style="margin-top:12px">
-          <button class="btn ghost wide" data-act="force-sync">${icon('spark', 16)} Force push to cloud now</button>
           <button class="btn ghost wide" data-act="export-data">${icon('archive', 16)} Export backup (JSON)</button>
           <label class="btn ghost wide" style="cursor:pointer">
             ${icon('link', 16)} Import backup
@@ -2126,7 +2133,7 @@ function viewManagement(){
 
 async function seedDemo(){
   if(!confirm("Load the demo crew, populate the Event Roster, and schedule them onto this week's calendar?")) return;
-
+  
   const mk = async (name, username, role) => {
     if(db.users.some(u => u.username === username)) return db.users.find(u => u.username === username);
     const salt = randSalt();
@@ -2138,7 +2145,7 @@ async function seedDemo(){
     db.users.push(u);
     return u;
   };
-
+  
   const ana   = await mk('Ana Ruiz',       'ana',    'volunteer');
   const milo  = await mk('Milo Petrov',    'milo',   'volunteer');
   const june  = await mk('June Park',      'june',   'volunteer');
@@ -2147,7 +2154,7 @@ async function seedDemo(){
   const kai   = await mk('Kai Nakamura',   'kai',    'staff');
 
   const crew = [ana, milo, june, theo, sofia, kai];
-  crew.forEach((u) => {
+  crew.forEach((u, i) => {
     u.availability = DAYS.map((_, di) => SLOTS.filter(s => s.days.includes(di) && Math.random() > .45).map(s => di + '-' + s.id)).flat();
   });
 
@@ -2159,12 +2166,12 @@ async function seedDemo(){
 
   const wKey = iso(mondayOf(new Date()));
   const monday = mondayOf(new Date());
-
+  
   db.eventRegistry.forEach(tpl => {
     if(tpl.defaultDay === null) return;
     const targetDate = iso(addDays(monday, tpl.defaultDay));
     if(db.events.some(e => e.date === targetDate && e.title === tpl.title)) return;
-
+    
     db.events.push({
       id: uid('ev'), title: tpl.title, description: tpl.description,
       date: targetDate, start: tpl.start, end: tpl.end, category: tpl.category,
@@ -2179,7 +2186,7 @@ async function seedDemo(){
     if(db.shifts.some(s => s.week === wKey && s.day === day && s.slot === slot && s.userId === u.id)) return;
     db.shifts.push({ id: uid('sh'), week: wKey, day, slot, userId: u.id });
   };
-
+  
   pushShift(0, 'afternoon', ana); pushShift(0, 'evening', milo); pushShift(0, 'pubcrawl', sofia);
   pushShift(1, 'afternoon', june); pushShift(1, 'evening', theo);
   pushShift(2, 'afternoon', kai); pushShift(2, 'evening', ana); pushShift(2, 'pubcrawl', milo);
@@ -2278,7 +2285,7 @@ function handleAction(act, el, id, ev){
     case 'auto-schedule-shifts': openAutoScheduleModal(); return true;
     case 'schedule-event-day': openScheduleEventModal(el.dataset.date); return true;
     case 'view-scheduled-event': viewScheduledEventModal(id); return true;
-
+    
     case 'new-template': openTemplateModal(null); return true;
     case 'edit-template': openTemplateModal(id); return true;
     case 'delete-template': {
@@ -2295,19 +2302,33 @@ function handleAction(act, el, id, ev){
     case 'event-assign': openEventAssignModal(id); return true;
     case 'person-add': openPersonModal(null); return true;
     case 'person-edit': openPersonModal(id); return true;
+    case 'person-delete': {
+      if(id === me.id) return toast('You cannot delete yourself', 'error');
+      const u = getUser(id);
+      if(!u) return true;
+      if(!confirm(`Delete ${u.displayName}? This will remove all their shifts and review pins.`)) return true;
+      db.users = db.users.filter(x => x.id !== id);
+      db.shifts = db.shifts.filter(x => x.userId !== id);
+      db.pins = db.pins.filter(x => x.userId !== id);
+      commit(`Deleted person ${u.displayName}`);
+      renderView();
+      toast('Person removed', 'ok');
+      return true;
+    }
     case 'view-profile': ui.profileId = id; ui.view = 'profile'; renderApp(); return true;
     case 'pin-filter': ui.pinFilter = el.dataset.filter; renderView(); return true;
     case 'new-pin': openPinModal(); return true;
     case 'pin-approve': openPinReviewModal(id, 'approve'); return true;
     case 'pin-reject': openPinReviewModal(id, 'reject'); return true;
     case 'pin-paid': openPinPaidModal(id); return true;
-    case 'zoom-img': {
+    case 'pin-delete': {
       const p = db.pins.find(x => x.id === id);
-      if(!p || !p.image) return true;
-      const u = getUser(p.userId);
-      openModal(`${u ? u.displayName : 'Crew'} · ${fmtShort(fromISO(p.date))}`,
-        `<img src="${p.image}" style="width:100%;max-height:74vh;object-fit:contain;border-radius:14px">`,
-        [{ label:'Close', kind:'primary' }], null, true);
+      if(!p) return true;
+      if(!confirm('Delete this review pin entirely?')) return true;
+      db.pins = db.pins.filter(x => x.id !== id);
+      commit(`Deleted review pin`);
+      renderView();
+      toast('Pin removed', 'ok');
       return true;
     }
     case 'toggle-avail': {
@@ -2318,12 +2339,11 @@ function handleAction(act, el, id, ev){
       const set = new Set(u.availability || []);
       if(set.has(key)) set.delete(key); else set.add(key);
       u.availability = Array.from(set);
-      saveDB();
+      saveDB(); // silent autosave
       el.classList.toggle('on');
       el.textContent = el.classList.contains('on') ? '✓' : '';
       return true;
     }
-    case 'force-sync': pushToCloud().then(() => toast('Synced to cloud', 'ok')); return true;
     case 'seed-demo': seedDemo(); return true;
     case 'export-data': {
       const blob = new Blob([JSON.stringify(db, null, 2)], { type:'application/json' });
@@ -2385,9 +2405,9 @@ document.addEventListener('change', e => {
         db = Object.assign(defaultDB(), parsed);
         db.settings = Object.assign(defaultDB().settings, parsed.settings || {});
         commit('Imported a backup');
-        me = (me && db.users.find(u => u.id === me.id)) || null;
+        me = db.users.find(u => u.id === me.id) || null;
         if(me) renderApp(); else renderAuth();
-        toast('Backup imported & synced', 'ok');
+        toast('Backup imported', 'ok');
       }catch(err){ toast('That file could not be read', 'error'); }
     };
     reader.readAsText(file);
@@ -2400,7 +2420,7 @@ document.addEventListener('change', e => {
       target.avatar = dataUrl;
       commit('Updated an avatar');
       renderApp();
-      toast('Avatar synced', 'ok');
+      toast('Avatar updated', 'ok');
     }).catch(() => toast('Could not read that image', 'error'));
   }
 });
@@ -2458,47 +2478,54 @@ window.addEventListener('resize', () => {
   }, 160);
 });
 
-function startCloudListener(){
-  if(!cloudDocRef) return;
-  onSnapshot(cloudDocRef, (snap) => {
-    setSyncBadge('live');
-    if(!snap.exists()){
-      if(db.users.length) pushToCloud();
-      return;
-    }
-    const incoming = snap.data();
-    if(!incoming || !incoming.meta) return;
-    if(incoming.meta.rev === db.meta.rev && incoming.meta.updatedAt === db.meta.updatedAt) return;
-
-    isApplyingRemote = true;
-    db = Object.assign(defaultDB(), incoming, {
-      settings: Object.assign(defaultDB().settings, incoming.settings || {})
-    });
-    localStorage.setItem(LS_DB, JSON.stringify(db));
-
+window.addEventListener('storage', e => {
+  if(e.key !== LS_DB || !e.newValue) return;
+  try{
+    const incoming = JSON.parse(e.newValue);
+    if(incoming.meta && db.meta && incoming.meta.rev === db.meta.rev) return;
+    db = Object.assign(defaultDB(), incoming);
+    db.settings = Object.assign(defaultDB().settings, incoming.settings || {});
     if(me){
       const fresh = db.users.find(u => u.id === me.id);
-      if(!fresh || !fresh.active){
-        isApplyingRemote = false;
-        logout();
-        return;
-      }
+      if(!fresh || !fresh.active){ logout(); return; }
       me = fresh;
       renderApp();
-    } else {
-      renderAuth();
+      toast('Synced with another window', 'info');
     }
-    isApplyingRemote = false;
-  }, (err) => {
-    console.warn('Firestore listener error:', err);
-    setSyncBadge('local');
-  });
-}
+  }catch(err){ /* ignore */ }
+});
 
 function boot(){
   db = loadLocalDB();
   const theme = localStorage.getItem(LS_THEME) || 'dark';
   document.documentElement.dataset.theme = theme;
+
+  if (cloudDocRef) {
+    onSnapshot(cloudDocRef, (docSnap) => {
+      if (docSnap.exists()) {
+        const remoteData = docSnap.data();
+        if (remoteData.meta && db.meta && remoteData.meta.rev > db.meta.rev) {
+          isApplyingRemote = true;
+          db = Object.assign(defaultDB(), remoteData);
+          db.settings = Object.assign(defaultDB().settings, remoteData.settings || {});
+          localStorage.setItem(LS_DB, JSON.stringify(db));
+          
+          if (me) {
+            const fresh = db.users.find(u => u.id === me.id);
+            if (!fresh || !fresh.active) { logout(); return; }
+            me = fresh;
+            renderApp();
+            toast('Synced with cloud', 'info');
+          }
+          isApplyingRemote = false;
+        }
+      } else {
+        pushToCloud();
+      }
+    }, (error) => {
+      console.error("Firestore error:", error);
+    });
+  }
 
   const sid = localStorage.getItem(LS_SESSION);
   const user = sid ? db.users.find(u => u.id === sid && u.active) : null;
@@ -2510,9 +2537,10 @@ function boot(){
   }else{
     renderAuth();
   }
-  startCloudListener();
 }
 boot();
+
+})();
 </script>
 </body>
 </html>
