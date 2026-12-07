@@ -1,44 +1,36 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>The One Hostel · Crew Hub</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Lora:wght@400;500&family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Lora:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* ============================================================
-   THE ONE HOSTEL · CREW HUB
-   Lo-fi jazz bar palette · warm, soft, nocturnal
-   ============================================================ */
 :root{
-  --font-sans:'Quicksand', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-serif:'Fraunces', Georgia, 'Times New Roman', serif;
-  --r-sm:10px; --r-md:16px; --r-lg:22px; --r-xl:28px;
-  --shadow-1:0 2px 10px rgba(0,0,0,.16);
-  --shadow-2:0 14px 40px rgba(0,0,0,.28);
-  --t:180ms cubic-bezier(.4,0,.2,1);
-  --nav-w:252px;
-}
-html[data-theme="dark"]{
-  --bg:#12141f; --bg-2:#171a29; --surface:#1b1f30; --surface-2:#232840; --surface-3:#2b3150;
-  --text:#f3ecdf; --text-2:#cfc8bb; --muted:#938da3;
-  --line:rgba(255,255,255,.08); --line-2:rgba(255,255,255,.16);
+  --bg:#14131c; --bg-2:#1a1924; --surface:#201f2d; --surface-2:#282738; --surface-3:#313044;
+  --text:#f4f1ea; --text-2:#c7c2d4; --muted:#8e889e;
+  --line:rgba(244,241,234,.09); --line-2:rgba(244,241,234,.18);
   --amber:#e9b872; --amber-soft:rgba(233,184,114,.15);
   --pink:#e7a7b8;  --pink-soft:rgba(231,167,184,.15);
   --lav:#b6a9e2;   --lav-soft:rgba(182,169,226,.15);
   --teal:#7fcbbf;  --teal-soft:rgba(127,203,191,.15);
   --sage:#a9c2a4;  --sage-soft:rgba(169,194,164,.15);
-  --danger:#e08b8b; --danger-soft:rgba(224,139,139,.15);
-  --ok:#8fc9a4; --ok-soft:rgba(143,201,164,.15);
-  --glow:0 0 26px rgba(233,184,114,.16);
-  --scrim:rgba(8,9,15,.66);
+  --danger:#e07a7a; --danger-soft:rgba(224,122,122,.16);
+  --ok:#78c293; --ok-soft:rgba(120,194,147,.16);
+  --glow:0 0 28px rgba(233,184,114,.14);
+  --scrim:rgba(8,7,12,.65);
+  --shadow-1:0 6px 20px rgba(0,0,0,.22);
+  --shadow-2:0 16px 42px rgba(0,0,0,.38);
+  --r-lg:18px; --r-xl:24px; --nav-w:240px; --t:.2s ease;
+  --font-sans:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
+  --font-serif:'Lora',Georgia,serif;
   color-scheme:dark;
 }
 html[data-theme="light"]{
-  --bg:#f6f1e7; --bg-2:#efe8db; --surface:#fffdf8; --surface-2:#f7f1e6; --surface-3:#efe7d8;
-  --text:#2c2b3a; --text-2:#4a4859; --muted:#8a8395;
+  --bg:#f7f4ee; --bg-2:#f0ece3; --surface:#ffffff; --surface-2:#f3efe7; --surface-3:#e8e2d5;
+  --text:#22202c; --text-2:#565166; --muted:#8a8395;
   --line:rgba(44,43,58,.10); --line-2:rgba(44,43,58,.20);
   --amber:#c2812f; --amber-soft:rgba(194,129,47,.14);
   --pink:#c9768f;  --pink-soft:rgba(201,118,143,.14);
@@ -81,6 +73,8 @@ a{color:var(--amber)}
 .spacer{flex:1}
 .stack{display:flex; flex-direction:column; gap:12px}
 .hidden{display:none !important}
+.avatars-stack{display:inline-flex; align-items:center}
+.avatars-stack .avatar + .avatar{margin-left:-7px}
 
 /* ---------- logo system ---------- */
 .the-logo { display: inline-flex; flex-direction: column; align-items: flex-end; color: var(--text); user-select: none; }
@@ -133,7 +127,7 @@ a{color:var(--amber)}
 .topbar{
   position:sticky; top:0; z-index:25; display:flex; align-items:center; gap:12px;
   padding:12px 22px; border-bottom:1px solid var(--line);
-  background:var(--bg); /* fallback */
+  background:var(--bg);
   background:color-mix(in srgb, var(--bg) 82%, transparent);
   backdrop-filter:blur(16px) saturate(1.2);
 }
@@ -162,7 +156,6 @@ a{color:var(--amber)}
 .card.hoverable:hover{border-color:var(--line-2); box-shadow:var(--shadow-2), var(--glow); transform:translateY(-2px)}
 .avatar{border-radius:50%; object-fit:cover; display:inline-flex; align-items:center; justify-content:center;
   color:#22202c; font-weight:700; letter-spacing:.02em; flex:none; box-shadow:0 0 0 2px var(--surface)}
-.avatar-ring{box-shadow:0 0 0 2px var(--surface), 0 0 0 3.5px var(--amber)}
 .badge{display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:999px;
   font-size:11.5px; font-weight:700; letter-spacing:.02em; white-space:nowrap}
 .badge.role-volunteer{background:var(--teal-soft); color:var(--teal)}
@@ -235,17 +228,6 @@ a{color:var(--amber)}
 .cal-toolbar{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:16px}
 .week-label{font-weight:700; font-size:15px}
 .week-label small{display:block; font-weight:600; font-size:11.5px; color:var(--muted); letter-spacing:.06em; text-transform:uppercase}
-.workload-bar{
-  display:flex; align-items:center; gap:8px; flex-wrap:wrap;
-  padding:10px 14px; border-radius:16px; background:var(--surface); border:1px solid var(--line);
-  margin-bottom:14px;
-}
-.wl-chip{
-  display:inline-flex; align-items:center; gap:6px; padding:4px 9px 4px 5px; border-radius:999px;
-  background:var(--surface-2); font-size:12px; font-weight:600; border:1px solid var(--line);
-}
-.wl-chip b{color:var(--amber); font-weight:700}
-
 .cal{display:grid; grid-template-columns:96px repeat(7,minmax(0,1fr)); gap:9px}
 .cal-dayhead{
   display:flex; flex-direction:column; align-items:center; gap:1px; padding:8px 4px 6px;
@@ -307,19 +289,6 @@ a{color:var(--amber)}
 }
 .cell-add:hover{color:var(--amber); border-color:var(--amber); background:var(--amber-soft)}
 .cell-open{font-size:11.5px; color:var(--muted); font-style:italic; padding:2px 2px}
-
-/* resting / day off window */
-.rest-cell{
-  display:flex; flex-direction:column; gap:5px; padding:9px;
-  background:color-mix(in srgb, var(--sage-soft) 55%, var(--surface));
-  border:1px solid color-mix(in srgb, var(--sage) 28%, var(--line));
-  border-radius:16px; min-height:84px;
-}
-.rest-pill{
-  display:flex; align-items:center; gap:6px; padding:3px 7px 3px 4px; border-radius:999px;
-  background:var(--surface); border:1px solid var(--line); font-size:11.5px; font-weight:600; color:var(--text-2);
-}
-.rest-pill span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 
 /* mobile calendar */
 .day-pills{display:flex; gap:6px; overflow-x:auto; padding-bottom:8px; margin-bottom:14px; scrollbar-width:none}
@@ -503,39 +472,34 @@ a{color:var(--amber)}
 <div id="toasts"></div>
 
 <script type="module">
-/* ============================================================================
-   THE ONE HOSTEL · CREW HUB v4.0
-   Hardcoded Firebase Firestore Sync
-   ========================================================================== */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
-/* ------------------------------------------------------------------ Firebase Config */
 const firebaseConfig = {
   apiKey: "AIzaSyBLHK1VFQU_wJOyo34un4UmCouiXk1XCq4",
   authDomain: "the-one-hostel.firebaseapp.com",
+  databaseURL: "https://the-one-hostel-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "the-one-hostel",
   storageBucket: "the-one-hostel.firebasestorage.app",
   messagingSenderId: "119262963379",
-  appId: "1:119262963379:web:339444d476f52cc560f2c6"
+  appId: "1:119262963379:web:339444d476f52cc560f2c6",
+  measurementId: "G-W6VMX17P3S"
 };
 
-let fbApp = null;
 let firestoreDb = null;
 let cloudDocRef = null;
-let unsubscribeSnapshot = null;
-let syncState = 'local'; // 'live' | 'syncing' | 'local'
+let syncState = 'syncing';
 let isApplyingRemote = false;
 
 try {
-  fbApp = initializeApp(firebaseConfig);
-  firestoreDb = getFirestore(fbApp);
+  const app = initializeApp(firebaseConfig);
+  firestoreDb = getFirestore(app);
   cloudDocRef = doc(firestoreDb, 'theone_crew_hub', 'main_state');
 } catch (err) {
-  console.warn('Firebase init failed:', err.message);
+  console.warn('Firebase init fallback to local:', err);
+  syncState = 'local';
 }
 
-/* ------------------------------------------------------------------ utils */
 const $  = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -568,7 +532,6 @@ const CATS = {
 
 const DEFAULT_ADMIN_PASS = 'TheOneHostelAdminOmega';
 
-/* ---- dates ---- */
 function mondayOf(d){ const x = new Date(d); x.setHours(12,0,0,0); const k = (x.getDay()+6)%7; x.setDate(x.getDate()-k); return x; }
 function iso(d){ const x = new Date(d); return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`; }
 function fromISO(s){ const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d, 12); }
@@ -590,7 +553,6 @@ function relTime(ts){
   return Math.round(h/24) + 'd ago';
 }
 
-/* ---- crypto ---- */
 async function sha256(str){
   try{
     if(window.crypto && crypto.subtle){
@@ -613,7 +575,6 @@ function randSalt(){
 }
 const hashPw = (pw, salt) => sha256(salt + '::' + pw);
 
-/* ---- avatars ---- */
 const AV_COLORS = ['#e9b872','#e7a7b8','#b6a9e2','#7fcbbf','#a9c2a4','#d9a97f','#9fb7e0','#e0a3c8'];
 function hashStr(s){ let h = 0; for(let i=0;i<s.length;i++) h = (h*31 + s.charCodeAt(i)) >>> 0; return h; }
 function avatarHTML(u, size = 32, cls = ''){
@@ -624,7 +585,6 @@ function avatarHTML(u, size = 32, cls = ''){
   return `<span class="avatar ${cls}" style="width:${size}px;height:${size}px;background:${bg};font-size:${Math.round(size*0.4)}px">${esc(initials)}</span>`;
 }
 
-/* ---- icons ---- */
 const ICONS = {
   home:'<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/>',
   cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>',
@@ -648,88 +608,24 @@ const ICONS = {
   clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   archive:'<rect x="3.5" y="4.5" width="17" height="4" rx="1.5"/><path d="M5.5 8.5V19a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5V8.5"/>',
   spark:'<path d="M12 3v5M12 16v5M3 12h5M16 12h5M6.2 6.2l3 3M14.8 14.8l3 3M17.8 6.2l-3 3M9.2 14.8l-3 3"/>',
-  wand:'<path d="m15 4-1 2-2 1 2 1 1 2 1-2 2-1-2-1-1-2zM5 14l9-9 4 4-9 9H5v-4z"/>',
-  cloud:'<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>'
+  wand:'<path d="m15 4-1 2-2 1 2 1 1 2 1-2 2-1-2-1-1-2zM5 14l9-9 4 4-9 9H5v-4z"/>'
 };
 function icon(name, size = 20){
   return `<svg class="ic" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none"
     stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ''}</svg>`;
 }
 
-/* --------------------------------------------------------------- storage & sync */
-const LS_DB = 'theone.db.v5';
-const LS_SESSION = 'theone.session.v5';
+const LS_DB = 'theone.db.v4';
+const LS_SESSION = 'theone.session.v4';
 const LS_THEME = 'theone.theme.v1';
-
-function initFirebaseSync(){
-  if(!cloudDocRef) return;
-  try {
-    setSyncBadge('syncing');
-    
-    // Listen for real-time changes
-    unsubscribeSnapshot = onSnapshot(cloudDocRef, (docSnap) => {
-      if(docSnap.exists()){
-        const remoteData = docSnap.data();
-        if(remoteData.meta && db.meta && remoteData.meta.rev > db.meta.rev){
-          isApplyingRemote = true;
-          db = Object.assign(defaultDB(), remoteData);
-          db.settings = Object.assign(defaultDB().settings, remoteData.settings || {});
-          localStorage.setItem(LS_DB, JSON.stringify(db)); // Cache locally
-          
-          if(me){
-            const fresh = db.users.find(u => u.id === me.id);
-            if(!fresh || !fresh.active){ logout(); return; }
-            me = fresh;
-            renderApp(); // Re-render with new data
-            toast('Synced with cloud', 'info');
-          }
-          isApplyingRemote = false;
-        }
-      } else {
-        // Doc doesn't exist, push local state
-        pushToCloud();
-      }
-      setSyncBadge('live');
-    }, (error) => {
-      console.error("Firestore error:", error);
-      setSyncBadge('local');
-    });
-    
-  } catch (err) {
-    console.warn('Firebase sync failed:', err.message);
-    setSyncBadge('local');
-  }
-}
-
-async function pushToCloud(){
-  if(!cloudDocRef || isApplyingRemote) return;
-  try{
-    setSyncBadge('syncing');
-    const cleanPayload = JSON.parse(JSON.stringify(db));
-    await setDoc(cloudDocRef, cleanPayload);
-    setSyncBadge('live');
-  }catch(err){
-    console.warn('Cloud push failed:', err);
-    setSyncBadge('local');
-  }
-}
-
-function setSyncBadge(state){
-  syncState = state;
-  const pill = $('#syncPill');
-  if(!pill) return;
-  pill.className = 'sync-pill ' + state;
-  const label = state === 'live' ? 'Live Cloud' : state === 'syncing' ? 'Syncing…' : 'Local Mode';
-  pill.innerHTML = `<span class="sync-dot"></span><span>${label}</span>`;
-}
 
 function defaultDB(){
   return {
-    version: 5,
+    version: 4,
     users: [],
     shifts: [],
-    events: [],       // Scheduled instances
-    eventRegistry: [], // Templates
+    events: [],
+    eventRegistry: [],
     pins: [],
     audit: [],
     settings: {
@@ -737,11 +633,11 @@ function defaultDB(){
       adminPassHash: null,
       adminPassSalt: null
     },
-    meta: { rev: 0, updatedAt: Date.now() }
+    meta: { rev: 0, updatedAt: 0 }
   };
 }
 
-function loadDB(){
+function loadLocalDB(){
   try{
     const raw = localStorage.getItem(LS_DB);
     if(!raw) return defaultDB();
@@ -751,6 +647,19 @@ function loadDB(){
     });
   }catch(e){
     return defaultDB();
+  }
+}
+
+async function pushToCloud(){
+  if(!cloudDocRef) return;
+  try{
+    setSyncBadge('syncing');
+    const cleanPayload = JSON.parse(JSON.stringify(db));
+    await setDoc(cloudDocRef, cleanPayload);
+    setSyncBadge('live');
+  }catch(err){
+    console.warn('Cloud push failed, staying on local cache:', err);
+    setSyncBadge('local');
   }
 }
 
@@ -781,7 +690,15 @@ function commit(auditMsg){
   saveDB(true);
 }
 
-/* ---------------------------------------------------------------- state */
+function setSyncBadge(state){
+  syncState = state;
+  const pill = $('#syncPill');
+  if(!pill) return;
+  pill.className = 'sync-pill ' + state;
+  const label = state === 'live' ? 'Live Cloud' : state === 'syncing' ? 'Syncing…' : 'Local Mode';
+  pill.innerHTML = `<span class="sync-dot"></span><span>${label}</span>`;
+}
+
 let db = defaultDB();
 let me = null;
 const ui = {
@@ -799,7 +716,6 @@ const ui = {
 const getUser = id => db.users.find(u => u.id === id) || null;
 const activeUsers = () => db.users.filter(u => u.active);
 
-/* ------------------------------------------------------------ permissions */
 function can(action){
   if(!me) return false;
   const r = me.role;
@@ -815,7 +731,6 @@ function can(action){
   }
 }
 
-/* ---------------------------------------------------------------- toasts */
 function toast(msg, kind = 'ok'){
   const root = $('#toasts');
   const el = document.createElement('div');
@@ -826,7 +741,6 @@ function toast(msg, kind = 'ok'){
   setTimeout(() => el.remove(), 2800);
 }
 
-/* ---------------------------------------------------------------- modals */
 function openModal(title, bodyHTML, buttons = [], onMount, wide = false){
   const root = $('#modalRoot');
   root.hidden = false;
@@ -858,7 +772,6 @@ function openModal(title, bodyHTML, buttons = [], onMount, wide = false){
   return { close, root };
 }
 
-/* ------------------------------------------------------------ image utils */
 function compressImage(file, max = 900, quality = 0.72){
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
@@ -878,9 +791,6 @@ function compressImage(file, max = 900, quality = 0.72){
   });
 }
 
-/* ==========================================================================
-   AUTH
-   ========================================================================== */
 function loginForm(){
   return `
   <form data-form="login" class="stack">
@@ -932,13 +842,13 @@ function renderAuth(){
             <div class="sub-text">HOSTEL</div>
           </div>
         </div>
-        <p class="auth-sub">Crew hub · shifts, events &amp; good nights</p>
+        <p class="auth-sub">Crew hub · live synced shifts, events &amp; good nights</p>
         <div class="tabs">
           <button class="tab ${ui.authTab !== 'register' ? 'active' : ''}" data-act="auth-tab" data-tab="login">Sign in</button>
           <button class="tab ${ui.authTab === 'register' ? 'active' : ''}" data-act="auth-tab" data-tab="register">Create account</button>
         </div>
         ${ui.authTab === 'register' ? registerForm() : loginForm()}
-        <div class="auth-foot">🌙 The One Hostel · internal crew tools</div>
+        <div class="auth-foot">🌙 The One Hostel · live cloud crew portal</div>
       </div>
     </div>`;
 }
@@ -1009,9 +919,6 @@ function logout(){
   renderAuth();
 }
 
-/* ==========================================================================
-   SHELL
-   ========================================================================== */
 const NAV = [
   { id:'dashboard',  label:'Dashboard',   icon:'home' },
   { id:'calendar',   label:'Calendar',    icon:'cal' },
@@ -1104,9 +1011,6 @@ function injectMoveBanner(){
   document.body.appendChild(banner);
 }
 
-/* ==========================================================================
-   DASHBOARD
-   ========================================================================== */
 function viewDashboard(){
   const now = new Date();
   const hour = now.getHours();
@@ -1140,7 +1044,6 @@ function viewDashboard(){
 
   return `
   <div class="stack" style="gap:18px">
-
     <section class="card pad" style="background:linear-gradient(140deg, var(--surface), var(--surface-2)); border-color:var(--line-2)">
       <div class="row wrap" style="gap:16px">
         <div style="flex:1;min-width:220px">
@@ -1240,9 +1143,6 @@ function viewDashboard(){
   </div>`;
 }
 
-/* ==========================================================================
-   CALENDAR
-   ========================================================================== */
 function shiftCellHTML(weekKey, day, slot){
   const assignments = db.shifts.filter(s => s.week === weekKey && s.day === day && s.slot === slot.id);
   const people = assignments.map(a => ({ a, u: getUser(a.userId) })).filter(x => x.u);
@@ -1319,7 +1219,6 @@ function viewCalendar(){
     return toolbar + grid;
   }
 
-  /* ---- mobile: day-by-day ---- */
   const di = ui.mobileDay;
   const day = days[di];
   const pills = days.map((d, i) => `
@@ -1346,7 +1245,6 @@ function viewCalendar(){
     </div>`;
 }
 
-/* ---- calendar mutations ---- */
 function moveShift(id, day, slotId){
   if(!can('calendar.manage')) return;
   const a = db.shifts.find(s => s.id === id);
@@ -1431,9 +1329,6 @@ function openAssignModal(weekKey, day, slotId){
   ]);
 }
 
-/* ==========================================================================
-   EVENT ROSTER (Templates)
-   ========================================================================== */
 const DEFAULT_ROSTER = [
   { title: 'Pub Quiz / Music Quiz', defaultDay: 0, start: '21:00', end: '23:00', category: 'social', description: 'Max 5/6 per team. 1st place: Free cocktails. 2nd place: Free beers.', headcount: 2 },
   { title: 'Pub Crawl', defaultDay: 0, start: '23:00', end: '01:00', category: 'trip', description: '150K per person. Free shirts, 3 amazing clubs, free shots & entry.', headcount: 3 },
@@ -1494,14 +1389,12 @@ function viewRoster(){
 function loadDefaultRoster(){
   if(!confirm('Add the standard The One Hostel weekly events to your registry? (Pub Quiz, Ladies Night, etc.)')) return;
   if(!db.eventRegistry) db.eventRegistry = [];
-  
   let added = 0;
   DEFAULT_ROSTER.forEach(tpl => {
     if(db.eventRegistry.some(t => t.title === tpl.title && t.defaultDay === tpl.defaultDay)) return;
     db.eventRegistry.push({ id: uid('tpl'), ...tpl });
     added++;
   });
-  
   if(added){
     commit(`Loaded ${added} default roster templates`);
     renderView();
@@ -1585,7 +1478,6 @@ function openScheduleEventModal(dateStr){
       if(!selected) return toast('Pick a template', 'error');
       const tpl = db.eventRegistry.find(t => t.id === selected.value);
       if(!tpl) return;
-      
       db.events.push({
         id: uid('ev'),
         title: tpl.title,
@@ -1618,10 +1510,7 @@ function autoRosterWeek(weekKey){
   templates.forEach(tpl => {
     if(tpl.defaultDay === null) return;
     const targetDate = iso(addDays(monday, tpl.defaultDay));
-    
-    // Check if already scheduled
     if(db.events.some(e => e.date === targetDate && e.title === tpl.title)) return;
-    
     db.events.push({
       id: uid('ev'),
       title: tpl.title,
@@ -1653,7 +1542,6 @@ function viewScheduledEventModal(eventId){
   const e = db.events.find(x => x.id === eventId);
   if(!e) return;
   const assignees = (e.assignees || []).map(getUser).filter(Boolean);
-  
   const body = `
     <div class="row wrap" style="gap:8px;margin-bottom:8px">
       <span class="badge cat ${CATS[e.category]?.cls || ''}">${CATS[e.category]?.label || 'Other'}</span>
@@ -1661,15 +1549,13 @@ function viewScheduledEventModal(eventId){
     </div>
     <h3>${esc(e.title)}</h3>
     <p class="muted small">${esc(e.description || '')}</p>
-    
     <div class="section-title" style="margin-top:16px"><h2>Assigned Crew (${assignees.length}/${e.headcount})</h2><div class="line"></div></div>
     ${assignees.length ? assignees.map(u => `
       <div class="list-row">
         ${avatarHTML(u, 28)}
         <div class="lr-main"><div style="font-weight:700">${esc(u.displayName)}</div></div>
         <span class="badge ${ROLES[u.role].badge}">${ROLES[u.role].label}</span>
-      </div>`).join('') : `<p class="tiny muted" style="font-style:italic">No crew assigned yet.</p>`}
-  `;
+      </div>`).join('') : `<p class="tiny muted" style="font-style:italic">No crew assigned yet.</p>`}`;
 
   const btns = [{ label:'Close', kind:'ghost' }];
   if(can('events.create')){
@@ -1713,7 +1599,6 @@ function openEventAssignModal(eventId){
   ]);
 }
 
-/* ---- auto-scheduler ---- */
 function openAutoScheduleModal(){
   const monday = addDays(mondayOf(new Date()), ui.weekOffset * 7);
   const weekKey = iso(monday);
@@ -1820,9 +1705,6 @@ function runMathScheduler(weekKey, opts){
   return addedCount;
 }
 
-/* ==========================================================================
-   PEOPLE
-   ========================================================================== */
 function viewPeople(){
   const users = db.users.slice().sort((a, b) => {
     const order = { admin:0, staff:1, volunteer:2 };
@@ -1903,9 +1785,6 @@ function openPersonModal(userId){
   ]);
 }
 
-/* ==========================================================================
-   REVIEW PINS
-   ========================================================================== */
 function viewPins(){
   const mine = !can('pins.viewAll');
   let pins = db.pins.slice();
@@ -1988,7 +1867,7 @@ function openPinModal(){
       <textarea name="description" rows="3" maxlength="400" placeholder="Describe the shift, the review, anything worth noting…"></textarea></label>
     <label class="field"><span>Evidence link (optional)</span>
       <input type="url" name="link" placeholder="https://…"></label>
-    <label class="field"><span>Screenshot / photo (optional)</span>
+    <label class="field"><span>Screenshot / photo (syncs live to management)</span>
       <input type="file" name="file" accept="image/*"></label>`;
   openModal('New review pin', body, [
     { label:'Cancel', kind:'ghost' },
@@ -2013,7 +1892,7 @@ function openPinModal(){
       };
       db.pins.push(pin);
       commit(`${me.displayName} submitted a review pin`);
-      close(); renderView(); toast('Submission sent for review', 'ok');
+      close(); renderView(); toast('Submission synced for review', 'ok');
     }}
   ]);
 }
@@ -2077,9 +1956,6 @@ function openPinPaidModal(pinId){
   ]);
 }
 
-/* ==========================================================================
-   PROFILE
-   ========================================================================== */
 function viewProfile(){
   const target = getUser(ui.profileId) || me;
   const isSelf = target.id === me.id;
@@ -2155,7 +2031,7 @@ function viewProfile(){
         <div class="avail-legend">
           <span>● afternoon</span><span>● evening</span><span>● pub crawl (Mon·Wed·Sat)</span>
         </div>
-        ${canEdit ? `<p class="tiny muted" style="margin-top:8px">Tap a dot to mark yourself available. Autosaves.</p>` : ''}
+        ${canEdit ? `<p class="tiny muted" style="margin-top:8px">Tap a dot to mark yourself available. Syncs live for the auto-scheduler.</p>` : ''}
       </section>
     </div>
 
@@ -2201,13 +2077,9 @@ function viewProfile(){
   </div>`;
 }
 
-/* ==========================================================================
-   MANAGEMENT
-   ========================================================================== */
 function viewManagement(){
   if(!can('management')) return `<div class="card"><div class="empty">You don't have access to this area.</div></div>`;
   const audit = db.audit.slice(0, 25);
-  
   return `
   <div class="stack" style="gap:16px">
     <div class="grid-2">
@@ -2224,9 +2096,10 @@ function viewManagement(){
       </section>
 
       <section class="card pad">
-        <div class="section-title"><h2>Data Management</h2><div class="line"></div></div>
-        <p class="muted small">Export a JSON backup before clearing anything.</p>
+        <div class="section-title"><h2>Cloud &amp; Data</h2><div class="line"></div></div>
+        <p class="muted small">Pre-wired to project <b>${esc(firebaseConfig.projectId)}</b> via Firestore with local cache fallback.</p>
         <div class="stack" style="margin-top:12px">
+          <button class="btn ghost wide" data-act="force-sync">${icon('spark', 16)} Force push to cloud now</button>
           <button class="btn ghost wide" data-act="export-data">${icon('archive', 16)} Export backup (JSON)</button>
           <label class="btn ghost wide" style="cursor:pointer">
             ${icon('link', 16)} Import backup
@@ -2251,12 +2124,9 @@ function viewManagement(){
   </div>`;
 }
 
-/* ==========================================================================
-   DEMO DATA
-   ========================================================================== */
 async function seedDemo(){
   if(!confirm("Load the demo crew, populate the Event Roster, and schedule them onto this week's calendar?")) return;
-  
+
   const mk = async (name, username, role) => {
     if(db.users.some(u => u.username === username)) return db.users.find(u => u.username === username);
     const salt = randSalt();
@@ -2268,7 +2138,7 @@ async function seedDemo(){
     db.users.push(u);
     return u;
   };
-  
+
   const ana   = await mk('Ana Ruiz',       'ana',    'volunteer');
   const milo  = await mk('Milo Petrov',    'milo',   'volunteer');
   const june  = await mk('June Park',      'june',   'volunteer');
@@ -2277,7 +2147,7 @@ async function seedDemo(){
   const kai   = await mk('Kai Nakamura',   'kai',    'staff');
 
   const crew = [ana, milo, june, theo, sofia, kai];
-  crew.forEach((u, i) => {
+  crew.forEach((u) => {
     u.availability = DAYS.map((_, di) => SLOTS.filter(s => s.days.includes(di) && Math.random() > .45).map(s => di + '-' + s.id)).flat();
   });
 
@@ -2287,15 +2157,14 @@ async function seedDemo(){
     db.eventRegistry.push({ id: uid('tpl'), ...tpl });
   });
 
-  // Auto-schedule for this week
   const wKey = iso(mondayOf(new Date()));
   const monday = mondayOf(new Date());
-  
+
   db.eventRegistry.forEach(tpl => {
     if(tpl.defaultDay === null) return;
     const targetDate = iso(addDays(monday, tpl.defaultDay));
     if(db.events.some(e => e.date === targetDate && e.title === tpl.title)) return;
-    
+
     db.events.push({
       id: uid('ev'), title: tpl.title, description: tpl.description,
       date: targetDate, start: tpl.start, end: tpl.end, category: tpl.category,
@@ -2304,14 +2173,13 @@ async function seedDemo(){
     });
   });
 
-  // Assign some shifts
   const pushShift = (day, slot, u) => {
     const def = SLOTS.find(s => s.id === slot);
     if(!def.days.includes(day)) return;
     if(db.shifts.some(s => s.week === wKey && s.day === day && s.slot === slot && s.userId === u.id)) return;
     db.shifts.push({ id: uid('sh'), week: wKey, day, slot, userId: u.id });
   };
-  
+
   pushShift(0, 'afternoon', ana); pushShift(0, 'evening', milo); pushShift(0, 'pubcrawl', sofia);
   pushShift(1, 'afternoon', june); pushShift(1, 'evening', theo);
   pushShift(2, 'afternoon', kai); pushShift(2, 'evening', ana); pushShift(2, 'pubcrawl', milo);
@@ -2319,7 +2187,6 @@ async function seedDemo(){
   pushShift(4, 'afternoon', sofia); pushShift(4, 'evening', theo);
   pushShift(5, 'evening', kai); pushShift(5, 'pubcrawl', ana); pushShift(5, 'pubcrawl', june);
 
-  // Add a sample pending pin
   if(!db.pins.some(p => p.userId === june.id)) {
     db.pins.push({
       id: uid('pin'), userId: june.id, date: iso(addDays(new Date(), -3)),
@@ -2335,9 +2202,6 @@ async function seedDemo(){
   toast('Demo crew loaded — passwords are demo1234', 'ok');
 }
 
-/* ==========================================================================
-   EVENT DELEGATION
-   ========================================================================== */
 document.addEventListener('click', e => {
   const actEl = e.target.closest('[data-act]');
   if(actEl){
@@ -2347,7 +2211,6 @@ document.addEventListener('click', e => {
     if(handled) return;
   }
 
-  // chip selection (mobile-friendly alternative to drag & drop)
   const chip = e.target.closest('[data-chip]');
   if(chip && can('calendar.manage') && ui.view === 'calendar'){
     const shiftId = chip.dataset.chip;
@@ -2366,7 +2229,6 @@ document.addEventListener('click', e => {
     return;
   }
 
-  // empty shift cell tap while moving
   const cell = e.target.closest('[data-drop]');
   if(cell && ui.move && can('calendar.manage')){
     moveShift(ui.move.shiftId, Number(cell.dataset.day), cell.dataset.slot);
@@ -2416,7 +2278,7 @@ function handleAction(act, el, id, ev){
     case 'auto-schedule-shifts': openAutoScheduleModal(); return true;
     case 'schedule-event-day': openScheduleEventModal(el.dataset.date); return true;
     case 'view-scheduled-event': viewScheduledEventModal(id); return true;
-    
+
     case 'new-template': openTemplateModal(null); return true;
     case 'edit-template': openTemplateModal(id); return true;
     case 'delete-template': {
@@ -2439,6 +2301,15 @@ function handleAction(act, el, id, ev){
     case 'pin-approve': openPinReviewModal(id, 'approve'); return true;
     case 'pin-reject': openPinReviewModal(id, 'reject'); return true;
     case 'pin-paid': openPinPaidModal(id); return true;
+    case 'zoom-img': {
+      const p = db.pins.find(x => x.id === id);
+      if(!p || !p.image) return true;
+      const u = getUser(p.userId);
+      openModal(`${u ? u.displayName : 'Crew'} · ${fmtShort(fromISO(p.date))}`,
+        `<img src="${p.image}" style="width:100%;max-height:74vh;object-fit:contain;border-radius:14px">`,
+        [{ label:'Close', kind:'primary' }], null, true);
+      return true;
+    }
     case 'toggle-avail': {
       const u = getUser(el.dataset.user);
       if(!u) return true;
@@ -2447,11 +2318,12 @@ function handleAction(act, el, id, ev){
       const set = new Set(u.availability || []);
       if(set.has(key)) set.delete(key); else set.add(key);
       u.availability = Array.from(set);
-      saveDB(); // silent autosave
+      saveDB();
       el.classList.toggle('on');
       el.textContent = el.classList.contains('on') ? '✓' : '';
       return true;
     }
+    case 'force-sync': pushToCloud().then(() => toast('Synced to cloud', 'ok')); return true;
     case 'seed-demo': seedDemo(); return true;
     case 'export-data': {
       const blob = new Blob([JSON.stringify(db, null, 2)], { type:'application/json' });
@@ -2474,7 +2346,6 @@ function handleAction(act, el, id, ev){
   return false;
 }
 
-/* ---- forms ---- */
 document.addEventListener('submit', async e => {
   const form = e.target;
   const kind = form.dataset.form;
@@ -2498,7 +2369,6 @@ document.addEventListener('submit', async e => {
   }
 });
 
-/* ---- role select toggles admin passphrase ---- */
 document.addEventListener('change', e => {
   if(e.target.name === 'role' && e.target.form && e.target.form.dataset.form === 'register'){
     const wrap = $('#adminPassWrap');
@@ -2515,9 +2385,9 @@ document.addEventListener('change', e => {
         db = Object.assign(defaultDB(), parsed);
         db.settings = Object.assign(defaultDB().settings, parsed.settings || {});
         commit('Imported a backup');
-        me = db.users.find(u => u.id === me.id) || null;
+        me = (me && db.users.find(u => u.id === me.id)) || null;
         if(me) renderApp(); else renderAuth();
-        toast('Backup imported', 'ok');
+        toast('Backup imported & synced', 'ok');
       }catch(err){ toast('That file could not be read', 'error'); }
     };
     reader.readAsText(file);
@@ -2530,12 +2400,11 @@ document.addEventListener('change', e => {
       target.avatar = dataUrl;
       commit('Updated an avatar');
       renderApp();
-      toast('Avatar updated', 'ok');
+      toast('Avatar synced', 'ok');
     }).catch(() => toast('Could not read that image', 'error'));
   }
 });
 
-/* ---- drag & drop ---- */
 document.addEventListener('dragstart', e => {
   const chip = e.target.closest('[data-chip]');
   if(!chip || !can('calendar.manage')) return;
@@ -2577,7 +2446,6 @@ document.addEventListener('drop', e => {
   }
 });
 
-/* ---- responsive ---- */
 let resizeTimer;
 window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
@@ -2590,33 +2458,47 @@ window.addEventListener('resize', () => {
   }, 160);
 });
 
-/* ---- cross-tab sync (consistent updates between windows) ---- */
-window.addEventListener('storage', e => {
-  if(e.key !== LS_DB || !e.newValue) return;
-  try{
-    const incoming = JSON.parse(e.newValue);
-    if(incoming.meta && db.meta && incoming.meta.rev === db.meta.rev) return;
-    db = Object.assign(defaultDB(), incoming);
-    db.settings = Object.assign(defaultDB().settings, incoming.settings || {});
+function startCloudListener(){
+  if(!cloudDocRef) return;
+  onSnapshot(cloudDocRef, (snap) => {
+    setSyncBadge('live');
+    if(!snap.exists()){
+      if(db.users.length) pushToCloud();
+      return;
+    }
+    const incoming = snap.data();
+    if(!incoming || !incoming.meta) return;
+    if(incoming.meta.rev === db.meta.rev && incoming.meta.updatedAt === db.meta.updatedAt) return;
+
+    isApplyingRemote = true;
+    db = Object.assign(defaultDB(), incoming, {
+      settings: Object.assign(defaultDB().settings, incoming.settings || {})
+    });
+    localStorage.setItem(LS_DB, JSON.stringify(db));
+
     if(me){
       const fresh = db.users.find(u => u.id === me.id);
-      if(!fresh || !fresh.active){ logout(); return; }
+      if(!fresh || !fresh.active){
+        isApplyingRemote = false;
+        logout();
+        return;
+      }
       me = fresh;
       renderApp();
-      toast('Synced with another window', 'info');
+    } else {
+      renderAuth();
     }
-  }catch(err){ /* ignore */ }
-});
+    isApplyingRemote = false;
+  }, (err) => {
+    console.warn('Firestore listener error:', err);
+    setSyncBadge('local');
+  });
+}
 
-/* ==========================================================================
-   BOOT
-   ========================================================================== */
 function boot(){
-  db = loadDB();
+  db = loadLocalDB();
   const theme = localStorage.getItem(LS_THEME) || 'dark';
   document.documentElement.dataset.theme = theme;
-
-  initFirebaseSync();
 
   const sid = localStorage.getItem(LS_SESSION);
   const user = sid ? db.users.find(u => u.id === sid && u.active) : null;
@@ -2628,10 +2510,9 @@ function boot(){
   }else{
     renderAuth();
   }
+  startCloudListener();
 }
 boot();
-
-})();
 </script>
 </body>
 </html>
