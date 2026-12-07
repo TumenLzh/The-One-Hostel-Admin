@@ -2,7 +2,10 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+<meta name="theme-color" content="#14131c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>The One Hostel · Crew Hub</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -43,7 +46,7 @@ html[data-theme="light"]{
   --scrim:rgba(60,52,40,.34);
   color-scheme:light;
 }
-*{box-sizing:border-box}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{
   margin:0; background:var(--bg); color:var(--text);
@@ -60,7 +63,7 @@ body{
 ::selection{background:var(--amber-soft); color:var(--text)}
 h1,h2,h3,h4{margin:0; font-weight:700; letter-spacing:-.01em}
 p{margin:0}
-button{font-family:inherit; font-size:inherit; color:inherit; cursor:pointer; border:none; background:none}
+button{font-family:inherit; font-size:inherit; color:inherit; cursor:pointer; border:none; background:none; touch-action:manipulation}
 input,select,textarea{font-family:inherit; font-size:inherit; color:inherit}
 a{color:var(--amber)}
 .ic{display:block; flex:none}
@@ -125,10 +128,10 @@ a{color:var(--amber)}
 
 .main{min-width:0; display:flex; flex-direction:column}
 .topbar{
-  position:sticky; top:0; z-index:25; display:flex; align-items:center; gap:12px;
+  position:sticky; top:0; z-index:25; display:flex; align-items:center; gap:10px;
   padding:12px 22px; border-bottom:1px solid var(--line);
   background:var(--bg);
-  background:color-mix(in srgb, var(--bg) 82%, transparent);
+  background:color-mix(in srgb, var(--bg) 86%, transparent);
   backdrop-filter:blur(16px) saturate(1.2);
 }
 .topbar h1{font-size:19px}
@@ -156,31 +159,31 @@ a{color:var(--amber)}
 .badge.soft{background:var(--surface-2); color:var(--text-2)}
 .btn{
   display:inline-flex; align-items:center; justify-content:center; gap:7px;
-  padding:9px 15px; border-radius:13px; font-weight:700; font-size:14px;
+  padding:10px 15px; border-radius:13px; font-weight:700; font-size:14px;
   background:var(--surface-2); color:var(--text); border:1px solid var(--line-2);
   transition:transform var(--t), background var(--t), box-shadow var(--t), border-color var(--t);
-  white-space:nowrap;
+  white-space:nowrap; min-height:40px;
 }
 .btn:hover{transform:translateY(-1px); box-shadow:var(--shadow-1)}
-.btn:active{transform:translateY(0) scale(.985)}
+.btn:active{transform:translateY(0) scale(.975)}
 .btn.primary{background:linear-gradient(160deg, var(--amber), color-mix(in srgb, var(--amber) 72%, var(--pink))); color:#241d12; border-color:transparent; box-shadow:0 6px 20px rgba(233,184,114,.24)}
 .btn.primary:hover{box-shadow:0 10px 26px rgba(233,184,114,.34)}
 .btn.ghost{background:transparent; border-color:var(--line-2); color:var(--text-2)}
 .btn.ghost:hover{background:var(--surface-2); color:var(--text)}
 .btn.danger{background:var(--danger-soft); color:var(--danger); border-color:transparent}
 .btn.ok{background:var(--ok-soft); color:var(--ok); border-color:transparent}
-.btn.sm{padding:6px 11px; font-size:12.5px; border-radius:10px}
+.btn.sm{padding:7px 12px; font-size:12.5px; border-radius:10px; min-height:34px}
 .btn.wide{width:100%}
 .btn:disabled{opacity:.45; cursor:not-allowed; transform:none}
-.icon-btn{display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px;
-  border-radius:11px; color:var(--muted); transition:background var(--t), color var(--t)}
-.icon-btn:hover{background:var(--surface-2); color:var(--text)}
+.icon-btn{display:inline-flex; align-items:center; justify-content:center; width:38px; height:38px;
+  border-radius:11px; color:var(--muted); transition:background var(--t), color var(--t); flex:none}
+.icon-btn:hover, .icon-btn:active{background:var(--surface-2); color:var(--text)}
 .field{display:flex; flex-direction:column; gap:6px}
 .field > span{font-size:12px; font-weight:700; color:var(--muted); letter-spacing:.03em; text-transform:uppercase}
 .field input, .field select, .field textarea{
   background:var(--surface-2); border:1px solid var(--line-2); border-radius:12px;
-  padding:10px 13px; outline:none; transition:border-color var(--t), box-shadow var(--t), background var(--t);
-  width:100%; resize:vertical;
+  padding:11px 13px; outline:none; transition:border-color var(--t), box-shadow var(--t), background var(--t);
+  width:100%; resize:vertical; min-height:44px;
 }
 .field input:focus, .field select:focus, .field textarea:focus{
   border-color:var(--amber); box-shadow:0 0 0 3px var(--amber-soft);
@@ -201,18 +204,18 @@ a{color:var(--amber)}
 .section-title .line{flex:1; height:1px; background:var(--line)}
 
 /* ---------- auth ---------- */
-.auth-wrap{min-height:100vh; display:grid; place-items:center; padding:24px}
-.auth-card{width:100%; max-width:430px; padding:30px 28px 26px; border-radius:var(--r-xl); box-shadow:var(--shadow-2)}
+.auth-wrap{min-height:100vh; min-height:100dvh; display:grid; place-items:center; padding:20px}
+.auth-card{width:100%; max-width:430px; padding:28px 24px 24px; border-radius:var(--r-xl); box-shadow:var(--shadow-2)}
 .auth-logo{display:flex; align-items:center; gap:10px; justify-content:center; margin-bottom:6px}
 .auth-sub{text-align:center; color:var(--muted); font-size:13.5px; margin-bottom:22px}
 .tabs{display:flex; gap:6px; background:var(--surface-2); padding:5px; border-radius:14px; margin-bottom:20px}
-.tab{flex:1; padding:9px; border-radius:10px; font-weight:700; font-size:13.5px; color:var(--muted); transition:all var(--t)}
+.tab{flex:1; padding:10px; border-radius:10px; font-weight:700; font-size:13.5px; color:var(--muted); transition:all var(--t)}
 .tab.active{background:var(--surface); color:var(--text); box-shadow:var(--shadow-1)}
 .auth-foot{margin-top:18px; text-align:center; font-size:12.5px; color:var(--muted)}
 .hint{padding:10px 12px; border-radius:12px; background:var(--amber-soft); color:var(--amber); font-size:12.5px; font-weight:600}
 
 /* ---------- calendar & workload ---------- */
-.cal-toolbar{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:16px}
+.cal-toolbar{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:14px}
 .week-label{font-weight:700; font-size:15px}
 .week-label small{display:block; font-weight:600; font-size:11.5px; color:var(--muted); letter-spacing:.06em; text-transform:uppercase}
 .cal{display:grid; grid-template-columns:96px repeat(7,minmax(0,1fr)); gap:9px}
@@ -225,18 +228,11 @@ a{color:var(--amber)}
 .cal-dayhead .dow{font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--muted)}
 .cal-dayhead .dnum{font-size:17px; font-weight:700; font-family:var(--font-serif)}
 .cal-dayhead.is-today .dow, .cal-dayhead.is-today .dnum{color:var(--amber)}
-.add-ev-btn{
-  position:absolute; top:4px; right:4px; width:20px; height:20px; border-radius:6px;
-  display:grid; place-items:center; background:var(--surface-2); color:var(--muted);
-  transition:all var(--t); opacity:0;
-}
-.cal-dayhead:hover .add-ev-btn{opacity:1}
-.add-ev-btn:hover{background:var(--amber); color:#241d12;}
 .evpill-wrap{display:flex; flex-direction:column; gap:3px; width:100%; margin-top:4px}
 .evpill{
-  display:flex; align-items:center; gap:4px; font-size:10.5px; font-weight:700;
-  padding:2px 6px; border-radius:7px; background:var(--lav-soft); color:var(--lav);
-  overflow:hidden; max-width:100%; transition:filter var(--t);
+  display:flex; align-items:center; gap:5px; font-size:10.5px; font-weight:700;
+  padding:3px 7px; border-radius:7px; background:var(--lav-soft); color:var(--lav);
+  overflow:hidden; max-width:100%; transition:filter var(--t); text-align:left;
 }
 .evpill:hover{filter:brightness(1.15)}
 .evpill span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
@@ -244,20 +240,21 @@ a{color:var(--amber)}
 .cal-slotlabel .slot-name{font-weight:700; font-size:13px}
 .cal-slotlabel .slot-time{font-size:10.5px; color:var(--muted); font-weight:600}
 .shift-cell{
-  display:flex; flex-direction:column; gap:6px; min-height:118px; padding:9px;
+  display:flex; flex-direction:column; gap:8px; min-height:118px; padding:11px;
   background:var(--surface); border:1px solid var(--line); border-radius:16px;
   transition:border-color var(--t), background var(--t), box-shadow var(--t);
 }
 .shift-cell.drop-hover{border-color:var(--amber); background:var(--amber-soft); box-shadow:var(--glow)}
-.shift-cell.is-off{opacity:.38; align-items:center; justify-content:center; font-size:11.5px; color:var(--muted); text-align:center; border-style:dashed}
+.shift-cell.is-off{opacity:.42; align-items:center; justify-content:center; font-size:12px; color:var(--muted); text-align:center; border-style:dashed}
 .shift-cell.is-empty{border-style:dashed}
-.shift-head{display:flex; align-items:baseline; justify-content:space-between; gap:6px; font-size:10.5px; color:var(--muted); font-weight:700; letter-spacing:.03em}
-.chips{display:flex; flex-direction:column; gap:5px}
+.shift-head{display:flex; align-items:center; justify-content:space-between; gap:6px; font-size:11px; color:var(--muted); font-weight:700; letter-spacing:.03em}
+.mobile-slot-title{display:none}
+.chips{display:flex; flex-direction:column; gap:6px}
 .chip{
-  display:flex; align-items:center; gap:7px; padding:4px 6px 4px 4px; border-radius:11px;
+  display:flex; align-items:center; gap:8px; padding:6px 8px 6px 6px; border-radius:12px;
   background:var(--surface-2); border:1px solid transparent; cursor:grab;
   transition:background var(--t), transform var(--t), border-color var(--t), box-shadow var(--t);
-  font-size:12.5px; font-weight:600; min-width:0;
+  font-size:13px; font-weight:600; min-width:0; min-height:36px;
 }
 .chip:hover{background:var(--surface-3); transform:translateX(1px)}
 .chip.role-staff{border-color:color-mix(in srgb, var(--lav) 45%, transparent)}
@@ -266,16 +263,20 @@ a{color:var(--amber)}
 .chip.dragging{opacity:.4}
 .chip-name{flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .chip-role{font-size:10px; color:var(--amber)}
-.chip-x{width:18px; height:18px; display:grid; place-items:center; border-radius:6px; color:var(--muted); opacity:0; transition:all var(--t); flex:none}
+.chip-x{width:24px; height:24px; display:grid; place-items:center; border-radius:7px; color:var(--muted); opacity:0; transition:all var(--t); flex:none}
 .chip:hover .chip-x{opacity:1}
-.chip-x:hover{background:var(--danger-soft); color:var(--danger)}
+.chip-x:hover, .chip-x:active{background:var(--danger-soft); color:var(--danger)}
+@media (hover: none){
+  .chip-x{opacity:1; background:var(--surface-3)}
+  .chip{cursor:pointer}
+}
 .cell-add{
   margin-top:auto; display:flex; align-items:center; justify-content:center; gap:5px;
-  font-size:11.5px; font-weight:700; color:var(--muted); padding:5px; border-radius:9px;
-  border:1px dashed var(--line-2); transition:all var(--t);
+  font-size:12px; font-weight:700; color:var(--muted); padding:8px; border-radius:10px;
+  border:1px dashed var(--line-2); transition:all var(--t); min-height:36px;
 }
-.cell-add:hover{color:var(--amber); border-color:var(--amber); background:var(--amber-soft)}
-.cell-open{font-size:11.5px; color:var(--muted); font-style:italic; padding:2px 2px}
+.cell-add:hover, .cell-add:active{color:var(--amber); border-color:var(--amber); background:var(--amber-soft)}
+.cell-open{font-size:12px; color:var(--muted); font-style:italic; padding:2px}
 
 /* ---------- day off ---------- */
 .cal-dayhead.is-off{background:var(--lav-soft); border-color:color-mix(in srgb, var(--lav) 55%, transparent)}
@@ -291,25 +292,25 @@ a{color:var(--amber)}
 .day-pill.off:not(.active) .dp-dow, .day-pill.off:not(.active) .dp-num{color:var(--lav)}
 
 /* mobile calendar */
-.day-pills{display:flex; gap:6px; overflow-x:auto; padding-bottom:8px; margin-bottom:14px; scrollbar-width:none}
+.day-pills{display:flex; gap:7px; overflow-x:auto; padding-bottom:8px; margin-bottom:12px; scrollbar-width:none; -webkit-overflow-scrolling:touch}
 .day-pills::-webkit-scrollbar{display:none}
 .day-pill{
-  flex:none; display:flex; flex-direction:column; align-items:center; gap:1px; padding:8px 14px;
-  border-radius:14px; background:var(--surface); border:1px solid var(--line); min-width:56px;
+  flex:1 0 auto; display:flex; flex-direction:column; align-items:center; gap:2px; padding:10px 12px;
+  border-radius:14px; background:var(--surface); border:1px solid var(--line); min-width:52px;
   transition:all var(--t);
 }
 .day-pill .dp-dow{font-size:10px; font-weight:700; letter-spacing:.09em; color:var(--muted); text-transform:uppercase}
-.day-pill .dp-num{font-size:15px; font-weight:700; font-family:var(--font-serif)}
+.day-pill .dp-num{font-size:16px; font-weight:700; font-family:var(--font-serif)}
 .day-pill.active{background:var(--amber-soft); border-color:var(--amber); box-shadow:var(--glow)}
 .day-pill.active .dp-dow, .day-pill.active .dp-num{color:var(--amber)}
 .day-pill.today:not(.active){border-color:var(--line-2)}
 .mobile-slots{display:flex; flex-direction:column; gap:12px}
 .mobile-slots .shift-cell{min-height:auto}
 .move-banner{
-  position:fixed; left:50%; transform:translateX(-50%); bottom:92px; z-index:120;
-  display:flex; align-items:center; gap:10px; padding:10px 14px; border-radius:999px;
+  position:fixed; left:50%; transform:translateX(-50%); bottom:calc(78px + env(safe-area-inset-bottom)); z-index:120;
+  display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 16px; border-radius:999px;
   background:var(--surface-2); border:1px solid var(--amber); box-shadow:var(--shadow-2), var(--glow);
-  font-size:13px; font-weight:700; max-width:92vw;
+  font-size:13px; font-weight:700; width:max-content; max-width:92vw;
 }
 @media (min-width:901px){ .move-banner{bottom:28px} }
 
@@ -318,7 +319,7 @@ a{color:var(--amber)}
 .roster-head{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
 .roster-card h3{font-size:16px}
 .roster-meta{display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:12px; color:var(--muted); font-weight:600}
-.roster-actions{display:flex; gap:6px; flex-wrap:wrap; margin-top:auto; border-top:1px solid var(--line); padding-top:10px}
+.roster-actions{display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; border-top:1px solid var(--line); padding-top:10px}
 .cat{background:var(--surface-2); color:var(--text-2)}
 .cat.music{background:var(--lav-soft); color:var(--lav)}
 .cat.social{background:var(--pink-soft); color:var(--pink)}
@@ -338,7 +339,7 @@ a{color:var(--amber)}
 .pin-link{font-size:12.5px; word-break:break-all}
 .pin-foot{display:flex; align-items:center; gap:8px; flex-wrap:wrap; border-top:1px solid var(--line); padding-top:10px}
 .history{border-top:1px dashed var(--line); padding-top:8px; margin-top:2px}
-.history summary{cursor:pointer; font-size:12px; font-weight:700; color:var(--muted); list-style:none}
+.history summary{cursor:pointer; font-size:12px; font-weight:700; color:var(--muted); list-style:none; padding:4px 0}
 .history summary::-webkit-details-marker{display:none}
 .history summary::before{content:'▸ '; transition:transform var(--t)}
 .history[open] summary::before{content:'▾ '}
@@ -346,24 +347,25 @@ a{color:var(--amber)}
 .hist-item b{color:var(--text-2)}
 
 /* ---------- people ---------- */
-.person-card{padding:14px; display:flex; align-items:center; gap:12px}
-.person-card .p-name{font-weight:700; font-size:14.5px}
+.person-card{padding:14px; display:flex; align-items:center; gap:10px}
+.person-card .p-name{font-weight:700; font-size:14.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .person-card .p-meta{font-size:12px; color:var(--muted)}
 
 /* ---------- profile ---------- */
-.profile-head{display:flex; align-items:center; gap:18px; padding:22px; flex-wrap:wrap}
-.profile-head .p-big{width:78px; height:78px; font-size:30px}
+.profile-head{display:flex; align-items:center; gap:16px; padding:20px; flex-wrap:wrap}
+.profile-head .p-big{width:76px; height:76px; font-size:28px}
 .avail-grid{display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:7px}
 .avail-cell{
-  display:flex; flex-direction:column; align-items:center; gap:5px; padding:8px 4px;
+  display:flex; flex-direction:column; align-items:center; gap:6px; padding:10px 4px;
   border-radius:12px; border:1px solid var(--line); background:var(--surface-2); transition:all var(--t);
+  min-height:58px;
 }
 .avail-cell .ac-day{font-size:10px; font-weight:700; color:var(--muted); letter-spacing:.08em; text-transform:uppercase}
-.avail-dot{width:22px; height:22px; border-radius:8px; background:var(--surface-3); border:1px solid var(--line-2); transition:all var(--t); display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--text); font-weight:bold;}
+.avail-dot{width:24px; height:24px; border-radius:8px; background:var(--surface-3); border:1px solid var(--line-2); transition:all var(--t); display:flex; align-items:center; justify-content:center; font-size:12px; color:var(--text); font-weight:bold;}
 .avail-cell.on .avail-dot{background:var(--amber); border-color:var(--amber); box-shadow:var(--glow); color:#241d12;}
 .avail-cell:hover{border-color:var(--line-2)}
 .avail-legend{display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-top:10px}
-.list-row{display:flex; align-items:center; gap:11px; padding:10px 0; border-bottom:1px solid var(--line); font-size:13.5px}
+.list-row{display:flex; align-items:center; gap:11px; padding:11px 0; border-bottom:1px solid var(--line); font-size:13.5px}
 .list-row:last-child{border-bottom:none}
 .list-row .lr-main{flex:1; min-width:0}
 .list-row .lr-sub{font-size:11.5px; color:var(--muted)}
@@ -375,28 +377,28 @@ a{color:var(--amber)}
   display:grid; place-items:center; padding:18px; z-index:300; animation:fade .18s var(--t);
 }
 .modal{
-  width:100%; max-width:520px; max-height:88vh; display:flex; flex-direction:column;
+  width:100%; max-width:520px; max-height:88vh; max-height:88dvh; display:flex; flex-direction:column;
   border-radius:var(--r-xl); box-shadow:var(--shadow-2); animation:pop .22s cubic-bezier(.2,.9,.3,1.2);
   background:var(--surface); border:1px solid var(--line-2);
 }
 .modal.wide-modal{max-width:860px}
 .modal-head{display:flex; align-items:center; gap:10px; padding:16px 18px; border-bottom:1px solid var(--line)}
 .modal-head h3{font-size:16px; flex:1}
-.modal-body{padding:16px 18px; overflow-y:auto; display:flex; flex-direction:column; gap:13px}
-.modal-foot{padding:14px 18px; border-top:1px solid var(--line); display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap}
-.pick-list{display:flex; flex-direction:column; gap:5px; max-height:320px; overflow-y:auto; margin:-4px}
-.pick{display:flex; align-items:center; gap:10px; padding:7px 10px; border-radius:12px; cursor:pointer; transition:background var(--t)}
-.pick:hover{background:var(--surface-2)}
-.pick input{accent-color:var(--amber); width:16px; height:16px}
-.pick-name{flex:1; font-weight:600; font-size:13.5px}
+.modal-body{padding:16px 18px; overflow-y:auto; -webkit-overflow-scrolling:touch; display:flex; flex-direction:column; gap:13px}
+.modal-foot{padding:14px 18px calc(14px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap}
+.pick-list{display:flex; flex-direction:column; gap:6px; max-height:320px; overflow-y:auto; margin:-4px}
+.pick{display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:12px; cursor:pointer; transition:background var(--t); min-height:46px}
+.pick:hover, .pick:active{background:var(--surface-2)}
+.pick input{accent-color:var(--amber); width:18px; height:18px; flex:none}
+.pick-name{flex:1; font-weight:600; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .avail-mark{font-size:10px; color:var(--sage); font-weight:700; background:var(--sage-soft); padding:2px 6px; border-radius:6px}
 
 /* ---------- toasts ---------- */
-#toasts{position:fixed; left:50%; bottom:24px; transform:translateX(-50%); display:flex; flex-direction:column; gap:8px; z-index:400; pointer-events:none; align-items:center}
+#toasts{position:fixed; left:50%; bottom:24px; transform:translateX(-50%); display:flex; flex-direction:column; gap:8px; z-index:400; pointer-events:none; align-items:center; width:max-content; max-width:90vw}
 .toast{
   background:var(--surface-2); color:var(--text); border:1px solid var(--line-2);
   padding:10px 18px; border-radius:999px; box-shadow:var(--shadow-2);
-  font-weight:700; font-size:13.5px; animation:pop .24s cubic-bezier(.2,.9,.3,1.2) both; max-width:88vw;
+  font-weight:700; font-size:13.5px; animation:pop .24s cubic-bezier(.2,.9,.3,1.2) both; text-align:center;
 }
 .toast.ok{border-color:var(--ok); color:var(--ok)}
 .toast.error{border-color:var(--danger); color:var(--danger)}
@@ -406,35 +408,52 @@ a{color:var(--amber)}
 .bottomnav{
   display:none; position:fixed; left:0; right:0; bottom:0; z-index:80;
   background:var(--bg-2); border-top:1px solid var(--line);
-  padding:6px 4px calc(6px + env(safe-area-inset-bottom));
-  box-shadow:0 -8px 30px rgba(0,0,0,.22);
+  padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+  box-shadow:0 -8px 30px rgba(0,0,0,.25);
+  overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch;
+  gap:2px;
 }
+.bottomnav::-webkit-scrollbar{display:none}
 .bn-item{
-  flex:1 0 auto; min-width:54px; display:flex; flex-direction:column; align-items:center; gap:2px;
-  padding:5px 3px; border-radius:12px; color:var(--muted); font-size:9.5px; font-weight:700; letter-spacing:.02em;
+  flex:1 0 auto; min-width:54px; display:flex; flex-direction:column; align-items:center; gap:3px;
+  padding:6px 4px; border-radius:12px; color:var(--muted); font-size:10px; font-weight:700; letter-spacing:.02em;
   transition:color var(--t), background var(--t);
 }
 .bn-item.active{color:var(--amber); background:var(--amber-soft)}
-.bn-item .ic{width:19px; height:19px}
+.bn-item .ic{width:20px; height:20px}
 
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @keyframes pop{from{opacity:0; transform:translateY(6px) scale(.98)}to{opacity:1; transform:none}}
+@keyframes sheetUp{from{opacity:0; transform:translateY(100%)}to{opacity:1; transform:translateY(0)}}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 .floaty{animation:float 5s ease-in-out infinite}
 
 @media (max-width:900px){
+  /* Prevent iOS auto-zoom on input focus */
+  input, select, textarea { font-size: 16px !important; }
   .app{grid-template-columns:1fr}
   .sidebar{display:none}
   .bottomnav{display:flex}
-  .view{padding:16px 13px 104px}
-  .topbar{padding:10px 14px}
-  .topbar h1{font-size:17px}
+  .view{padding:14px 13px calc(94px + env(safe-area-inset-bottom))}
+  .topbar{padding:10px 12px; gap:6px}
+  .topbar h1{font-size:16.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
   .brand-mobile{display:flex}
-  #toasts{bottom:86px}
+  .mobile-only-btn{display:inline-flex}
+  #toasts{bottom:calc(78px + env(safe-area-inset-bottom))}
   .cal{display:none}
+  .mobile-slot-title{display:flex; flex-direction:column}
+  .mobile-slot-title .mst-name{font-size:14px; font-weight:700; color:var(--text)}
+  .mobile-slot-title .mst-time{font-size:11px; color:var(--muted); font-weight:600}
   .avail-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  /* Bottom sheet modal on mobile */
+  .modal-backdrop{padding:0; align-items:end}
+  .modal{max-width:100%; max-height:92dvh; border-radius:24px 24px 0 0; border-bottom:none; animation:sheetUp .25s cubic-bezier(.2,.9,.3,1)}
+  .modal-foot .btn{flex:1}
+  .person-card{flex-wrap:wrap}
 }
-@media (min-width:901px){ .brand-mobile{display:none} }
+@media (min-width:901px){
+  .brand-mobile, .mobile-only-btn{display:none}
+}
 </style>
 </head>
 <body>
@@ -692,7 +711,6 @@ function commit(auditMsg){
   saveDB(true);
 }
 
-/* Kept for internal state tracking only — no UI element renders it anymore. */
 function setSyncBadge(state){
   syncState = state;
 }
@@ -766,8 +784,10 @@ function openModal(title, bodyHTML, buttons = [], onMount, wide = false){
     if(e.target.classList.contains('modal-backdrop')) close();
   });
   if(onMount) onMount(root, close);
-  const firstInput = $('input, textarea, select', root);
-  if(firstInput) setTimeout(() => firstInput.focus(), 60);
+  if(!ui.isMobile){
+    const firstInput = $('input, textarea, select', root);
+    if(firstInput) setTimeout(() => firstInput.focus(), 60);
+  }
   return { close, root };
 }
 
@@ -795,7 +815,7 @@ function loginForm(){
   return `
   <form data-form="login" class="stack">
     <label class="field"><span>Username</span>
-      <input name="username" autocomplete="username" required placeholder="e.g. ana"></label>
+      <input name="username" autocomplete="username" autocapitalize="none" required placeholder="e.g. ana"></label>
     <label class="field"><span>Password</span>
       <input type="password" name="password" autocomplete="current-password" required placeholder="••••••••"></label>
     <button class="btn primary wide" type="submit">Sign in</button>
@@ -807,7 +827,7 @@ function registerForm(){
     <label class="field"><span>Display name</span>
       <input name="displayName" required maxlength="40" placeholder="Ana Ruiz"></label>
     <label class="field"><span>Username</span>
-      <input name="username" required maxlength="24" pattern="[a-zA-Z0-9_.-]{3,24}" placeholder="ana"></label>
+      <input name="username" autocapitalize="none" required maxlength="24" pattern="[a-zA-Z0-9_.-]{3,24}" placeholder="ana"></label>
     <label class="field"><span>Password</span>
       <input type="password" name="password" required minlength="6" placeholder="At least 6 characters"></label>
     <label class="field"><span>Role</span>
@@ -948,7 +968,7 @@ function renderNav(){
 
   $('#bottomNav').innerHTML = items.map(n => `
     <button class="bn-item ${ui.view === n.id ? 'active' : ''}" data-act="nav" data-view="${n.id}">
-      ${icon(n.icon, 19)}<span>${n.label.split(' ')[0]}</span>
+      ${icon(n.icon, 20)}<span>${n.label.split(' ')[0]}</span>
     </button>`).join('');
 
   $('#sideFoot').innerHTML = `
@@ -964,6 +984,8 @@ function renderNav(){
 function renderTopbar(){
   const title = (NAV.find(n => n.id === ui.view) || NAV[0]).label;
   const theme = document.documentElement.dataset.theme;
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if(metaTheme) metaTheme.content = theme === 'dark' ? '#14131c' : '#f7f4ee';
   $('#topbar').innerHTML = `
     <div class="brand-mobile row" style="gap:8px">
       <div class="the-logo mobile-logo-custom">
@@ -980,7 +1002,8 @@ function renderTopbar(){
     <h1 class="serif">${title}</h1>
     <div class="spacer"></div>
     <button class="icon-btn" data-act="theme" title="Toggle theme">${icon(theme === 'dark' ? 'sun' : 'moon', 19)}</button>
-    <button class="icon-btn" data-act="nav" data-view="profile" title="My profile">${avatarHTML(me, 30)}</button>`;
+    <button class="icon-btn" data-act="nav" data-view="profile" title="My profile">${avatarHTML(me, 30)}</button>
+    <button class="icon-btn mobile-only-btn" data-act="logout" title="Sign out">${icon('logout', 19)}</button>`;
 }
 function renderView(){
   const map = {
@@ -1003,7 +1026,7 @@ function injectMoveBanner(){
   document.querySelectorAll('.move-banner').forEach(b => b.remove());
   const banner = document.createElement('div');
   banner.className = 'move-banner';
-  banner.innerHTML = `Moving <b>${esc(u.displayName)}</b> — tap a shift, or
+  banner.innerHTML = `<span>Moving <b>${esc(u.displayName)}</b></span>
     <button class="btn sm ghost" data-act="cancel-move">Cancel</button>`;
   document.body.appendChild(banner);
 }
@@ -1043,15 +1066,15 @@ function viewDashboard(){
   const noCrewYet = db.users.length <= 1;
 
   return `
-  <div class="stack" style="gap:18px">
+  <div class="stack" style="gap:16px">
     <section class="card pad" style="background:linear-gradient(140deg, var(--surface), var(--surface-2)); border-color:var(--line-2)">
-      <div class="row wrap" style="gap:16px">
-        <div style="flex:1;min-width:220px">
+      <div class="row wrap" style="gap:14px">
+        <div style="flex:1;min-width:200px">
           <div class="tiny muted" style="letter-spacing:.12em;text-transform:uppercase;font-weight:700">${fmtLong(now)}</div>
-          <h2 class="serif" style="font-size:26px;margin:6px 0 4px">${greet}, ${esc(me.displayName.split(' ')[0])} 🌙</h2>
+          <h2 class="serif" style="font-size:24px;margin:6px 0 4px">${greet}, ${esc(me.displayName.split(' ')[0])} 🌙</h2>
           <p class="muted small">${tonight.some(t => t.people.length) ? 'The bar is warming up — here is who is on tonight.' : 'A quiet night at The One. Perfect for a slow coffee.'}</p>
         </div>
-        <div class="floaty" style="font-size:44px;opacity:.85">☕</div>
+        <div class="floaty" style="font-size:40px;opacity:.85">☕</div>
       </div>
     </section>
 
@@ -1078,8 +1101,8 @@ function viewDashboard(){
             </div>
             <div class="avatars-stack">
               ${t.people.length
-                ? t.people.slice(0, 4).map(u => avatarHTML(u, 26)).join('') +
-                  (t.people.length > 4 ? `<span class="avatar" style="width:26px;height:26px;background:var(--surface-3);font-size:10px">+${t.people.length - 4}</span>` : '')
+                ? t.people.slice(0, 4).map(u => avatarHTML(u, 28)).join('') +
+                  (t.people.length > 4 ? `<span class="avatar" style="width:28px;height:28px;background:var(--surface-3);font-size:10px">+${t.people.length - 4}</span>` : '')
                 : `<span class="badge soft">Open</span>`}
             </div>
           </div>`).join('') : `<div class="empty"><span class="em">🌜</span>No shifts scheduled today.</div>`}
@@ -1152,18 +1175,25 @@ function shiftCellHTML(weekKey, day, slot){
     <div class="chip role-${u.role} ${ui.move && ui.move.shiftId === a.id ? 'selected' : ''}"
          ${can('calendar.manage') ? 'draggable="true"' : ''}
          data-chip="${a.id}" title="${esc(u.displayName)} · ${ROLES[u.role].label}">
-      ${avatarHTML(u, 22)}
+      ${avatarHTML(u, 24)}
       <span class="chip-name">${esc(u.displayName)}</span>
       ${u.role !== 'volunteer' ? `<span class="chip-role">${u.role === 'admin' ? '★' : '✦'}</span>` : ''}
-      ${can('calendar.manage') ? `<button class="chip-x" data-act="unassign" data-id="${a.id}" title="Remove">${icon('x', 11)}</button>` : ''}
+      ${can('calendar.manage') ? `<button class="chip-x" data-act="unassign" data-id="${a.id}" title="Remove">${icon('x', 13)}</button>` : ''}
     </div>`).join('');
 
   return `
   <div class="shift-cell ${people.length ? '' : 'is-empty'}" data-drop data-day="${day}" data-slot="${slot.id}">
-    <div class="shift-head"><span>${people.length} on</span><span>${people.length ? '' : 'open'}</span></div>
+    <div class="shift-head">
+      <div class="mobile-slot-title">
+        <span class="mst-name">${slot.name}</span>
+        <span class="mst-time">${slot.time}</span>
+      </div>
+      <span>${people.length} on</span>
+      <span>${people.length ? '' : 'open'}</span>
+    </div>
     <div class="chips">${chips}</div>
     ${!people.length ? `<div class="cell-open">No one yet</div>` : ''}
-    ${can('calendar.manage') ? `<button class="cell-add" data-act="assign-open" data-day="${day}" data-slot="${slot.id}">${icon('plus', 13)} Add</button>` : ''}
+    ${can('calendar.manage') ? `<button class="cell-add" data-act="assign-open" data-day="${day}" data-slot="${slot.id}">${icon('plus', 14)} Add</button>` : ''}
   </div>`;
 }
 
@@ -1181,15 +1211,18 @@ function viewCalendar(){
 
   const toolbar = `
     <div class="cal-toolbar">
-      <button class="icon-btn" data-act="week-prev" title="Previous week">${icon('chevL', 18)}</button>
-      <div class="week-label">${fmtShort(days[0])} – ${fmtShort(days[6])}, ${days[6].getFullYear()}
-        <small>${label}</small></div>
-      <button class="icon-btn" data-act="week-next" title="Next week">${icon('chevR', 18)}</button>
-      <button class="btn sm ghost" data-act="week-today">Today</button>
-      <div class="spacer"></div>
+      <div class="row" style="gap:6px;flex:1;min-width:210px">
+        <button class="icon-btn" data-act="week-prev" title="Previous week">${icon('chevL', 18)}</button>
+        <div class="week-label" style="flex:1">${fmtShort(days[0])} – ${fmtShort(days[6])}, ${days[6].getFullYear()}
+          <small>${label}</small></div>
+        <button class="icon-btn" data-act="week-next" title="Next week">${icon('chevR', 18)}</button>
+        <button class="btn sm ghost" data-act="week-today">Today</button>
+      </div>
       ${can('calendar.manage') ? `
-        <button class="btn sm ghost" data-act="auto-roster-week" title="Fill calendar from Event Roster">${icon('star', 15)} Auto-Roster</button>
-        <button class="btn sm primary" data-act="auto-schedule-shifts">${icon('wand', 15)} Auto-Fill Shifts</button>
+        <div class="row" style="gap:8px;${ui.isMobile ? 'width:100%' : ''}">
+          <button class="btn sm ghost" style="${ui.isMobile ? 'flex:1' : ''}" data-act="auto-roster-week" title="Fill calendar from Event Roster">${icon('star', 15)} Auto-Roster</button>
+          <button class="btn sm primary" style="${ui.isMobile ? 'flex:1' : ''}" data-act="auto-schedule-shifts">${icon('wand', 15)} Auto-Fill</button>
+        </div>
       ` : ''}
     </div>`;
 
@@ -1247,12 +1280,12 @@ function viewCalendar(){
     <div class="day-pills">${pills}</div>
     <div class="row wrap" style="margin-bottom:12px;gap:8px">
       ${can('calendar.manage') ? `
-        <button class="btn sm primary" style="flex:1" data-act="schedule-event-day" data-date="${dayIso}">${icon('plus', 14)} Add Event</button>
-        <button class="btn sm ${dayOff ? 'ok' : 'ghost'}" data-act="toggle-day-off" data-date="${dayIso}">${icon(dayOff ? 'sun' : 'moon', 14)} ${dayOff ? 'Reopen' : 'Day off'}</button>` : ''}
+        <button class="btn sm primary" style="flex:1" data-act="schedule-event-day" data-date="${dayIso}">${icon('plus', 15)} Add Event</button>
+        <button class="btn sm ${dayOff ? 'ok' : 'ghost'}" data-act="toggle-day-off" data-date="${dayIso}">${icon(dayOff ? 'sun' : 'moon', 15)} ${dayOff ? 'Reopen' : 'Day off'}</button>` : ''}
     </div>
-    ${dayEvents.length ? `<div class="stack" style="gap:6px;margin-bottom:12px">
-      ${dayEvents.map(e => `<button class="evpill" style="padding:8px 12px;font-size:12.5px;border-radius:12px" data-act="view-scheduled-event" data-id="${e.id}">
-        ${icon('star', 12)}<span>${esc(e.title)} · ${esc(e.start)}–${esc(e.end)}</span></button>`).join('')}
+    ${dayEvents.length ? `<div class="stack" style="gap:8px;margin-bottom:12px">
+      ${dayEvents.map(e => `<button class="evpill" style="padding:10px 14px;font-size:13px;border-radius:12px;min-height:42px" data-act="view-scheduled-event" data-id="${e.id}">
+        ${icon('star', 14)}<span>${esc(e.title)} · ${esc(e.start)}–${esc(e.end)}</span></button>`).join('')}
     </div>` : ''}
     ${dayOff
       ? `<div class="card pad" style="text-align:center;color:var(--lav);padding:28px 16px">
@@ -1356,7 +1389,7 @@ function openAssignModal(weekKey, day, slotId){
       const available = (u.availability || []).includes(day + '-' + slotId);
       return `<label class="pick">
         <input type="checkbox" name="user" value="${u.id}">
-        ${avatarHTML(u, 30)}
+        ${avatarHTML(u, 32)}
         <span class="pick-name">${esc(u.displayName)}</span>
         ${available ? `<span class="avail-mark">free</span>` : ''}
         <span class="badge ${ROLES[u.role].badge}">${ROLES[u.role].label}</span>
@@ -1430,7 +1463,7 @@ function viewRoster(){
       : `<div class="card"><div class="empty">
            <span class="em">🎺</span>
            No templates yet. Add your first recurring event.
-           ${can('events.create') ? `<div class="row" style="margin-top:12px;gap:8px">
+           ${can('events.create') ? `<div class="row wrap" style="margin-top:12px;gap:8px;justify-content:center">
              <button class="btn sm primary" data-act="new-template">Create Template</button>
              <button class="btn sm ghost" data-act="load-default-roster">Load Default Roster</button>
            </div>` : ''}
@@ -1615,7 +1648,7 @@ function viewScheduledEventModal(eventId){
     <div class="section-title" style="margin-top:16px"><h2>Assigned Crew (${assignees.length}/${e.headcount})</h2><div class="line"></div></div>
     ${assignees.length ? assignees.map(u => `
       <div class="list-row">
-        ${avatarHTML(u, 28)}
+        ${avatarHTML(u, 30)}
         <div class="lr-main"><div style="font-weight:700">${esc(u.displayName)}</div></div>
         <span class="badge ${ROLES[u.role].badge}">${ROLES[u.role].label}</span>
       </div>`).join('') : `<p class="tiny muted" style="font-style:italic">No crew assigned yet.</p>`}`;
@@ -1648,7 +1681,7 @@ function openEventAssignModal(eventId){
     <div class="pick-list">${cands.map(u => `
       <label class="pick">
         <input type="checkbox" name="user" value="${u.id}" ${assigned.has(u.id) ? 'checked' : ''}>
-        ${avatarHTML(u, 30)}
+        ${avatarHTML(u, 32)}
         <span class="pick-name">${esc(u.displayName)}</span>
         <span class="badge ${ROLES[u.role].badge}">${ROLES[u.role].label}</span>
       </label>`).join('')}</div>`;
@@ -1789,15 +1822,17 @@ function viewPeople(){
         return `
         <div class="card person-card hoverable">
           ${avatarHTML(u, 44)}
-          <div style="flex:1;min-width:0">
+          <div style="flex:1;min-width:120px">
             <div class="p-name">${esc(u.displayName)} ${u.active ? '' : '<span class="badge soft">inactive</span>'}</div>
             <div class="p-meta">@${esc(u.username)} · ${upcoming} shift${upcoming === 1 ? '' : 's'}</div>
           </div>
           <span class="badge ${ROLES[u.role].badge}">${ROLES[u.role].label}</span>
-          <button class="icon-btn" data-act="view-profile" data-id="${u.id}" title="View profile">${icon('user', 17)}</button>
-          ${can('people.manage') ? `
-            <button class="icon-btn" data-act="person-edit" data-id="${u.id}" title="Edit">${icon('edit', 16)}</button>
-            <button class="icon-btn" data-act="person-delete" data-id="${u.id}" title="Remove person">${icon('trash', 16)}</button>` : ''}
+          <div class="row" style="gap:2px;margin-left:auto">
+            <button class="icon-btn" data-act="view-profile" data-id="${u.id}" title="View profile">${icon('user', 17)}</button>
+            ${can('people.manage') ? `
+              <button class="icon-btn" data-act="person-edit" data-id="${u.id}" title="Edit">${icon('edit', 16)}</button>
+              <button class="icon-btn" data-act="person-delete" data-id="${u.id}" title="Remove person">${icon('trash', 16)}</button>` : ''}
+          </div>
         </div>`;
       }).join('')}
     </div>
@@ -1810,7 +1845,7 @@ function openPersonModal(userId){
     <label class="field"><span>Display name</span>
       <input name="displayName" required maxlength="40" value="${u ? esc(u.displayName) : ''}" placeholder="Ana Ruiz"></label>
     <label class="field"><span>Username</span>
-      <input name="username" required maxlength="24" pattern="[a-zA-Z0-9_.-]{3,24}" value="${u ? esc(u.username) : ''}" placeholder="ana" ${u ? 'readonly' : ''}></label>
+      <input name="username" autocapitalize="none" required maxlength="24" pattern="[a-zA-Z0-9_.-]{3,24}" value="${u ? esc(u.username) : ''}" placeholder="ana" ${u ? 'readonly' : ''}></label>
     ${u ? '' : `<label class="field"><span>Temporary password</span>
       <input name="password" required minlength="6" value="welcome123" placeholder="At least 6 characters"></label>`}
     <label class="field"><span>Role</span>
@@ -1906,13 +1941,13 @@ function viewProfile(){
   <div class="stack" style="gap:16px">
     <section class="card profile-head">
       <div style="position:relative">
-        ${avatarHTML(u, 78, 'p-big')}
+        ${avatarHTML(u, 76, 'p-big')}
         <label class="icon-btn" style="position:absolute;bottom:-4px;right:-4px;background:var(--surface-2);border:1px solid var(--line-2);cursor:pointer" title="Change photo">
-          ${icon('edit', 14)}
+          ${icon('edit', 15)}
           <input type="file" accept="image/*" data-avatar-input hidden>
         </label>
       </div>
-      <div style="flex:1;min-width:200px">
+      <div style="flex:1;min-width:180px">
         <h2 class="serif" style="font-size:22px">${esc(u.displayName)}</h2>
         <div class="row wrap" style="gap:8px;margin-top:5px">
           <span class="badge ${ROLES[u.role].badge}">${ROLES[u.role].label}</span>
@@ -2329,6 +2364,7 @@ document.addEventListener('click', e => {
         ui.move = null;
         document.querySelectorAll('.move-banner').forEach(b => b.remove());
         renderNav(); renderTopbar(); renderView();
+        window.scrollTo({ top: 0, behavior: 'instant' });
         return;
       case 'logout':
         logout();
@@ -2418,6 +2454,12 @@ document.addEventListener('click', e => {
   const chip = e.target.closest('[data-chip]');
   if(chip && can('calendar.manage')){
     const id = chip.dataset.chip;
+    if(ui.move && ui.move.shiftId === id){
+      ui.move = null;
+      document.querySelectorAll('.move-banner').forEach(b => b.remove());
+      renderView();
+      return;
+    }
     if(ui.move && ui.move.shiftId !== id){ swapShifts(ui.move.shiftId, id); return; }
     ui.move = { shiftId: id };
     renderView();
