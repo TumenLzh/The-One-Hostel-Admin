@@ -138,7 +138,7 @@ a{color:var(--amber)}
 }
 .topbar h1{font-size:19px; transition:color var(--theme-t)}
 .view{padding:22px 22px 90px; width:100%; max-width:1240px; margin:0 auto; flex:1}
-.view-enter{animation:tabIn .24s cubic-bezier(.22,1,.36,1) both}
+.tab-enter{animation:tabGlide .24s cubic-bezier(.22,1,.36,1) both}
 
 /* ---------- atoms ---------- */
 .card{
@@ -208,7 +208,7 @@ a{color:var(--amber)}
 
 /* ---------- auth ---------- */
 .auth-wrap{min-height:100vh; min-height:100dvh; display:grid; place-items:center; padding:20px}
-.auth-card{width:100%; max-width:430px; padding:28px 24px 24px; border-radius:var(--r-xl); box-shadow:var(--shadow-2); animation:tabIn .26s cubic-bezier(.22,1,.36,1) both}
+.auth-card{width:100%; max-width:430px; padding:28px 24px 24px; border-radius:var(--r-xl); box-shadow:var(--shadow-2); animation:tabGlide .26s cubic-bezier(.22,1,.36,1) both}
 .auth-logo{display:flex; align-items:center; gap:10px; justify-content:center; margin-bottom:6px}
 .auth-sub{text-align:center; color:var(--muted); font-size:13.5px; margin-bottom:22px}
 .tabs{display:flex; gap:6px; background-color:var(--surface-2); padding:5px; border-radius:14px; margin-bottom:20px; transition:background-color var(--theme-t)}
@@ -430,10 +430,8 @@ a{color:var(--amber)}
 
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @keyframes pop{from{opacity:0; transform:translateY(6px) scale(.985)}to{opacity:1; transform:none}}
-@keyframes tabIn{from{opacity:0; transform:translateY(7px)}to{opacity:1; transform:none}}
+@keyframes tabGlide{from{opacity:0; transform:translateY(7px)}to{opacity:1; transform:none}}
 @keyframes sheetUp{from{opacity:0; transform:translateY(100%)}to{opacity:1; transform:translateY(0)}}
-@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-.floaty{animation:float 5.5s ease-in-out infinite}
 
 @media (prefers-reduced-motion: reduce){
   *, *::before, *::after{
@@ -587,10 +585,10 @@ function relTime(ts){
   return Math.round(h/24) + 'd ago';
 }
 function greetingForHour(hour){
-  if(hour < 5)  return { text: 'Still up',         emoji: '🌙', badge: '☕' };
-  if(hour < 12) return { text: 'Good morning',   emoji: '☕', badge: '☕' };
-  if(hour < 18) return { text: 'Good afternoon', emoji: '☀️', badge: '☀️' };
-  return              { text: 'Good evening',   emoji: '🌆', badge: '🌙' };
+  if(hour < 5)  return { text: 'Still up',         emoji: '🌙' };
+  if(hour < 12) return { text: 'Good morning',   emoji: '☕' };
+  if(hour < 18) return { text: 'Good afternoon', emoji: '☀️' };
+  return              { text: 'Good evening',   emoji: '🌆' };
 }
 
 async function sha256(str){
@@ -907,7 +905,7 @@ async function handleLogin(form){
   ui.view = 'dashboard';
   renderApp(true);
   const g = greetingForHour(new Date().getHours());
-  toast(`Welcome back, ${user.displayName.split(' ')[0]} ${g.badge}`, 'ok');
+  toast(`Welcome back, ${user.displayName.split(' ')[0]} ${g.emoji}`, 'ok');
 }
 
 async function handleRegister(form){
@@ -973,13 +971,13 @@ const NAV = [
 ];
 function navItems(){ return NAV.filter(n => !n.adminOnly || (me && me.role === 'admin')); }
 
-function renderApp(animateView = false){
+function renderApp(animateTab = false){
   if(!me){ renderAuth(); return; }
   $('#authRoot').hidden = true;
   $('#appRoot').hidden = false;
   renderNav();
   renderTopbar();
-  renderView(animateView);
+  renderView(animateTab);
 }
 function renderNav(){
   const items = navItems();
@@ -1027,7 +1025,7 @@ function renderTopbar(){
     <button class="icon-btn" data-act="nav" data-view="profile" title="My profile">${avatarHTML(me, 30)}</button>
     <button class="icon-btn mobile-only-btn" data-act="logout" title="Sign out">${icon('logout', 19)}</button>`;
 }
-function renderView(animateView = false){
+function renderView(animateTab = false){
   const map = {
     dashboard: viewDashboard,
     calendar:  viewCalendar,
@@ -1040,10 +1038,10 @@ function renderView(animateView = false){
   const fn = map[ui.view] || viewDashboard;
   const viewEl = $('#view');
   viewEl.innerHTML = fn();
-  if(animateView){
-    viewEl.classList.remove('view-enter');
+  viewEl.classList.remove('tab-enter');
+  if(animateTab){
     void viewEl.offsetWidth;
-    viewEl.classList.add('view-enter');
+    viewEl.classList.add('tab-enter');
   }
   if(ui.move) injectMoveBanner();
 }
@@ -1102,7 +1100,6 @@ function viewDashboard(){
           <h2 class="serif" style="font-size:24px;margin:6px 0 4px">${greet.text}, ${esc(me.displayName.split(' ')[0])} ${greet.emoji}</h2>
           <p class="muted small">${tonight.some(t => t.people.length) ? 'The bar is warming up — here is who is on tonight.' : 'A quiet shift at The One. Perfect for a slow coffee.'}</p>
         </div>
-        <div class="floaty" style="font-size:40px;opacity:.85">${greet.badge}</div>
       </div>
     </section>
 
@@ -1443,19 +1440,15 @@ function openAssignModal(weekKey, day, slotId){
 
 /* ======================= EVENT ROSTER ======================= */
 const DEFAULT_ROSTER = [
-  { title: 'Pub Quiz / Music Quiz', defaultDay: 0, start: '21:00', end: '23:00', category: 'social', description: 'Max 5/6 per team. 1st place: Free cocktails. 2nd place: Free beers.', headcount: 2 },
-  { title: 'Pub Crawl', defaultDay: 0, start: '23:00', end: '01:00', category: 'trip', description: '150K per person. Free shirts, 3 amazing clubs, free shots & entry.', headcount: 3 },
-  { title: 'Music Bingo', defaultDay: 1, start: '21:00', end: '23:00', category: 'social', description: 'Teams of 6. Bingo line = free shots. Full card = free cocktails.', headcount: 2 },
-  { title: 'Pool Party', defaultDay: 2, start: '15:00', end: '18:00', category: 'social', description: 'DJ spinning live. Happy hour the whole time.', headcount: 2 },
-  { title: 'Pub Quiz / Music Quiz', defaultDay: 2, start: '21:00', end: '23:00', category: 'social', description: 'Max 5/6 per team. 1st place: Free cocktails. 2nd place: Free beers.', headcount: 2 },
-  { title: 'Pub Crawl', defaultDay: 2, start: '23:00', end: '01:00', category: 'trip', description: '150K per person. Free shirts, 3 amazing clubs, free shots & entry.', headcount: 3 },
-  { title: 'Coffee & Cooking Class', defaultDay: 3, start: '15:00', end: '18:00', category: 'workshop', description: 'Egg coffee & fried spring rolls. 300K. Aprons included!', headcount: 2 },
-  { title: 'Challenge Bingo', defaultDay: 3, start: '21:00', end: '23:00', category: 'social', description: 'Free to join. Get a line = free shot. Full card = free cocktails.', headcount: 2 },
-  { title: 'Happy Hour + Bucket Deal', defaultDay: 4, start: '20:00', end: '22:00', category: 'social', description: 'Buy 2 beers, get 1 free! Cocktails 100K. House mixers 50K.', headcount: 2 },
-  { title: 'Ladies Night', defaultDay: 4, start: '21:00', end: '23:00', category: 'social', description: 'Ladies: first cocktail free. Guys: dress up = free drink.', headcount: 3 },
-  { title: 'Kahoot Night', defaultDay: 5, start: '21:00', end: '23:00', category: 'social', description: 'Epic night. Epic people. Max 5/6 per team.', headcount: 2 },
-  { title: 'Pub Crawl', defaultDay: 5, start: '23:00', end: '01:00', category: 'trip', description: '150K per person. Free shirts, 3 amazing clubs, free shots & entry.', headcount: 3 },
-  { title: 'Coffee & Cooking Class', defaultDay: 6, start: '15:00', end: '18:00', category: 'workshop', description: 'Egg coffee & fried spring rolls. 300K. Aprons included!', headcount: 2 },
+  { title: 'Pub Quiz / Music Quiz', defaultDay: null, start: '21:00', end: '23:00', category: 'social', description: 'Max 5/6 per team. 1st place: Free cocktails. 2nd place: Free beers.', headcount: 2 },
+  { title: 'Pub Crawl', defaultDay: null, start: '23:00', end: '01:00', category: 'trip', description: '150K per person. Free shirts, 3 amazing clubs, free shots & entry.', headcount: 3 },
+  { title: 'Music Bingo', defaultDay: null, start: '21:00', end: '23:00', category: 'social', description: 'Teams of 6. Bingo line = free shots. Full card = free cocktails.', headcount: 2 },
+  { title: 'Pool Party', defaultDay: null, start: '15:00', end: '18:00', category: 'social', description: 'DJ spinning live. Happy hour the whole time.', headcount: 2 },
+  { title: 'Coffee & Cooking Class', defaultDay: null, start: '15:00', end: '18:00', category: 'workshop', description: 'Egg coffee & fried spring rolls. 300K. Aprons included!', headcount: 2 },
+  { title: 'Challenge Bingo', defaultDay: null, start: '21:00', end: '23:00', category: 'social', description: 'Free to join. Get a line = free shot. Full card = free cocktails.', headcount: 2 },
+  { title: 'Happy Hour + Bucket Deal', defaultDay: null, start: '20:00', end: '22:00', category: 'social', description: 'Buy 2 beers, get 1 free! Cocktails 100K. House mixers 50K.', headcount: 2 },
+  { title: 'Ladies Night', defaultDay: null, start: '21:00', end: '23:00', category: 'social', description: 'Ladies: first cocktail free. Guys: dress up = free drink.', headcount: 3 },
+  { title: 'Kahoot Night', defaultDay: null, start: '21:00', end: '23:00', category: 'social', description: 'Epic night. Epic people. Max 5/6 per team.', headcount: 2 }
 ];
 
 function viewRoster(){
@@ -1463,7 +1456,7 @@ function viewRoster(){
   return `
   <div class="stack" style="gap:16px">
     <div class="row wrap">
-      <p class="muted small" style="flex:1">Manage your recurring event templates here. Assign them to specific days via the Calendar tab.</p>
+      <p class="muted small" style="flex:1">Manage recurring event templates here. Leave Day as "Any day (random)" for Auto-Roster, or set a specific day manually.</p>
       ${can('events.create') ? `<button class="btn primary" data-act="new-template">${icon('plus', 16)} New Template</button>` : ''}
     </div>
 
@@ -1473,7 +1466,7 @@ function viewRoster(){
       <article class="card roster-card hoverable">
         <div class="roster-head">
           <span class="badge cat ${cat.cls}">${cat.label}</span>
-          <span class="badge soft">${t.defaultDay !== null ? DAYS[t.defaultDay] : 'Any day'}</span>
+          <span class="badge soft">${t.defaultDay !== null && t.defaultDay !== undefined ? DAYS[t.defaultDay] : 'Any day (random)'}</span>
         </div>
         <h3>${esc(t.title)}</h3>
         <div class="roster-meta">
@@ -1500,12 +1493,12 @@ function viewRoster(){
 }
 
 function loadDefaultRoster(){
-  if(!confirm('Add the standard The One Hostel weekly events to your registry? (Pub Quiz, Ladies Night, etc.)')) return;
+  if(!confirm('Add the default The One Hostel event templates (with no fixed day so Auto-Roster picks days randomly)?')) return;
   if(!db.eventRegistry) db.eventRegistry = [];
   let added = 0;
   DEFAULT_ROSTER.forEach(tpl => {
-    if(db.eventRegistry.some(t => t.title === tpl.title && t.defaultDay === tpl.defaultDay)) return;
-    db.eventRegistry.push({ id: uid('tpl'), ...tpl });
+    if(db.eventRegistry.some(t => t.title === tpl.title)) return;
+    db.eventRegistry.push({ id: uid('tpl'), ...tpl, defaultDay: null });
     added++;
   });
   if(added){
@@ -1525,9 +1518,9 @@ function openTemplateModal(tplId){
     <label class="field"><span>Description</span>
       <textarea name="description" rows="2" maxlength="300" placeholder="What's happening?">${t ? esc(t.description || '') : ''}</textarea></label>
     <div class="grid-2" style="gap:10px">
-      <label class="field"><span>Default Day</span>
+      <label class="field"><span>Day (optional)</span>
         <select name="defaultDay">
-          <option value="">Any day (manual assign)</option>
+          <option value="" ${!t || t.defaultDay === null || t.defaultDay === undefined ? 'selected' : ''}>Any day (random on auto-fill)</option>
           ${DAYS.map((d, i) => `<option value="${i}" ${t && t.defaultDay === i ? 'selected' : ''}>${d}</option>`).join('')}
         </select></label>
       <label class="field"><span>Category</span>
@@ -1630,11 +1623,26 @@ function autoRosterWeek(weekKey){
   const templates = db.eventRegistry || [];
   let added = 0;
 
+  const openDayIndices = [0,1,2,3,4,5,6].filter(d => !isDayOff(iso(addDays(monday, d))));
+  if(!openDayIndices.length) return toast('All days this week are marked as day off', 'info');
+
   templates.forEach(tpl => {
-    if(tpl.defaultDay === null) return;
-    const targetDate = iso(addDays(monday, tpl.defaultDay));
-    if(isDayOff(targetDate)) return;
-    if(db.events.some(e => e.date === targetDate && e.title === tpl.title)) return;
+    let chosenDayIdx = null;
+    if(tpl.defaultDay !== null && tpl.defaultDay !== undefined){
+      if(!openDayIndices.includes(tpl.defaultDay)) return;
+      chosenDayIdx = tpl.defaultDay;
+    } else {
+      const candidates = openDayIndices.filter(d => {
+        const dateStr = iso(addDays(monday, d));
+        return !db.events.some(e => e.date === dateStr && e.title === tpl.title && !e.archived);
+      });
+      if(!candidates.length) return;
+      chosenDayIdx = candidates[Math.floor(Math.random() * candidates.length)];
+    }
+
+    const targetDate = iso(addDays(monday, chosenDayIdx));
+    if(db.events.some(e => e.date === targetDate && e.title === tpl.title && !e.archived)) return;
+
     db.events.push({
       id: uid('ev'),
       title: tpl.title,
@@ -1656,9 +1664,9 @@ function autoRosterWeek(weekKey){
   if(added > 0){
     commit(`Auto-scheduled ${added} events from roster`);
     renderView();
-    toast(`Auto-scheduled ${added} events`, 'ok');
+    toast(`Auto-scheduled ${added} event${added === 1 ? '' : 's'}`, 'ok');
   }else{
-    toast('All roster events already scheduled for this week', 'info');
+    toast('No additional roster events could be placed this week', 'info');
   }
 }
 
@@ -2404,10 +2412,10 @@ document.addEventListener('click', e => {
         renderTopbar();
         return;
       }
-      case 'week-prev': ui.weekOffset--; renderView(true); return;
-      case 'week-next': ui.weekOffset++; renderView(true); return;
-      case 'week-today': ui.weekOffset = 0; renderView(true); return;
-      case 'day-select': ui.mobileDay = Number(el.dataset.day); renderView(true); return;
+      case 'week-prev': ui.weekOffset--; renderView(false); return;
+      case 'week-next': ui.weekOffset++; renderView(false); return;
+      case 'week-today': ui.weekOffset = 0; renderView(false); return;
+      case 'day-select': ui.mobileDay = Number(el.dataset.day); renderView(false); return;
       case 'auto-roster-week':
         autoRosterWeek(iso(addDays(mondayOf(new Date()), ui.weekOffset * 7)));
         return;
@@ -2462,7 +2470,7 @@ document.addEventListener('click', e => {
         renderApp();
         return;
       }
-      case 'pin-filter': ui.pinFilter = el.dataset.filter; renderView(true); return;
+      case 'pin-filter': ui.pinFilter = el.dataset.filter; renderView(false); return;
       case 'new-pin': openPinModal(); return;
       case 'pin-approve': reviewPin(el.dataset.id, 'approved'); return;
       case 'pin-reject': reviewPin(el.dataset.id, 'rejected'); return;
@@ -2614,7 +2622,7 @@ function startCloudSync(){
 
   window.addEventListener('resize', () => {
     const mobile = window.matchMedia('(max-width: 900px)').matches;
-    if(mobile !== ui.isMobile){ ui.isMobile = mobile; if(me) renderView(); }
+    if(mobile !== ui.isMobile){ ui.isMobile = mobile; if(me) renderView(false); }
   });
 
   const sessionId = localStorage.getItem(LS_SESSION);
